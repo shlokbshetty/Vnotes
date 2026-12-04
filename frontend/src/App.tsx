@@ -1,38 +1,57 @@
+import { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ThemeProvider } from './contexts/ThemeContext';
-import RecordingPage from './pages/RecordingPage';
-import LibraryPage from './pages/LibraryPage';
-import SettingsPage from './pages/SettingsPage';
-import HelpPage from './pages/HelpPage';
-import PricingPage from './pages/PricingPage';
-import GoogleAuthCallback from './components/GoogleAuthCallback';
+import { useAuth } from './contexts/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
-import LoginPage from './pages/LoginPage';
+import RouteFallback from './components/RouteFallback';
 import './index.css';
 import './styles/theme.css';
 import './styles/motion.css';
+
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const RecordingPage = lazy(() => import('./pages/RecordingPage'));
+const LibraryPage = lazy(() => import('./pages/LibraryPage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const HelpPage = lazy(() => import('./pages/HelpPage'));
+const PricingPage = lazy(() => import('./pages/PricingPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const GoogleAuthCallback = lazy(() => import('./components/GoogleAuthCallback'));
+
+function HomeRoute() {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? <RecordingPage /> : <LandingPage />;
+}
+
+export function AppRoutes() {
+  return (
+    <div className="flex h-screen overflow-hidden bg-surface font-sans text-neutral-100">
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
+          {/* Public routes */}
+          <Route path="/" element={<HomeRoute />} />
+          <Route path="/welcome" element={<LandingPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/auth/callback" element={<GoogleAuthCallback />} />
+          <Route path="/pricing" element={<PricingPage />} />
+
+          {/* Protected routes */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/record" element={<RecordingPage />} />
+            <Route path="/library" element={<LibraryPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/help" element={<HelpPage />} />
+          </Route>
+        </Routes>
+      </Suspense>
+    </div>
+  );
+}
 
 function App() {
   return (
     <ThemeProvider>
       <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        {/* Phase 1: Premium Dark Theme - Matte pitch-black background */}
-        <div className="flex h-screen overflow-hidden bg-surface font-sans text-neutral-100">
-          <Routes>
-            {/* Public routes */}
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/auth/callback" element={<GoogleAuthCallback />} />
-            <Route path="/pricing" element={<PricingPage />} />
-
-            {/* Protected routes */}
-            <Route element={<ProtectedRoute />}>
-              <Route path="/" element={<RecordingPage />} />
-              <Route path="/library" element={<LibraryPage />} />
-              <Route path="/settings" element={<SettingsPage />} />
-              <Route path="/help" element={<HelpPage />} />
-            </Route>
-          </Routes>
-        </div>
+        <AppRoutes />
       </Router>
     </ThemeProvider>
   );
