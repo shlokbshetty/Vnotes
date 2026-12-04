@@ -2,7 +2,7 @@
  * WaveformPlayer — 120-bar audio timeline visualization
  */
 
-import { useMemo } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 
 const BAR_COUNT = 120;
 
@@ -17,21 +17,24 @@ function barHeight(index: number): number {
   return 20 + Math.abs(wave) * 60;
 }
 
-export default function WaveformPlayer({ duration, currentTime, onSeek }: WaveformPlayerProps) {
+const WAVEFORM_BARS = Array.from({ length: BAR_COUNT }, (_, i) => ({
+  index: i,
+  height: barHeight(i),
+}));
+
+function WaveformPlayer({ duration, currentTime, onSeek }: WaveformPlayerProps) {
   const playheadIndex = useMemo(() => {
     if (duration <= 0) return 0;
     return Math.min(BAR_COUNT - 1, Math.floor((currentTime / duration) * BAR_COUNT));
   }, [currentTime, duration]);
 
-  const bars = useMemo(
-    () => Array.from({ length: BAR_COUNT }, (_, i) => ({ index: i, height: barHeight(i) })),
-    []
+  const handleBarClick = useCallback(
+    (index: number) => {
+      if (duration <= 0) return;
+      onSeek(index * (duration / BAR_COUNT));
+    },
+    [duration, onSeek]
   );
-
-  const handleBarClick = (index: number) => {
-    if (duration <= 0) return;
-    onSeek(index * (duration / BAR_COUNT));
-  };
 
   const playheadPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
 
@@ -41,7 +44,7 @@ export default function WaveformPlayer({ duration, currentTime, onSeek }: Wavefo
       className="relative w-full rounded border border-black/[0.12] bg-surface-2 px-3 py-4 dark:border-white/[0.08]"
     >
       <div className="relative flex h-24 w-full items-end justify-between gap-[1px]">
-        {bars.map(({ index, height }) => {
+        {WAVEFORM_BARS.map(({ index, height }) => {
           const isPastPlayhead = index <= playheadIndex;
           return (
             <button
@@ -73,4 +76,6 @@ export default function WaveformPlayer({ duration, currentTime, onSeek }: Wavefo
   );
 }
 
+const MemoizedWaveformPlayer = memo(WaveformPlayer);
+export default MemoizedWaveformPlayer;
 export { BAR_COUNT };

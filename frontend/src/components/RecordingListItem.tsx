@@ -2,6 +2,8 @@
  * RecordingListItem — list row with metadata, tags, and transcription status
  */
 
+import { memo } from 'react';
+
 export type RecordingStatus = 'transcribing' | 'completed';
 
 export interface RecordingTag {
@@ -53,7 +55,7 @@ function formatSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export default function RecordingListItem({
+function RecordingListItem({
   id,
   originalName,
   duration,
@@ -147,3 +149,5 @@ export default function RecordingListItem({
     </button>
   );
 }
+
+export default memo(RecordingListItem);

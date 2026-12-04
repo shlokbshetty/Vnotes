@@ -186,6 +186,8 @@ export default function SideNavBar() {
                 <img
                   src={user.profile_picture_url}
                   alt={user.name}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
               ) : (
