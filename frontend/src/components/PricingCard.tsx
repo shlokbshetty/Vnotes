@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 /**
  * PricingCard — Obsidian Echo glass-edge tier card
  */
@@ -13,7 +15,7 @@ export interface PricingCardProps {
   onCtaClick?: (id: string) => void;
 }
 
-export default function PricingCard({
+function PricingCard({
   id,
   name,
   price,
@@ -94,3 +96,5 @@ export default function PricingCard({
     </article>
   );
 }
+
+export default memo(PricingCard);

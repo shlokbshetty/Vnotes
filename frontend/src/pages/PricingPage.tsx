@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import PricingCard from '../components/PricingCard';
 import AppPageShell from '../components/AppPageShell';
 import { apiService } from '../services/api';
@@ -31,7 +32,7 @@ const PricingPage = () => {
     return (
       <AppPageShell>
         <div className="flex-1 flex h-screen items-center justify-center bg-background">
-          <p className="font-mono text-xs tracking-wider text-neutral-400">Loading pricing…</p>
+          <p className="font-mono text-xs tracking-wider text-neutral-400">Loading pricing...</p>
         </div>
       </AppPageShell>
     );
@@ -56,37 +57,53 @@ const PricingPage = () => {
 
   return (
     <AppPageShell>
-      <div className="flex-1 flex flex-col min-w-0 relative bg-background overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 relative bg-[var(--surface-page)] text-[var(--ink-primary)] overflow-hidden">
         {/* Header */}
-        <header className="flex justify-between items-center w-full px-margin-page h-16 bg-surface border-b border-white/10 shrink-0">
+        <header className="flex justify-between items-center w-full px-6 lg:px-8 h-16 bg-[var(--surface-page)] border-b border-[var(--border-hairline)] shrink-0">
           <div className="flex items-center gap-8">
-            <span className="md:hidden text-headline-md font-headline-md font-bold text-on-surface">VNotes</span>
-            <nav className="hidden lg:flex items-center gap-6">
-              <span className="text-on-surface-variant text-body-md font-body-md">Editor</span>
-              <span className="text-on-surface-variant text-body-md font-body-md">Transcript</span>
-              <span className="text-on-surface-variant text-body-md font-body-md">Insights</span>
+            <span className="md:hidden text-headline-md font-headline-md font-bold text-[var(--ink-primary)]">
+              VNotes
+            </span>
+            <nav className="hidden lg:flex items-center gap-6" aria-label="Pricing navigation">
+              <Link to="/" className="text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors">
+                Home
+              </Link>
+              <Link to="/library" className="text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors">
+                Library
+              </Link>
+              <Link to="/help" className="text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors">
+                Help
+              </Link>
             </nav>
           </div>
-          <div className="flex items-center gap-4">
-            <div className="h-8 w-8 rounded-full bg-primary-container overflow-hidden border border-primary/20 flex items-center justify-center">
-              <span className="material-symbols-outlined text-on-primary-container text-[18px]">person</span>
-            </div>
+          <div className="flex items-center gap-3">
+            <Link
+              to="/login"
+              className="rounded-lg bg-[var(--accent-surface)] px-4 py-2 text-xs font-semibold text-[var(--accent-on-surface)] transition-opacity hover:opacity-90"
+            >
+              Get started
+            </Link>
           </div>
         </header>
 
         {/* Content Area */}
-        <main className="flex-1 overflow-y-auto custom-scrollbar waveform-bg">
-          <div className="max-w-6xl mx-auto px-margin-page py-16">
+        <main className="flex-1 overflow-y-auto custom-scrollbar">
+          <div className="max-w-6xl mx-auto px-6 lg:px-8 py-14">
             {/* Title Section */}
-            <div className="text-center mb-16">
-              <h2 className="text-headline-lg font-headline-lg text-on-surface mb-4">Precision Pricing for Power Users</h2>
-              <p className="text-body-lg font-body-lg text-on-surface-variant max-w-2xl mx-auto">
-                Scale your technical workflow with high-fidelity recording, AI-driven transcription, and real-time audio insights.
+            <div className="text-center mb-14">
+              <p className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[var(--accent-ink)] mb-3">
+                Plans &amp; Limits
+              </p>
+              <h1 className="text-3xl sm:text-4xl font-display font-bold tracking-tight text-[var(--ink-primary)] mb-4">
+                Clear pricing for solo notes and engineering teams
+              </h1>
+              <p className="text-base text-[var(--ink-secondary)] max-w-2xl mx-auto">
+                Start with generous monthly transcription at zero cost, or upgrade for unlimited workspace history and team exports.
               </p>
             </div>
 
-            {/* Bento Grid Pricing Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-20" data-testid="pricing-cards-grid">
+            {/* Pricing Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16" data-testid="pricing-cards-grid">
               {data.tiers.map((tier) => (
                 <PricingCard key={tier.id} {...tier} />
               ))}
@@ -107,68 +124,69 @@ const PricingPage = () => {
             </div>
 
             {/* Comparison Table */}
-            <div className="bg-surface-container-low glass-border rounded-xl overflow-hidden mt-12" data-testid="pricing-comparison">
-              <div className="p-8 border-b border-white/10">
-                <h4 className="text-headline-sm font-headline-sm text-on-surface">Feature Comparison</h4>
+            <div
+              className="bg-[var(--surface-elevated)] border border-[var(--border-hairline)] rounded-xl overflow-hidden mt-10"
+              data-testid="pricing-comparison"
+            >
+              <div className="px-6 py-5 border-b border-[var(--border-hairline)]">
+                <h2 className="m-0 text-lg font-display font-semibold text-[var(--ink-primary)]">
+                  Feature Comparison
+                </h2>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-surface-container-high/50">
-                      <th className="p-6 text-label-mono font-label-mono text-on-surface-variant border-b border-white/10">Feature</th>
-                      <th className="p-6 text-label-mono font-label-mono text-on-surface border-b border-white/10">Free</th>
-                      <th className="p-6 text-label-mono font-label-mono text-primary border-b border-white/10">Pro</th>
-                      <th className="p-6 text-label-mono font-label-mono text-on-surface border-b border-white/10">Enterprise</th>
+                    <tr className="bg-[var(--surface-subtle)]">
+                      <th className="p-5 font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)] border-b border-[var(--border-hairline)]">
+                        Feature
+                      </th>
+                      <th className="p-5 font-mono text-xs uppercase tracking-wider text-[var(--ink-primary)] border-b border-[var(--border-hairline)]">
+                        Free
+                      </th>
+                      <th className="p-5 font-mono text-xs uppercase tracking-wider text-[var(--accent-ink)] border-b border-[var(--border-hairline)]">
+                        Pro
+                      </th>
+                      <th className="p-5 font-mono text-xs uppercase tracking-wider text-[var(--ink-primary)] border-b border-[var(--border-hairline)]">
+                        Enterprise
+                      </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5">
-                    <tr>
-                      <td className="p-6 text-body-md text-on-surface-variant">Transcription Length</td>
-                      <td className="p-6 text-body-md text-on-surface-variant">1 Hr / mo</td>
-                      <td className="p-6 text-body-md font-bold text-on-surface">Unlimited</td>
-                      <td className="p-6 text-body-md text-on-surface-variant">Unlimited</td>
-                    </tr>
-                    <tr>
-                      <td className="p-6 text-body-md text-on-surface-variant">Audio Export Formats</td>
-                      <td className="p-6 text-body-md text-on-surface-variant">MP3 Only</td>
-                      <td className="p-6 text-body-md font-bold text-on-surface">FLAC, WAV, MP3</td>
-                      <td className="p-6 text-body-md text-on-surface-variant">Lossless Custom</td>
-                    </tr>
-                    <tr>
-                      <td className="p-6 text-body-md text-on-surface-variant">AI Insights</td>
-                      <td className="p-6 text-body-md text-on-surface-variant">—</td>
-                      <td className="p-6 text-body-md text-tertiary">✓</td>
-                      <td className="p-6 text-body-md text-tertiary">✓</td>
-                    </tr>
-                    <tr>
-                      <td className="p-6 text-body-md text-on-surface-variant">Custom Vocabulary</td>
-                      <td className="p-6 text-body-md text-on-surface-variant">—</td>
-                      <td className="p-6 text-body-md text-on-surface-variant">—</td>
-                      <td className="p-6 text-body-md text-tertiary">✓</td>
-                    </tr>
-                    <tr>
-                      <td className="p-6 text-body-md text-on-surface-variant">Storage</td>
-                      <td className="p-6 text-body-md text-on-surface-variant">1 GB</td>
-                      <td className="p-6 text-body-md font-bold text-on-surface">100 GB</td>
-                      <td className="p-6 text-body-md text-on-surface-variant">Unlimited</td>
-                    </tr>
+                  <tbody className="divide-y divide-[var(--border-hairline)]">
+                    {data.comparison.features.map((feature, index) => (
+                      <tr key={feature}>
+                        <td className="p-5 text-sm text-[var(--ink-secondary)]">{feature}</td>
+                        <td className="p-5 text-sm text-[var(--ink-secondary)]">
+                          {data.comparison.tiers.free?.[index] ?? '—'}
+                        </td>
+                        <td className="p-5 text-sm font-semibold text-[var(--ink-primary)]">
+                          {data.comparison.tiers.pro?.[index] ?? '—'}
+                        </td>
+                        <td className="p-5 text-sm text-[var(--ink-secondary)]">
+                          {data.comparison.tiers.enterprise?.[index] ?? 'Custom'}
+                        </td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
             </div>
 
-            {/* Banner/Footer image */}
-            <div className="mt-20 rounded-2xl overflow-hidden glass-border h-64 relative group">
-              <img
-                alt="Sound wave mixing board"
-                className="w-full h-full object-cover grayscale opacity-30 group-hover:scale-105 transition-transform duration-1000"
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhJN-rB6UstRfVVHqWGPUj8hUFGuExaLHpOSo24iKJfxcYTvO0StyXxTvL01Z03936oSx5qMkwivgPSG4YiQMYh6sAbwzbLWVj0vKgDakep--oJbfUhAGHFRcq2hclgkji4_odB3FtoxxyvboQLyHV7GSsCz8jGugB_vsg8QDggVpqYM-WZzyImVO52XbZH_2Nu--YzgJJmuh13l-3-szl1j4zFjaD2c8WgHcaXCZyZp0llx_XAKueM90fgv4NlmXFW6Yv1Yxs9Mk"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent"></div>
-              <div className="absolute inset-0 flex flex-col justify-end p-12">
-                <h5 className="text-headline-md font-headline-md text-on-surface">Trusted by 50,000+ Audiophiles</h5>
-                <p className="text-body-md text-on-surface-variant max-w-md">Join the elite community of researchers, developers, and creators using VNotes for precision audio capture.</p>
+            {/* Restrained Team Inquiry Callout */}
+            <div className="mt-12 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-8 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="m-0 text-lg font-display font-semibold text-[var(--ink-primary)]">
+                  Need dedicated retention or custom SSO policies?
+                </h2>
+                <p className="mt-2 text-sm text-[var(--ink-secondary)] max-w-xl">
+                  Workspaces can be provisioned with dedicated ElevenLabs keys, custom retention schedules, and organization-level access controls.
+                </p>
               </div>
+              <Link
+                to="/help"
+                className="shrink-0 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-5 py-2.5 text-sm font-semibold text-[var(--ink-primary)] transition-colors hover:opacity-85"
+              >
+                Read documentation
+              </Link>
             </div>
           </div>
         </main>
@@ -178,4 +196,3 @@ const PricingPage = () => {
 };
 
 export default PricingPage;
-
