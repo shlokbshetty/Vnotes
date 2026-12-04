@@ -28,6 +28,18 @@
 
   /* Base Surface Color */
   --color-base-surface: 10 10 12;          /* #0A0A0C - Base pitch-black */
+
+  /* Semantic Landing & Editorial Tokens (WCAG AA+) */
+  --surface-page: #111111;
+  --surface-elevated: #1c1b1b;
+  --surface-subtle: #201f1f;
+  --ink-primary: #e5e2e1;
+  --ink-secondary: #c4c5d6;
+  --ink-muted: #b5b7c8;
+  --border-hairline: rgba(255, 255, 255, 0.12);
+  --accent-ink: #b7c4ff;
+  --accent-surface: #3e63dd;
+  --accent-on-surface: #eeeeff;
 }
 
 /**
@@ -55,6 +67,18 @@
 
   /* Base Surface Color */
   --color-base-surface: 245 245 244;       /* #F5F5F4 - Off-white */
+
+  /* Semantic Landing & Editorial Tokens (WCAG AA+) */
+  --surface-page: #f5f5f4;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #eeeeec;
+  --ink-primary: #171717;
+  --ink-secondary: #3f3f46;
+  --ink-muted: #525252;
+  --border-hairline: rgba(23, 23, 23, 0.12);
+  --accent-ink: #1d4ed8;
+  --accent-surface: #1d4ed8;
+  --accent-on-surface: #ffffff;
 }
 
 /* Fallback for browsers that don't support data-theme */
@@ -78,6 +102,18 @@
 
   /* Base Surface Color */
   --color-base-surface: 10 10 12;
+
+  /* Semantic Landing & Editorial Tokens fallback */
+  --surface-page: #111111;
+  --surface-elevated: #1c1b1b;
+  --surface-subtle: #201f1f;
+  --ink-primary: #e5e2e1;
+  --ink-secondary: #c4c5d6;
+  --ink-muted: #b5b7c8;
+  --border-hairline: rgba(255, 255, 255, 0.12);
+  --accent-ink: #b7c4ff;
+  --accent-surface: #3e63dd;
+  --accent-on-surface: #eeeeff;
 }
 
 /* ========================================
@@ -100,8 +136,7 @@
 
 /* Smooth opacity transitions for waveform updates */
 .transition-colors-smooth {
-  transition: color 200ms ease-in-out;
-  transition: background-color 200ms ease-in-out;
+  transition: color 200ms ease-in-out, background-color 200ms ease-in-out;
 }
 
 /* Playhead pulse animation for waveform */
