@@ -1,13 +1,24 @@
 /**
  * Login Page - Editorial Design
- * Clean, minimal authentication interface with Google OAuth
+ * Clean, high-contrast authentication interface with Google OAuth
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+
+const SESSION_EXPIRED_MESSAGE_KEY = 'vnotes_session_expired_message';
 
 const LoginPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [sessionNotice, setSessionNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    const expiredMessage = localStorage.getItem(SESSION_EXPIRED_MESSAGE_KEY);
+    if (expiredMessage) {
+      setSessionNotice(expiredMessage);
+      localStorage.removeItem(SESSION_EXPIRED_MESSAGE_KEY);
+    }
+  }, []);
 
   const handleGoogleSignIn = () => {
     setError(null);
@@ -41,147 +52,138 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="relative min-h-screen w-full flex flex-col justify-center items-center overflow-hidden bg-background text-on-background selection:bg-primary/30 font-body-md antialiased p-4">
-      {/* Background Decor */}
-      <div className="absolute inset-0 z-0 pointer-events-none opacity-50 dark:opacity-20">
-        <div className="absolute top-[-10%] right-[-10%] w-[600px] h-[600px] bg-primary rounded-full blur-[120px] opacity-10"></div>
-        <div className="absolute bottom-[-5%] left-[-5%] w-[400px] h-[400px] bg-tertiary rounded-full blur-[100px] opacity-10"></div>
+    <div className="flex min-h-screen w-full flex-col justify-between bg-[var(--surface-page)] px-6 py-8 text-[var(--ink-primary)] antialiased">
+      {/* Top link */}
+      <div className="mx-auto flex w-full max-w-5xl items-center justify-between">
+        <a
+          href="/"
+          className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)]"
+        >
+          <span aria-hidden="true">&larr;</span>
+          <span>Back to home</span>
+        </a>
+        <a
+          href="/pricing"
+          className="font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)]"
+        >
+          Pricing
+        </a>
       </div>
 
-      {/* Main Content */}
-      <main className="w-full max-w-[420px] px-gutter relative z-10">
-        <div className="text-center mb-10">
-          <h1 className="font-headline-lg text-headline-lg tracking-tight mb-2 flex items-center justify-center gap-3">
-            <span className="material-symbols-outlined text-primary text-[40px]" style={{ fontVariationSettings: "'FILL' 1" }}>graphic_eq</span>
-            VNotes
-          </h1>
-          <p className="text-on-surface-variant font-body-lg text-body-lg">Precision intelligence for your voice.</p>
-          <p className="text-xs text-on-surface-variant/80 mt-1 font-label-mono uppercase tracking-wider">Sign in to access your recordings</p>
+      {/* Main Authentication Card */}
+      <main className="mx-auto w-full max-w-md py-12">
+        <div className="mb-8 text-center">
+          <div className="mb-3 flex items-center justify-center gap-2.5">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="h-7 w-7 text-[var(--accent-ink)]"
+              fill="currentColor"
+            >
+              <rect x="2" y="10" width="2.5" height="4" rx="1.25" />
+              <rect x="6.5" y="6" width="2.5" height="12" rx="1.25" />
+              <rect x="11" y="3" width="2.5" height="18" rx="1.25" />
+              <rect x="15.5" y="7" width="2.5" height="10" rx="1.25" />
+              <rect x="20" y="9" width="2.5" height="6" rx="1.25" />
+            </svg>
+            <h1 className="m-0 font-display text-3xl font-bold tracking-tight text-[var(--ink-primary)]">
+              VNotes
+            </h1>
+          </div>
+          <p className="text-sm font-medium text-[var(--ink-secondary)]">
+            Precision intelligence for your voice.
+          </p>
+          <p className="mt-1.5 font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
+            Sign in to access your recordings
+          </p>
         </div>
 
-        {/* Login Card */}
-        <div className="bg-white dark:bg-surface-container-low rounded-xl p-8 glass-edge shadow-[0_8px_30px_rgba(0,0,0,0.04)] dark:shadow-none space-y-6">
-          {/* Error Message */}
+        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-8 shadow-sm">
+          {sessionNotice && !error && (
+            <div
+              role="status"
+              className="mb-5 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-4 py-3 text-sm text-[var(--ink-secondary)]"
+            >
+              {sessionNotice}
+            </div>
+          )}
+
           {error && (
             <div
               role="alert"
-              className="flex items-center gap-3 rounded border border-error/30 bg-error/10 p-3 text-sm text-error"
+              className="mb-5 flex items-center gap-3 rounded-lg border border-error/40 bg-error/10 px-4 py-3 text-sm text-error"
             >
-              <span className="material-symbols-outlined shrink-0 text-base" aria-hidden="true">
-                error_outline
-              </span>
+              <svg
+                aria-hidden="true"
+                className="h-4 w-4 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
               <span>{error}</span>
             </div>
           )}
 
-          {/* Social Auth */}
-          <div className="grid grid-cols-2 gap-stack-md">
-            <button
-              onClick={handleGoogleSignIn}
-              disabled={isLoading}
-              className="flex items-center justify-center gap-3 px-4 py-3 bg-white dark:bg-surface-container-high glass-edge rounded-lg hover:bg-surface-variant transition-all font-body-md text-body-md text-on-surface"
-            >
-              {isLoading ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                  Signing in...
-                </>
-              ) : (
-                <>
-                  <img
-                    alt="Google"
-                    className="w-5 h-5"
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuBTUwaFpcN7Mn48o1v6LX11QnlAp87hpxnpz3eNWW8NR2o7JZg2VoQIdLVdtfgfrNdlXxXm86rmgGvZV-QSFEoGzPpPvyCeQuqQNaW92RnY_pHQj71ABQBhshkhJw9AcpbpLCKHrHe7ynA2_Y7X5CJGaCMJD84EYjtuL2U8g7YtzUSHbOsrofd4oIh_ZSeJHSQme2JeZQ9EZ9cfy0gu9h9i5l8JPOY_ozzx8ywS3uwu_FnyBLh2W9Tegl8SqhJw2kukOjMJ1yVe0Is"
+          <button
+            type="button"
+            onClick={handleGoogleSignIn}
+            disabled={isLoading}
+            className="flex w-full items-center justify-center gap-3 rounded-lg bg-[var(--accent-surface)] px-5 py-3.5 text-sm font-semibold text-[var(--accent-on-surface)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isLoading ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                />
+                <span>Signing in...</span>
+              </>
+            ) : (
+              <>
+                <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24">
+                  <path
+                    fill="currentColor"
+                    d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81z"
                   />
-                  Google
-                </>
-              )}
-            </button>
-            <button
-              onClick={handleGoogleSignIn}
-              disabled={isLoading}
-              className="flex items-center justify-center gap-3 px-4 py-3 bg-white dark:bg-surface-container-high glass-edge rounded-lg hover:bg-surface-variant transition-all font-body-md text-body-md text-on-surface"
-            >
-              <span className="material-symbols-outlined text-[20px]">ios</span>
-              Apple
-            </button>
-          </div>
+                </svg>
+                <span>Sign in with Google</span>
+              </>
+            )}
+          </button>
 
-          <p className="sr-only">
+          <p className="mt-5 text-center text-xs leading-relaxed text-[var(--ink-muted)]">
             New to VNotes? This button handles both sign-up and sign-in.
           </p>
 
-          <div className="relative flex items-center py-2">
-            <div className="flex-grow border-t border-outline-variant/30"></div>
-            <span className="flex-shrink mx-4 text-on-surface-variant font-label-mono text-label-mono uppercase tracking-widest">Or Email</span>
-            <div className="flex-grow border-t border-outline-variant/30"></div>
-          </div>
-
-          {/* Form */}
-          <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
-            <div className="space-y-2">
-              <label className="font-label-mono text-label-mono text-on-surface-variant ml-1 uppercase">Work Email</label>
-              <input
-                className="w-full px-4 py-3 bg-transparent border-b-2 border-outline-variant focus:border-primary transition-all outline-none text-body-lg font-body-lg placeholder:text-outline-variant/50 text-on-surface"
-                placeholder="name@company.com"
-                type="email"
-              />
-            </div>
-            <div className="space-y-2">
-              <div className="flex justify-between items-end">
-                <label className="font-label-mono text-label-mono text-on-surface-variant ml-1 uppercase">Password</label>
-                <a className="text-label-mono font-label-mono text-primary hover:underline" href="#">FORGOT?</a>
-              </div>
-              <input
-                className="w-full px-4 py-3 bg-transparent border-b-2 border-outline-variant focus:border-primary transition-all outline-none text-body-lg font-body-lg placeholder:text-outline-variant/50 text-on-surface"
-                placeholder="••••••••"
-                type="password"
-              />
-            </div>
-            <button
-              type="button"
-              onClick={handleGoogleSignIn}
-              className="w-full py-4 bg-primary-container text-on-primary-container rounded-lg font-headline-sm text-headline-sm hover:brightness-110 active:scale-[0.98] transition-all mt-4 shadow-lg shadow-primary/20"
-            >
-              Sign In with Google
-            </button>
-          </form>
-
-          <div className="text-center pt-2">
-            <p className="text-on-surface-variant font-body-md text-body-md">
-              Don't have a workspace?{" "}
-              <a className="text-primary font-bold hover:underline" href="#" onClick={handleGoogleSignIn}>
-                Create Account
-              </a>
-            </p>
-          </div>
-        </div>
-
-        {/* Footer Info */}
-        <div className="mt-12 flex flex-col items-center gap-6 opacity-60">
-          <div className="flex items-center gap-8 font-label-mono text-label-mono uppercase tracking-widest text-on-surface-variant">
-            <a className="hover:text-primary transition-colors text-xs" href="#">Privacy</a>
-            <a className="hover:text-primary transition-colors text-xs" href="#">Terms</a>
-            <a className="hover:text-primary transition-colors text-xs" href="#">Security</a>
-          </div>
-
-          {/* Minimal Waveform Decoration */}
-          <div className="flex items-end gap-[3px] h-8 opacity-40">
-            <div className="w-[2px] bg-primary opacity-20" style={{ height: "12px" }}></div>
-            <div className="w-[2px] bg-primary opacity-40" style={{ height: "24px" }}></div>
-            <div className="w-[2px] bg-primary opacity-60" style={{ height: "16px" }}></div>
-            <div className="w-[2px] bg-primary opacity-30" style={{ height: "20px" }}></div>
-            <div className="w-[2px] bg-primary opacity-80" style={{ height: "32px" }}></div>
-            <div className="w-[2px] bg-primary opacity-50" style={{ height: "14px" }}></div>
-            <div className="w-[2px] bg-primary opacity-90" style={{ height: "28px" }}></div>
-            <div className="w-[2px] bg-primary opacity-40" style={{ height: "18px" }}></div>
-            <div className="w-[2px] bg-primary opacity-20" style={{ height: "10px" }}></div>
+          <div className="mt-6 border-t border-[var(--border-hairline)] pt-5 text-xs text-[var(--ink-secondary)]">
+            <ul className="space-y-2">
+              <li className="flex items-center gap-2">
+                <span aria-hidden="true" className="font-mono text-[var(--accent-ink)]">01</span>
+                <span>OAuth 2.0 authentication with CSRF state verification</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <span aria-hidden="true" className="font-mono text-[var(--accent-ink)]">02</span>
+                <span>Private per-user recordings and immediate session logout</span>
+              </li>
+            </ul>
           </div>
         </div>
       </main>
+
+      {/* Quiet Footer */}
+      <footer className="mx-auto flex w-full max-w-5xl items-center justify-between border-t border-[var(--border-hairline)] pt-4 font-mono text-[11px] text-[var(--ink-muted)]">
+        <span>VNotes Authentication</span>
+        <span>OAuth 2.0 / JWT</span>
+      </footer>
     </div>
   );
 };
 
 export default LoginPage;
-
