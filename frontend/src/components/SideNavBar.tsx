@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/authContextStore';
 import ThemeToggle from './ThemeToggle';
 
 const NAV_ITEMS = [

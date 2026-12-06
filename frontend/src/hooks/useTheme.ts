@@ -25,5 +25,5 @@
  * ```
  */
 
-export { useTheme } from '../contexts/ThemeContext';
-export type { ThemeContextType } from '../contexts/ThemeContext';
+export { useTheme } from '../contexts/themeContextStore';
+export type { ThemeContextType } from '../contexts/themeContextStore';

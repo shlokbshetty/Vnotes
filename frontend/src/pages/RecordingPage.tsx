@@ -10,7 +10,7 @@ import EditorPanel, { Recording } from '../components/Editor/EditorPanel';
 import RecordingDock from '../components/RecordingDock/RecordingDock';
 import { useRecording } from '../hooks/useRecording';
 import { useRecordings } from '../hooks/useRecordings';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/authContextStore';
 import { apiService } from '../services/api';
 import './RecordingPage.css';
 

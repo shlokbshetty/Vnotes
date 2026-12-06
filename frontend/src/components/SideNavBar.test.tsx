@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import SideNavBar from './SideNavBar';
-import { AuthContext } from '../contexts/AuthContext';
+import { AuthContext } from '../contexts/authContextStore';
 import { ThemeProvider } from '../contexts/ThemeContext';
 import { AuthContextType, AuthUser } from '../types';
 

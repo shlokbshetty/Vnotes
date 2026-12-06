@@ -1,7 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ThemeProvider } from './contexts/ThemeContext';
-import { useAuth } from './contexts/AuthContext';
+import { useAuth } from './contexts/authContextStore';
 import ProtectedRoute from './components/ProtectedRoute';
 import RouteFallback from './components/RouteFallback';
 import './index.css';

@@ -4,7 +4,7 @@ import { ThemeProvider } from '../contexts/ThemeContext';
 import PricingPage from './PricingPage';
 import { apiService } from '../services/api';
 import { MemoryRouter } from 'react-router-dom';
-import { AuthContext } from '../contexts/AuthContext';
+import { AuthContext } from '../contexts/authContextStore';
 import { AuthContextType, AuthUser } from '../types';
 
 const mockUser: AuthUser = {

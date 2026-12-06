@@ -9,7 +9,7 @@ import RecordingsListPanel from '../components/RecordingsListPanel';
 import EditorPanel, { Recording } from '../components/Editor/EditorPanel';
 import RecordingDock from '../components/RecordingDock/RecordingDock';
 import { useRecordings } from '../hooks/useRecordings';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/authContextStore';
 
 const LibraryPage = () => {
   const { user } = useAuth();

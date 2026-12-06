@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import AppPageShell from '../components/AppPageShell';
 import SideNavBar from '../components/SideNavBar';
 import { ThemeProvider } from '../contexts/ThemeContext';
-import { AuthContext } from '../contexts/AuthContext';
+import { AuthContext } from '../contexts/authContextStore';
 import { AuthContextType } from '../types';
 
 const auth: AuthContextType = {

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import RecordingPage from './RecordingPage';
-import { AuthContext } from '../contexts/AuthContext';
+import { AuthContext } from '../contexts/authContextStore';
 import { ThemeProvider } from '../contexts/ThemeContext';
 import { AuthContextType } from '../types';
 
