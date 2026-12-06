@@ -62,12 +62,22 @@ export class RecordingService {
       return this.cache;
     }
 
-    const stats = fs.statSync(this.recordingsFile);
-    if (
-      this.cache !== null &&
-      stats.mtimeMs === this.lastMtimeMs &&
-      stats.size === this.lastSize
-    ) {
+    if (typeof fs.statSync === 'function') {
+      const stats = fs.statSync(this.recordingsFile);
+      if (
+        this.cache !== null &&
+        stats.mtimeMs === this.lastMtimeMs &&
+        stats.size === this.lastSize
+      ) {
+        return this.cache;
+      }
+
+      const raw = fs.readFileSync(this.recordingsFile, 'utf8');
+      const parsed = JSON.parse(raw) as Recording[];
+      this.cache = Array.isArray(parsed) ? parsed : [];
+      this.rebuildIndex(this.cache);
+      this.lastMtimeMs = stats.mtimeMs;
+      this.lastSize = stats.size;
       return this.cache;
     }
 
@@ -75,8 +85,6 @@ export class RecordingService {
     const parsed = JSON.parse(raw) as Recording[];
     this.cache = Array.isArray(parsed) ? parsed : [];
     this.rebuildIndex(this.cache);
-    this.lastMtimeMs = stats.mtimeMs;
-    this.lastSize = stats.size;
     return this.cache;
   }
 
@@ -97,11 +105,13 @@ export class RecordingService {
         fs.mkdirSync(dataDir, { recursive: true });
       }
       fs.writeFileSync(this.recordingsFile, JSON.stringify(recordings, null, 2));
-      const stats = fs.statSync(this.recordingsFile);
       this.cache = [...recordings];
       this.rebuildIndex(this.cache);
-      this.lastMtimeMs = stats.mtimeMs;
-      this.lastSize = stats.size;
+      if (typeof fs.statSync === 'function') {
+        const stats = fs.statSync(this.recordingsFile);
+        this.lastMtimeMs = stats.mtimeMs;
+        this.lastSize = stats.size;
+      }
     } catch (error) {
       logger.error('Failed to write recordings', error);
       this.invalidateCache();

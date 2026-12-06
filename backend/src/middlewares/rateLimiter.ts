@@ -9,6 +9,13 @@ import rateLimit, { RateLimitRequestHandler } from 'express-rate-limit';
 import { Request, Response } from 'express';
 import { logger } from '../utils/logger';
 
+function getRetryAfterSeconds(req: Request, fallbackSeconds: number): number {
+  const resetTime = (req as Request & { rateLimit?: { resetTime?: Date | number } }).rateLimit?.resetTime;
+  if (!resetTime) return fallbackSeconds;
+  const resetMs = resetTime instanceof Date ? resetTime.getTime() : resetTime;
+  return Math.max(1, Math.ceil((resetMs - Date.now()) / 1000));
+}
+
 /**
  * Rate limiter for OAuth endpoint
  * Limit: 5 attempts per IP per 5 minutes
@@ -21,7 +28,7 @@ export const oauthLimiter: RateLimitRequestHandler = rateLimit({
   message: 'Too many OAuth attempts from this IP, please try again after 5 minutes',
   standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
   legacyHeaders: false, // Disable the `X-RateLimit-*` headers
-  skip: (req: Request, res: Response) => {
+  skip: (req: Request, _res: Response) => {
     // Don't log health checks
     return req.path === '/health';
   },
@@ -30,9 +37,8 @@ export const oauthLimiter: RateLimitRequestHandler = rateLimit({
       ip: req.ip,
       path: req.path,
     });
-    const resetTime = (req as any).rateLimit?.resetTime;
-    const retryAfter = resetTime ? Math.ceil((resetTime - Date.now()) / 1000) : 300;
-    
+    const retryAfter = getRetryAfterSeconds(req, 300);
+
     res.status(429).json({
       success: false,
       message: 'Too many OAuth attempts from this IP, please try again after 5 minutes',
@@ -55,7 +61,7 @@ export const logoutLimiter: RateLimitRequestHandler = rateLimit({
   message: 'Too many logout attempts from this IP, please try again after 1 hour',
   standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
   legacyHeaders: false, // Disable the `X-RateLimit-*` headers
-  skip: (req: Request, res: Response) => {
+  skip: (req: Request, _res: Response) => {
     // Don't log health checks
     return req.path === '/health';
   },
@@ -64,9 +70,8 @@ export const logoutLimiter: RateLimitRequestHandler = rateLimit({
       ip: req.ip,
       path: req.path,
     });
-    const resetTime = (req as any).rateLimit?.resetTime;
-    const retryAfter = resetTime ? Math.ceil((resetTime - Date.now()) / 1000) : 3600;
-    
+    const retryAfter = getRetryAfterSeconds(req, 3600);
+
     res.status(429).json({
       success: false,
       message: 'Too many logout attempts from this IP, please try again after 1 hour',

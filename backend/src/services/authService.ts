@@ -122,33 +122,38 @@ function validateTokenStructure(token: string): void {
  * @param payload - Decoded JWT payload
  * @throws JWTValidationError if required claims are missing
  */
-function validateRequiredClaims(payload: any): void {
+function validateRequiredClaims(payload: unknown): asserts payload is JWTPayload {
+  if (typeof payload !== 'object' || payload === null) {
+    throw new JWTValidationError('Token payload must be an object', 'MISSING_CLAIMS');
+  }
+
+  const record = payload as Record<string, unknown>;
   const requiredClaims = ['sub', 'user_id', 'email', 'iat', 'exp', 'iss'];
-  
+
   for (const claim of requiredClaims) {
-    if (!(claim in payload)) {
+    if (!(claim in record)) {
       logger.warn('Missing required claim in token', { claim, payload });
       throw new JWTValidationError(`Token missing required claim: ${claim}`, 'MISSING_CLAIMS');
     }
   }
 
   // Validate claim types
-  if (typeof payload.sub !== 'string' || !payload.sub) {
+  if (typeof record.sub !== 'string' || !record.sub) {
     throw new JWTValidationError('Token claim "sub" must be a non-empty string', 'MISSING_CLAIMS');
   }
-  if (typeof payload.user_id !== 'string' || !payload.user_id) {
+  if (typeof record.user_id !== 'string' || !record.user_id) {
     throw new JWTValidationError('Token claim "user_id" must be a non-empty string', 'MISSING_CLAIMS');
   }
-  if (typeof payload.email !== 'string' || !payload.email) {
+  if (typeof record.email !== 'string' || !record.email) {
     throw new JWTValidationError('Token claim "email" must be a non-empty string', 'MISSING_CLAIMS');
   }
-  if (typeof payload.iat !== 'number' || payload.iat <= 0) {
+  if (typeof record.iat !== 'number' || record.iat <= 0) {
     throw new JWTValidationError('Token claim "iat" must be a positive number', 'MISSING_CLAIMS');
   }
-  if (typeof payload.exp !== 'number' || payload.exp <= 0) {
+  if (typeof record.exp !== 'number' || record.exp <= 0) {
     throw new JWTValidationError('Token claim "exp" must be a positive number', 'MISSING_CLAIMS');
   }
-  if (typeof payload.iss !== 'string' || !payload.iss) {
+  if (typeof record.iss !== 'string' || !record.iss) {
     throw new JWTValidationError('Token claim "iss" must be a non-empty string', 'MISSING_CLAIMS');
   }
 }
@@ -173,7 +178,7 @@ export function validateSessionToken(token: string): JWTPayload {
     validateTokenStructure(token);
 
     // Step 2: Verify signature and decode
-    let decoded: any;
+    let decoded: string | jwt.JwtPayload;
     try {
       decoded = jwt.verify(token, JWT_SECRET, {
         algorithms: ['HS256'],
@@ -203,7 +208,7 @@ export function validateSessionToken(token: string): JWTPayload {
       throw new JWTValidationError('Invalid token issuer', 'VERIFICATION_FAILED');
     }
 
-    return decoded as JWTPayload;
+    return decoded;
   } catch (error) {
     if (error instanceof JWTValidationError) {
       throw error;

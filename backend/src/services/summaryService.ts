@@ -11,6 +11,17 @@ interface SummaryResult {
   actionItems: string[];
 }
 
+const KEYWORD_PATTERNS: readonly RegExp[] = [
+  /important|key|critical|essential|significant/i,
+  /found|discovered|identified|determined/i,
+  /recommend|suggest|propose|advise/i,
+];
+
+const ACTION_PATTERNS: readonly RegExp[] = [
+  /need to|should|must|will|going to|plan to/i,
+  /action|task|todo|follow up|next step/i,
+];
+
 class SummaryService {
   /**
    * Generate summary from transcription using ElevenLabs or fallback
@@ -50,7 +61,7 @@ class SummaryService {
 
   private async generateWithElevenLabs(
     transcription: string,
-    apiKey: string
+    _apiKey: string
   ): Promise<SummaryResult> {
     // Placeholder for ElevenLabs integration
     // In production, call ElevenLabs API
@@ -80,25 +91,14 @@ class SummaryService {
         .join('. ') + '.';
 
       // Extract key points (sentences with important keywords)
-      const keywordPatterns = [
-        /important|key|critical|essential|significant/i,
-        /found|discovered|identified|determined/i,
-        /recommend|suggest|propose|advise/i
-      ];
-
       const keyPoints = sentences
-        .filter(s => keywordPatterns.some(pattern => pattern.test(s)))
+        .filter(s => KEYWORD_PATTERNS.some(pattern => pattern.test(s)))
         .slice(0, 3)
         .map(s => s.trim());
 
       // Extract action items (sentences with action verbs)
-      const actionPatterns = [
-        /need to|should|must|will|going to|plan to/i,
-        /action|task|todo|follow up|next step/i
-      ];
-
       const actionItems = sentences
-        .filter(s => actionPatterns.some(pattern => pattern.test(s)))
+        .filter(s => ACTION_PATTERNS.some(pattern => pattern.test(s)))
         .slice(0, 3)
         .map(s => s.trim());
 

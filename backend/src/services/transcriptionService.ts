@@ -5,6 +5,7 @@
 
 import axios from 'axios';
 import fs from 'fs';
+import path from 'path';
 import FormData from 'form-data';
 import { logger } from '../utils/logger';
 import { config } from '../config/env';
@@ -62,9 +63,11 @@ class TranscriptionService {
         text: response.data.text || '',
         confidence: response.data.confidence
       };
-    } catch (error: any) {
-      const status = error.response?.status;
-      const errorDetail = error.response?.data?.detail?.message || error.message;
+    } catch (error: unknown) {
+      const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+      const errorDetail = axios.isAxiosError(error)
+        ? (error.response?.data?.detail?.message ?? error.message)
+        : (error instanceof Error ? error.message : String(error));
 
       logger.error('ElevenLabs transcription failed', {
         error: errorDetail,
@@ -83,8 +86,8 @@ class TranscriptionService {
    */
   private fallbackTranscription(filePath: string, errorReason?: string): TranscriptionResult {
     try {
-      const fileName = filePath.split('/').pop() || 'recording';
-      const fileSize = fs.statSync(filePath).size;
+      const fileName = path.basename(filePath) || 'recording';
+      const fileSize = fs.existsSync(filePath) ? fs.statSync(filePath).size : 0;
       const fileSizeMB = (fileSize / 1024 / 1024).toFixed(2);
 
       let placeholderText = `[Transcription pending for ${fileName} (${fileSizeMB}MB)]\n\n`;
@@ -134,10 +137,12 @@ class TranscriptionService {
 
       logger.info('ElevenLabs API connectivity test passed');
       return response.status === 200;
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      const status = axios.isAxiosError(error) ? error.response?.status : undefined;
       logger.error('ElevenLabs API connectivity test failed', {
-        error: error.message,
-        status: error.response?.status
+        error: message,
+        status
       });
       return false;
     }
