@@ -12,7 +12,7 @@ import { authMiddleware } from '../middlewares/authMiddleware';
 import { oauthLimiter, logoutLimiter } from '../middlewares/rateLimiter';
 import { revokeSession } from '../utils/sessionStore';
 import { logger } from '../utils/logger';
-import { categorizeOAuthError, categorizeDatabaseError } from '../utils/errorHandler';
+import { categorizeOAuthError } from '../utils/errorHandler';
 
 const router = express.Router();
 

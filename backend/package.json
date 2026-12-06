@@ -8,7 +8,7 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "start": "node dist/server.js",
-    "lint": "eslint src --ext .ts",
+    "lint": "eslint src --ext .ts --max-warnings 0",
     "test": "vitest run",
     "test:api": "ts-node tests/api.test.ts",
     "test:auth": "ts-node tests/authService.test.ts"

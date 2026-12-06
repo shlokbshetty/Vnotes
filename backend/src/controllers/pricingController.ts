@@ -24,56 +24,59 @@ export interface PricingResponse {
   comparison: PricingComparison;
 }
 
-export function getPricingData(): PricingResponse {
-  return {
-    tiers: [
-      {
-        id: 'free',
-        name: 'Free',
-        price: 0,
-        description: 'Get started with essential transcription and note-taking.',
-        features: [
-          '60 mins transcription / month',
-          '1 GB storage',
-          'Basic export (TXT)',
-          'Personal workspace',
-        ],
-        cta: 'Start Free',
-      },
-      {
-        id: 'pro',
-        name: 'Professional',
-        price: 19,
-        description: 'Unlimited transcription, AI insights, and team-ready exports.',
-        features: [
-          'Unlimited transcription',
-          '100 GB cloud storage',
-          'AI summaries & action items',
-          'Priority support',
-          'Advanced export formats',
-        ],
-        cta: 'Upgrade to Pro',
-        isPopular: true,
-      },
-    ],
-    comparison: {
+const PRICING_DATA: PricingResponse = {
+  tiers: [
+    {
+      id: 'free',
+      name: 'Free',
+      price: 0,
+      description: 'Get started with essential transcription and note-taking.',
       features: [
-        'Transcription length',
-        'Storage',
-        'AI summaries',
-        'Export formats',
-        'Support',
+        '60 mins transcription / month',
+        '1 GB storage',
+        'Basic export (TXT)',
+        'Personal workspace',
       ],
-      tiers: {
-        free: ['1 hr / mo', '1 GB', '—', 'TXT', 'Community'],
-        pro: ['Unlimited', '100 GB', 'Included', 'TXT, PDF, DOCX', 'Priority'],
-      },
+      cta: 'Start Free',
     },
-  };
+    {
+      id: 'pro',
+      name: 'Professional',
+      price: 19,
+      description: 'Unlimited transcription, AI insights, and team-ready exports.',
+      features: [
+        'Unlimited transcription',
+        '100 GB cloud storage',
+        'AI summaries & action items',
+        'Priority support',
+        'Advanced export formats',
+      ],
+      cta: 'Upgrade to Pro',
+      isPopular: true,
+    },
+  ],
+  comparison: {
+    features: [
+      'Transcription length',
+      'Storage',
+      'AI summaries',
+      'Export formats',
+      'Support',
+    ],
+    tiers: {
+      free: ['1 hr / mo', '1 GB', '—', 'TXT', 'Community'],
+      pro: ['Unlimited', '100 GB', 'Included', 'TXT, PDF, DOCX', 'Priority'],
+    },
+  },
+};
+
+export function getPricingData(): PricingResponse {
+  return PRICING_DATA;
 }
 
 export const getPricing = (_req: Request, res: Response): void => {
   try {
+    res.setHeader('Cache-Control', 'public, max-age=300');
     res.status(200).json(getPricingData());
   } catch {
     res.status(500).json({

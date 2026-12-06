@@ -31,7 +31,6 @@ router.get('/profile', authMiddleware, async (req: Request, res: Response) => {
   try {
     const userId = req.userId;
     const email = req.email;
-    const googleId = req.googleId;
 
     // authMiddleware guarantees these are present, but guard defensively
     if (!userId || !email) {

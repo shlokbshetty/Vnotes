@@ -7,6 +7,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
+import type { Server } from 'http';
 import recordingRoutes from './routes/recordingRoutes';
 import authRoutes from './routes/authRoutes';
 import userRoutes from './routes/userRoutes';
@@ -41,7 +42,10 @@ logger.info('Syncing uploads with metadata...');
 syncUploadsWithMetadata();
 
 // Static file serving for uploads
-app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+app.use('/uploads', express.static(path.join(__dirname, '../uploads'), {
+  maxAge: '1d',
+  etag: true,
+}));
 
 // Health check endpoint
 app.get('/health', (req, res) => {
@@ -73,8 +77,13 @@ app.use((req, res) => {
   });
 });
 
+interface HttpError extends Error {
+  statusCode?: number;
+  code?: string;
+}
+
 // Error handler middleware
-app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+app.use((err: HttpError, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   logger.error('Unhandled error', { message: err.message, stack: err.stack });
   res.status(err.statusCode || 500).json({
     success: false,
@@ -89,7 +98,7 @@ export default app;
 
 // Start server
 const PORT = config.PORT;
-let serverInstance: any = null;
+let serverInstance: Server | null = null;
 
 if (process.env.NODE_ENV !== 'test') {
   serverInstance = app.listen(PORT, () => {

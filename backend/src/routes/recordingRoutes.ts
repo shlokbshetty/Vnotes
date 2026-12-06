@@ -4,8 +4,8 @@
  */
 
 import express from 'express';
+import crypto from 'crypto';
 import multer from 'multer';
-import path from 'path';
 import { uploadRecording, getRecordings, getRecording, deleteRecording, addKeyMoment, removeKeyMoment, generateSummary, transcribeRecording } from '../controllers/recordingController';
 import { config } from '../config/env';
 import { logger } from '../utils/logger';
@@ -18,15 +18,15 @@ const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     cb(null, config.UPLOADS_DIR);
   },
-  filename: (req, file, cb) => {
+  filename: (_req, file, cb) => {
     const timestamp = Date.now();
-    const randomStr = Math.random().toString(36).substr(2, 9);
+    const randomStr = crypto.randomBytes(6).toString('hex');
     const originalName = file.originalname;
     cb(null, `${timestamp}-${randomStr}-${originalName}`);
   }
 });
 
-const fileFilter = (req: any, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
+const fileFilter = (_req: express.Request, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
   const allowedTypes = [...config.ALLOWED_AUDIO_TYPES, ...config.ALLOWED_VIDEO_TYPES];
   
   if (allowedTypes.includes(file.mimetype) || 
