@@ -7,14 +7,14 @@ export class ApiError extends Error {
   constructor(
     public message: string,
     public code?: string,
-    public originalError?: any
+    public originalError?: unknown
   ) {
     super(message);
     this.name = 'ApiError';
   }
 }
 
-export const getErrorMessage = (error: any): string => {
+export const getErrorMessage = (error: unknown): string => {
   if (error instanceof ApiError) {
     return error.message;
   }
@@ -30,11 +30,10 @@ export const getErrorMessage = (error: any): string => {
   return 'An unexpected error occurred. Please try again.';
 };
 
-export const getUserFriendlyMessage = (error: any): string => {
+export const getUserFriendlyMessage = (error: unknown): string => {
   const message = getErrorMessage(error);
 
-  // Map common errors to user-friendly messages
-  const errorMap: { [key: string]: string } = {
+  const errorMap: Record<string, string> = {
     'Upload failed': 'Failed to save recording. Please try again.',
     'Failed to fetch recordings': 'Could not load recordings. Please check your connection.',
     'Recording not found': 'This recording no longer exists.',
@@ -43,13 +42,13 @@ export const getUserFriendlyMessage = (error: any): string => {
     'Only audio and video files are allowed': 'Only audio and video files are supported.',
     'File size exceeds limit': 'File is too large. Maximum size is 500MB.',
     'Network error': 'Network connection failed. Please check your internet.',
-    'Server not reachable': 'Backend server is not running. Please start it first.'
+    'Server not reachable': 'Backend server is not running. Please start it first.',
   };
 
   return errorMap[message] || message;
 };
 
-export const logError = (context: string, error: any): void => {
+export const logError = (context: string, error: unknown): void => {
   const timestamp = new Date().toISOString();
   const message = getErrorMessage(error);
   console.error(`[${timestamp}] [${context}] ${message}`, error);
