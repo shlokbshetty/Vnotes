@@ -3,6 +3,7 @@
  * Business logic for recording operations including AI features
  */
 
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { logger } from '../utils/logger';
@@ -32,29 +33,78 @@ export interface Recording {
   createdAt: string;
 }
 
-class RecordingService {
+export class RecordingService {
+  private cache: Recording[] | null = null;
+  private indexById: Map<string, Recording> = new Map();
+  private lastMtimeMs = -1;
+  private lastSize = -1;
+
+  constructor(private readonly recordingsFile: string = RECORDINGS_FILE) {}
+
+  invalidateCache(): void {
+    this.cache = null;
+    this.indexById.clear();
+    this.lastMtimeMs = -1;
+    this.lastSize = -1;
+  }
+
+  private rebuildIndex(recordings: Recording[]): void {
+    this.indexById.clear();
+    for (const recording of recordings) {
+      this.indexById.set(recording.id, recording);
+    }
+  }
+
+  private ensureCacheFresh(): Recording[] {
+    if (!fs.existsSync(this.recordingsFile)) {
+      this.invalidateCache();
+      this.cache = [];
+      return this.cache;
+    }
+
+    const stats = fs.statSync(this.recordingsFile);
+    if (
+      this.cache !== null &&
+      stats.mtimeMs === this.lastMtimeMs &&
+      stats.size === this.lastSize
+    ) {
+      return this.cache;
+    }
+
+    const raw = fs.readFileSync(this.recordingsFile, 'utf8');
+    const parsed = JSON.parse(raw) as Recording[];
+    this.cache = Array.isArray(parsed) ? parsed : [];
+    this.rebuildIndex(this.cache);
+    this.lastMtimeMs = stats.mtimeMs;
+    this.lastSize = stats.size;
+    return this.cache;
+  }
+
   private readRecordings(): Recording[] {
     try {
-      if (!fs.existsSync(RECORDINGS_FILE)) {
-        return [];
-      }
-      const data = fs.readFileSync(RECORDINGS_FILE, 'utf8');
-      return JSON.parse(data);
+      return [...this.ensureCacheFresh()];
     } catch (error) {
       logger.error('Failed to read recordings', error);
+      this.invalidateCache();
       return [];
     }
   }
 
   private writeRecordings(recordings: Recording[]): void {
     try {
-      const dataDir = path.dirname(RECORDINGS_FILE);
+      const dataDir = path.dirname(this.recordingsFile);
       if (!fs.existsSync(dataDir)) {
         fs.mkdirSync(dataDir, { recursive: true });
       }
-      fs.writeFileSync(RECORDINGS_FILE, JSON.stringify(recordings, null, 2));
+      fs.writeFileSync(this.recordingsFile, JSON.stringify(recordings, null, 2));
+      const stats = fs.statSync(this.recordingsFile);
+      this.cache = [...recordings];
+      this.rebuildIndex(this.cache);
+      this.lastMtimeMs = stats.mtimeMs;
+      this.lastSize = stats.size;
     } catch (error) {
       logger.error('Failed to write recordings', error);
+      this.invalidateCache();
       throw error;
     }
   }
@@ -67,7 +117,7 @@ class RecordingService {
     userId?: string
   ): Recording {
     const recording: Recording = {
-      id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+      id: crypto.randomUUID(),
       filename,
       originalName,
       duration: 0,
@@ -76,7 +126,6 @@ class RecordingService {
       isVideo: isVideoFile(mimeType),
       user_id: userId,
       createdAt: new Date().toISOString()
-      // TODO (Supabase team): Include user_id in Supabase insert
     };
 
     logger.info('Recording created', { id: recording.id, filename, userId });
@@ -99,21 +148,20 @@ class RecordingService {
   getAllRecordings(searchQuery?: string, userId?: string): Recording[] {
     try {
       let recordings = this.readRecordings();
-      
-      // Filter by userId if provided
+
       if (userId) {
         recordings = recordings.filter(r => r.user_id === userId);
       }
-      
+
       if (searchQuery) {
         const query = searchQuery.toLowerCase();
-        recordings = recordings.filter(r => 
+        recordings = recordings.filter(r =>
           r.originalName.toLowerCase().includes(query) ||
           r.transcription?.toLowerCase().includes(query) ||
           r.summary?.toLowerCase().includes(query)
         );
       }
-      
+
       return recordings;
     } catch (error) {
       logger.error('Failed to get all recordings', error);
@@ -123,9 +171,8 @@ class RecordingService {
 
   getRecordingById(id: string): Recording | null {
     try {
-      const recordings = this.readRecordings();
-      const recording = recordings.find(r => r.id === id);
-      return recording || null;
+      this.ensureCacheFresh();
+      return this.indexById.get(id) ?? null;
     } catch (error) {
       logger.error('Failed to get recording by id', { id, error });
       return null;
@@ -171,11 +218,13 @@ class RecordingService {
         return null;
       }
 
-      recording.transcription = transcription;
+      const updated: Recording = { ...recording, transcription };
+      const index = recordings.indexOf(recording);
+      recordings[index] = updated;
       this.writeRecordings(recordings);
       logger.info('Recording transcription updated', { id });
 
-      return recording;
+      return updated;
     } catch (error) {
       logger.error('Failed to update recording transcription', { id, error });
       throw error;
@@ -197,13 +246,18 @@ class RecordingService {
         return null;
       }
 
-      recording.summary = summary;
-      recording.keyPoints = keyPoints;
-      recording.actionItems = actionItems;
+      const updated: Recording = {
+        ...recording,
+        summary,
+        keyPoints,
+        actionItems
+      };
+      const index = recordings.indexOf(recording);
+      recordings[index] = updated;
       this.writeRecordings(recordings);
       logger.info('Recording summary updated', { id });
 
-      return recording;
+      return updated;
     } catch (error) {
       logger.error('Failed to update recording summary', { id, error });
       throw error;
@@ -220,15 +274,16 @@ class RecordingService {
         return null;
       }
 
-      if (!recording.keyMoments) {
-        recording.keyMoments = [];
-      }
-
-      recording.keyMoments.push({ time, label });
+      const updated: Recording = {
+        ...recording,
+        keyMoments: [...(recording.keyMoments ?? []), { time, label }]
+      };
+      const index = recordings.indexOf(recording);
+      recordings[index] = updated;
       this.writeRecordings(recordings);
       logger.info('Key moment added', { id, time });
 
-      return recording;
+      return updated;
     } catch (error) {
       logger.error('Failed to add key moment', { id, error });
       throw error;
@@ -244,11 +299,16 @@ class RecordingService {
         return null;
       }
 
-      recording.keyMoments = recording.keyMoments.filter(km => km.time !== time);
+      const updated: Recording = {
+        ...recording,
+        keyMoments: recording.keyMoments.filter(km => km.time !== time)
+      };
+      const index = recordings.indexOf(recording);
+      recordings[index] = updated;
       this.writeRecordings(recordings);
       logger.info('Key moment removed', { id, time });
 
-      return recording;
+      return updated;
     } catch (error) {
       logger.error('Failed to remove key moment', { id, error });
       throw error;
