@@ -38,7 +38,7 @@ describe('GoogleAuthCallback', () => {
 
   it('displays loading state while processing callback', () => {
     sessionStorage.setItem('oauth_state', 'test');
-    (globalThis.fetch as any).mockImplementation(() => new Promise(() => {}));
+    vi.mocked(globalThis.fetch).mockImplementation(() => new Promise(() => {}));
 
     renderWithRouter();
     expect(screen.getByText('Signing you in...')).toBeInTheDocument();
@@ -82,7 +82,7 @@ describe('GoogleAuthCallback', () => {
 
   it('exchanges authorization code for session token', async () => {
     sessionStorage.setItem('oauth_state', 'test');
-    (globalThis.fetch as any).mockResolvedValueOnce({
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce({
       ok: true,
       json: async () => ({
         success: true,
@@ -93,7 +93,7 @@ describe('GoogleAuthCallback', () => {
           name: 'Test User',
         },
       }),
-    });
+    } as Response);
 
     renderWithRouter();
 
@@ -110,14 +110,14 @@ describe('GoogleAuthCallback', () => {
 
   it('stores session token on successful exchange', async () => {
     sessionStorage.setItem('oauth_state', 'test');
-    (globalThis.fetch as any).mockResolvedValueOnce({
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce({
       ok: true,
       json: async () => ({
         success: true,
         sessionToken: 'test-token',
         user: { user_id: 'test-user', email: 'test@example.com', name: 'Test User' },
       }),
-    });
+    } as Response);
 
     renderWithRouter();
 
@@ -128,14 +128,14 @@ describe('GoogleAuthCallback', () => {
 
   it('redirects to library page on success', async () => {
     sessionStorage.setItem('oauth_state', 'test');
-    (globalThis.fetch as any).mockResolvedValueOnce({
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce({
       ok: true,
       json: async () => ({
         success: true,
         sessionToken: 'test-token',
         user: { user_id: 'test-user', email: 'test@example.com', name: 'Test User' },
       }),
-    });
+    } as Response);
 
     renderWithRouter();
 
@@ -146,7 +146,7 @@ describe('GoogleAuthCallback', () => {
 
   it('handles failed token exchange', async () => {
     sessionStorage.setItem('oauth_state', 'test');
-    (globalThis.fetch as any).mockResolvedValueOnce({ ok: false });
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce({ ok: false } as Response);
 
     renderWithRouter();
 
@@ -157,7 +157,7 @@ describe('GoogleAuthCallback', () => {
 
   it('handles network errors', async () => {
     sessionStorage.setItem('oauth_state', 'test');
-    (globalThis.fetch as any).mockRejectedValueOnce(new Error('Network error'));
+    vi.mocked(globalThis.fetch).mockRejectedValueOnce(new Error('Network error'));
 
     renderWithRouter();
 

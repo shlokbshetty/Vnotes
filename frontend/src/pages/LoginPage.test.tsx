@@ -11,8 +11,12 @@ import LoginPage from './LoginPage';
 describe('LoginPage', () => {
   beforeEach(() => {
     sessionStorage.clear();
-    delete (window as any).location;
-    window.location = { href: '' } as any;
+    localStorage.clear();
+    Object.defineProperty(window, 'location', {
+      writable: true,
+      configurable: true,
+      value: { href: '', origin: 'http://localhost:3000' },
+    });
   });
 
   afterEach(() => {
@@ -33,8 +37,7 @@ describe('LoginPage', () => {
   });
 
   it('initiates OAuth flow when button is clicked', async () => {
-    const originalEnv = import.meta.env.VITE_GOOGLE_OAUTH_CLIENT_ID;
-    (import.meta.env as any).VITE_GOOGLE_OAUTH_CLIENT_ID = 'test-client-id';
+    vi.stubEnv('VITE_GOOGLE_OAUTH_CLIENT_ID', 'test-client-id');
 
     render(<LoginPage />);
     const button = screen.getByRole('button', { name: /sign in with google/i });
@@ -46,13 +49,10 @@ describe('LoginPage', () => {
       expect(window.location.href).toContain('client_id=test-client-id');
       expect(window.location.href).toContain('response_type=code');
     });
-
-    (import.meta.env as any).VITE_GOOGLE_OAUTH_CLIENT_ID = originalEnv;
   });
 
   it('generates CSRF state parameter', async () => {
-    const originalEnv = import.meta.env.VITE_GOOGLE_OAUTH_CLIENT_ID;
-    (import.meta.env as any).VITE_GOOGLE_OAUTH_CLIENT_ID = 'test-client-id';
+    vi.stubEnv('VITE_GOOGLE_OAUTH_CLIENT_ID', 'test-client-id');
 
     render(<LoginPage />);
     const button = screen.getByRole('button', { name: /sign in with google/i });
@@ -64,8 +64,6 @@ describe('LoginPage', () => {
       expect(storedState).toBeTruthy();
       expect(window.location.href).toContain(`state=${storedState}`);
     });
-
-    (import.meta.env as any).VITE_GOOGLE_OAUTH_CLIENT_ID = originalEnv;
   });
 
   it('displays error when client ID is not configured', async () => {
@@ -80,13 +78,10 @@ describe('LoginPage', () => {
       expect(screen.getByRole('alert')).toBeInTheDocument();
       expect(screen.getByText('Google sign-in failed. Please try again.')).toBeInTheDocument();
     });
-
-    vi.unstubAllEnvs();
   });
 
   it('shows loading state during OAuth initiation', async () => {
-    const originalEnv = import.meta.env.VITE_GOOGLE_OAUTH_CLIENT_ID;
-    (import.meta.env as any).VITE_GOOGLE_OAUTH_CLIENT_ID = 'test-client-id';
+    vi.stubEnv('VITE_GOOGLE_OAUTH_CLIENT_ID', 'test-client-id');
 
     render(<LoginPage />);
     const button = screen.getByRole('button', { name: /sign in with google/i });
@@ -96,8 +91,6 @@ describe('LoginPage', () => {
     await waitFor(() => {
       expect(screen.getByText('Signing in...')).toBeInTheDocument();
     });
-
-    (import.meta.env as any).VITE_GOOGLE_OAUTH_CLIENT_ID = originalEnv;
   });
 
   it('displays help text for new users', () => {
@@ -108,8 +101,7 @@ describe('LoginPage', () => {
   });
 
   it('includes correct redirect URI', async () => {
-    const originalEnv = import.meta.env.VITE_GOOGLE_OAUTH_CLIENT_ID;
-    (import.meta.env as any).VITE_GOOGLE_OAUTH_CLIENT_ID = 'test-client-id';
+    vi.stubEnv('VITE_GOOGLE_OAUTH_CLIENT_ID', 'test-client-id');
 
     render(<LoginPage />);
     const button = screen.getByRole('button', { name: /sign in with google/i });
@@ -119,13 +111,10 @@ describe('LoginPage', () => {
     await waitFor(() => {
       expect(window.location.href).toContain('redirect_uri=');
     });
-
-    (import.meta.env as any).VITE_GOOGLE_OAUTH_CLIENT_ID = originalEnv;
   });
 
   it('includes email and profile scopes', async () => {
-    const originalEnv = import.meta.env.VITE_GOOGLE_OAUTH_CLIENT_ID;
-    (import.meta.env as any).VITE_GOOGLE_OAUTH_CLIENT_ID = 'test-client-id';
+    vi.stubEnv('VITE_GOOGLE_OAUTH_CLIENT_ID', 'test-client-id');
 
     render(<LoginPage />);
     const button = screen.getByRole('button', { name: /sign in with google/i });
@@ -137,7 +126,5 @@ describe('LoginPage', () => {
       expect(window.location.href).toContain('email');
       expect(window.location.href).toContain('profile');
     });
-
-    (import.meta.env as any).VITE_GOOGLE_OAUTH_CLIENT_ID = originalEnv;
   });
 });

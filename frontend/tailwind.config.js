@@ -77,7 +77,6 @@ export default {
 
         "outline": "#8e909f",
         "outline-variant": "#444654",
-        "error": "#ffb4ab",
         "error-container": "#93000a",
         "on-error": "#690005",
         "on-error-container": "#ffdad6",

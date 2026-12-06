@@ -115,7 +115,7 @@ describe('UserMenu', () => {
   });
 
   it('calls logout endpoint when logout button clicked', async () => {
-    (globalThis.fetch as any).mockResolvedValueOnce({ ok: true });
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce({ ok: true } as Response);
 
     renderWithAuth();
     const button = screen.getByRole('button');
@@ -139,7 +139,7 @@ describe('UserMenu', () => {
       logout: mockLogout,
     };
 
-    (globalThis.fetch as any).mockResolvedValueOnce({ ok: true });
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce({ ok: true } as Response);
 
     renderWithAuth(context);
     const button = screen.getByRole('button');
@@ -160,7 +160,7 @@ describe('UserMenu', () => {
       logout: mockLogout,
     };
 
-    (globalThis.fetch as any).mockRejectedValueOnce(new Error('Network error'));
+    vi.mocked(globalThis.fetch).mockRejectedValueOnce(new Error('Network error'));
 
     renderWithAuth(context);
     const button = screen.getByRole('button');
