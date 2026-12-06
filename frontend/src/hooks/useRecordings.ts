@@ -13,20 +13,27 @@ export const useRecordings = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchRecordings = useCallback(async (searchQuery?: string) => {
-    try {
-      setLoading(true);
-      setError(null);
-      const data = await apiService.getRecordings(searchQuery);
-      setRecordings(data);
-    } catch (err) {
-      const message = 'Failed to load recordings';
-      logError('useRecordings.fetchRecordings', err);
-      setError(message);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const fetchRecordings = useCallback(
+    async (searchQuery?: string, options?: { silent?: boolean }) => {
+      try {
+        if (!options?.silent) {
+          setLoading(true);
+        }
+        setError(null);
+        const data = await apiService.getRecordings(searchQuery);
+        setRecordings(data);
+      } catch (err) {
+        const message = 'Failed to load recordings';
+        logError('useRecordings.fetchRecordings', err);
+        setError(message);
+      } finally {
+        if (!options?.silent) {
+          setLoading(false);
+        }
+      }
+    },
+    []
+  );
 
   const deleteRecording = useCallback(async (id: string) => {
     try {

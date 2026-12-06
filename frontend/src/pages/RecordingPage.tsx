@@ -2,7 +2,7 @@
  * Recording Page — SideNavBar + list + editor with WaveformPlayer
  */
 
-import { useCallback, useRef, useState, useEffect } from 'react';
+import { useCallback, useMemo, useRef, useState, useEffect } from 'react';
 import AppPageShell from '../components/AppPageShell';
 import Workspace from '../components/Workspace/Workspace';
 import RecordingsListPanel from '../components/RecordingsListPanel';
@@ -39,34 +39,57 @@ const RecordingPage = () => {
 
   useEffect(() => {
     fetchRecordings();
-    const interval = setInterval(fetchRecordings, 3000);
-    return () => clearInterval(interval);
+    const interval = setInterval(() => {
+      if (!document.hidden) {
+        fetchRecordings(undefined, { silent: true });
+      }
+    }, 15000);
+
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        fetchRecordings(undefined, { silent: true });
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, [fetchRecordings]);
 
-  const selectedRecording = recordings.find((r) => r.id === selectedRecordingId);
-  const currentRecording: Recording = selectedRecording
-    ? {
-        id: selectedRecording.id,
-        title: selectedRecording.originalName || 'Untitled',
-        content: selectedRecording.transcription || '',
-        date: new Date(selectedRecording.createdAt).toLocaleDateString(),
-        duration: selectedRecording.duration,
-        currentTime,
-        isPlaying,
-        isRecording,
-        tags: [],
-      }
-    : {
-        id: '',
-        title: 'Start recording to begin',
-        content:
-          'Click the record button in the dock at the top to start a new recording, or select one from your library.',
-        date: new Date().toLocaleDateString(),
-        duration: 0,
-        currentTime: 0,
-        isPlaying: false,
-        isRecording,
-      };
+  const selectedRecording = useMemo(
+    () => recordings.find((r) => r.id === selectedRecordingId),
+    [recordings, selectedRecordingId]
+  );
+
+  const currentRecording: Recording = useMemo(
+    () =>
+      selectedRecording
+        ? {
+            id: selectedRecording.id,
+            title: selectedRecording.originalName || 'Untitled',
+            content: selectedRecording.transcription || '',
+            date: new Date(selectedRecording.createdAt).toLocaleDateString(),
+            duration: selectedRecording.duration,
+            currentTime,
+            isPlaying,
+            isRecording,
+            tags: [],
+          }
+        : {
+            id: '',
+            title: 'Start recording to begin',
+            content:
+              'Click the record button in the dock at the top to start a new recording, or select one from your library.',
+            date: new Date().toLocaleDateString(),
+            duration: 0,
+            currentTime: 0,
+            isPlaying: false,
+            isRecording,
+          },
+    [selectedRecording, currentTime, isPlaying, isRecording]
+  );
 
   const handleToggleRecording = useCallback(async () => {
     if (isRecording) {

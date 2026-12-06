@@ -3,7 +3,7 @@
  * Custom hook for managing recording state and operations
  */
 
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { apiService } from '../services/api';
 import { logError } from '../utils/errorHandler';
 
@@ -97,6 +97,20 @@ export const useRecording = () => {
     setTime(0);
     setError(null);
     audioChunksRef.current = [];
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (timerIntervalRef.current) {
+        clearInterval(timerIntervalRef.current);
+      }
+      if (mediaRecorderRef.current) {
+        if (mediaRecorderRef.current.state === 'recording') {
+          mediaRecorderRef.current.stop();
+        }
+        mediaRecorderRef.current.stream?.getTracks().forEach((track) => track.stop());
+      }
+    };
   }, []);
 
   return {
