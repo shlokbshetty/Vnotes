@@ -6,6 +6,7 @@
 import { Recording } from '../types';
 import { useState, useEffect, useCallback } from 'react';
 import { apiService } from '../services/api';
+import { getErrorMessage } from '../utils/errorHandler';
 
 interface TranscriptPanelProps {
   recording?: Recording | null;
@@ -25,8 +26,8 @@ const TranscriptPanel = ({ recording }: TranscriptPanelProps) => {
       setTranscriptionError(null);
       const updated = await apiService.transcribeRecording(rec.id);
       setCurrentRecording(updated);
-    } catch (error: any) {
-      setTranscriptionError(error.message || 'Failed to transcribe recording');
+    } catch (error: unknown) {
+      setTranscriptionError(getErrorMessage(error) || 'Failed to transcribe recording');
     } finally {
       setIsTranscribing(false);
     }

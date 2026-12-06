@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import RichEditor from './RichEditor';
 import ShareExportModal from '../ShareExportModal';
+import { formatDuration, generateWaveformHeights } from '../../utils/formatters';
 import './EditorPanel.css';
 
 export interface Recording {
@@ -22,23 +23,6 @@ interface EditorPanelProps {
   onSeek: (time: number) => void;
 }
 
-// LCG pseudo-random heights for a given recording ID
-const getWaveformHeights = (id: string, count: number): number[] => {
-  const heights: number[] = [];
-  let seed = 0;
-  const stringId = id || 'default_seed';
-  for (let c = 0; c < stringId.length; c++) {
-    seed += stringId.charCodeAt(c);
-  }
-  
-  for (let i = 0; i < count; i++) {
-    seed = (seed * 9301 + 49297) % 233280;
-    const rnd = seed / 233280;
-    heights.push(Math.floor(rnd * 70 + 20)); // heights between 20% and 90%
-  }
-  return heights;
-};
-
 const EditorPanel: React.FC<EditorPanelProps> = ({
   recording,
   onUpdate,
@@ -58,7 +42,7 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
   }, [recording.title]);
 
   const waveformHeights = useMemo(() => {
-    return getWaveformHeights(recording.id, 120);
+    return generateWaveformHeights(recording.id, 120);
   }, [recording.id]);
 
   const handleTitleSubmit = () => {
@@ -78,12 +62,6 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
     const clickX = e.clientX - rect.left;
     const percent = clickX / rect.width;
     onSeek(percent * recording.duration);
-  };
-
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
   const playheadPercent = recording.duration > 0 
@@ -195,7 +173,7 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
               
               <div className="flex items-center gap-4 text-on-surface-variant">
                 <span className="flex items-center gap-1.5 text-label-mono"><span className="material-symbols-outlined text-sm">calendar_today</span> {recording.date || 'Oct 17, 2026'}</span>
-                <span className="flex items-center gap-1.5 text-label-mono"><span className="material-symbols-outlined text-sm">schedule</span> {formatTime(recording.currentTime)} / {formatTime(recording.duration)}</span>
+                <span className="flex items-center gap-1.5 text-label-mono"><span className="material-symbols-outlined text-sm">schedule</span> {formatDuration(recording.currentTime)} / {formatDuration(recording.duration)}</span>
                 <div className="flex items-center gap-1.5 ml-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
                   <span className="text-[10px] font-label-mono uppercase tracking-widest text-tertiary">Transcript Ready</span>
@@ -463,7 +441,7 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
                     <span>00:00</span>
                     <span>10:00</span>
                     <span>20:00</span>
-                    <span>{formatTime(recording.duration)}</span>
+                    <span>{formatDuration(recording.duration)}</span>
                   </div>
                 </div>
 

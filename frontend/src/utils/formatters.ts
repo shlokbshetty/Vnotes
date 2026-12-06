@@ -31,9 +31,15 @@ export const formatDateTime = (dateString: string): string => {
   });
 };
 
+export const formatCompactSize = (bytes: number): string => {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};
+
 export const formatDuration = (seconds: number): string => {
   const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
+  const secs = Math.floor(seconds % 60);
   return `${mins}:${secs.toString().padStart(2, '0')}`;
 };
 
@@ -63,4 +69,20 @@ export const truncateFilename = (filename: string, maxLength: number = 50): stri
   const nameWithoutExt = filename.slice(0, filename.lastIndexOf('.'));
   const truncated = nameWithoutExt.slice(0, maxLength - ext.length - 4);
   return `${truncated}...${ext}`;
+};
+
+export const generateWaveformHeights = (id: string, count: number): number[] => {
+  const heights: number[] = [];
+  let seed = 0;
+  const stringId = id || 'default_seed';
+  for (let c = 0; c < stringId.length; c++) {
+    seed += stringId.charCodeAt(c);
+  }
+
+  for (let i = 0; i < count; i++) {
+    seed = (seed * 9301 + 49297) % 233280;
+    const rnd = seed / 233280;
+    heights.push(Math.floor(rnd * 70 + 20));
+  }
+  return heights;
 };

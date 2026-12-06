@@ -3,6 +3,7 @@
  */
 
 import { memo } from 'react';
+import { formatCompactSize, formatDate, formatDuration } from '../utils/formatters';
 
 export type RecordingStatus = 'transcribing' | 'completed';
 
@@ -34,26 +35,6 @@ const TAG_COLORS: Record<RecordingTag['color'], string> = {
   amber: 'bg-amber-400/10 text-amber-300',
   violet: 'bg-violet-400/10 text-violet-300',
 };
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-}
-
-function formatDuration(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = Math.floor(seconds % 60);
-  return `${m}:${s.toString().padStart(2, '0')}`;
-}
-
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
 
 function RecordingListItem({
   id,
@@ -129,7 +110,7 @@ function RecordingListItem({
           {formatDuration(duration)}
         </span>
         <span className="bg-surface-variant/50 px-2 py-0.5 rounded border border-white/5 font-label-mono shrink-0">
-          {formatSize(size)}
+          {formatCompactSize(size)}
         </span>
       </div>
 
