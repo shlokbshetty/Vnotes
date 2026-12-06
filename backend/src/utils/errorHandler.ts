@@ -10,7 +10,7 @@ export interface ErrorResponse {
   message: string;
   code?: string;
   timestamp?: string;
-  details?: any;
+  details?: unknown;
 }
 
 export interface SuccessResponse<T> {
@@ -30,14 +30,14 @@ export interface SuccessResponse<T> {
 export const createErrorResponse = (
   message: string,
   code?: string,
-  details?: any
+  details?: unknown
 ): ErrorResponse => {
   return {
     success: false,
     message,
-    ...(code && { code }),
+    ...(code ? { code } : {}),
     timestamp: new Date().toISOString(),
-    ...(details && { details }) // Only include if explicitly provided
+    ...(details !== undefined ? { details } : {}) // Only include if explicitly provided
   };
 };
 
@@ -65,7 +65,7 @@ export class AppError extends Error {
  * 
  * Requirements: 9.1, 9.2
  */
-export function categorizeOAuthError(error: any): {
+export function categorizeOAuthError(error: unknown): {
   statusCode: number;
   message: string;
   code: string;
@@ -160,7 +160,7 @@ export function categorizeOAuthError(error: any): {
  * 
  * Requirements: 9.5, 9.6
  */
-export function categorizeDatabaseError(error: any): {
+export function categorizeDatabaseError(error: unknown): {
   statusCode: number;
   message: string;
   code: string;

@@ -104,7 +104,7 @@ export type JWTErrorType = 'EXPIRED' | 'INVALID_SIGNATURE' | 'MALFORMED' | 'MISS
  * Success Response Format
  * Base structure for successful API responses
  */
-export interface SuccessResponse<T = any> {
+export interface SuccessResponse<T = unknown> {
   success: true;
   data?: T;
   timestamp?: string;
