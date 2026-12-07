@@ -33,13 +33,22 @@ export interface Recording {
   createdAt: string;
 }
 
+function cloneRecording(rec: Recording): Recording {
+  return {
+    ...rec,
+    ...(rec.keyPoints ? { keyPoints: [...rec.keyPoints] } : {}),
+    ...(rec.actionItems ? { actionItems: [...rec.actionItems] } : {}),
+    ...(rec.keyMoments ? { keyMoments: rec.keyMoments.map((km) => ({ ...km })) } : {}),
+  };
+}
+
 export class RecordingService {
   private cache: Recording[] | null = null;
   private indexById: Map<string, Recording> = new Map();
   private lastMtimeMs = -1;
   private lastSize = -1;
 
-  constructor(private readonly recordingsFile: string = RECORDINGS_FILE) {}
+  constructor(private readonly recordingsFile: string = RECORDINGS_FILE) { }
 
   invalidateCache(): void {
     this.cache = null;
@@ -53,6 +62,15 @@ export class RecordingService {
     for (const recording of recordings) {
       this.indexById.set(recording.id, recording);
     }
+  }
+
+  private parseFileContents(): Recording[] {
+    const raw = fs.readFileSync(this.recordingsFile, 'utf8').trim();
+    if (!raw) {
+      return [];
+    }
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? (parsed as Recording[]) : [];
   }
 
   private ensureCacheFresh(): Recording[] {
@@ -72,25 +90,21 @@ export class RecordingService {
         return this.cache;
       }
 
-      const raw = fs.readFileSync(this.recordingsFile, 'utf8');
-      const parsed = JSON.parse(raw) as Recording[];
-      this.cache = Array.isArray(parsed) ? parsed : [];
+      this.cache = this.parseFileContents();
       this.rebuildIndex(this.cache);
       this.lastMtimeMs = stats.mtimeMs;
       this.lastSize = stats.size;
       return this.cache;
     }
 
-    const raw = fs.readFileSync(this.recordingsFile, 'utf8');
-    const parsed = JSON.parse(raw) as Recording[];
-    this.cache = Array.isArray(parsed) ? parsed : [];
+    this.cache = this.parseFileContents();
     this.rebuildIndex(this.cache);
     return this.cache;
   }
 
   private readRecordings(): Recording[] {
     try {
-      return [...this.ensureCacheFresh()];
+      return this.ensureCacheFresh().map(cloneRecording);
     } catch (error) {
       logger.error('Failed to read recordings', error);
       this.invalidateCache();
@@ -104,9 +118,12 @@ export class RecordingService {
       if (!fs.existsSync(dataDir)) {
         fs.mkdirSync(dataDir, { recursive: true });
       }
-      fs.writeFileSync(this.recordingsFile, JSON.stringify(recordings, null, 2));
-      this.cache = [...recordings];
+
+      const snapshot = recordings.map(cloneRecording);
+      fs.writeFileSync(this.recordingsFile, JSON.stringify(snapshot, null, 2));
+      this.cache = snapshot;
       this.rebuildIndex(this.cache);
+
       if (typeof fs.statSync === 'function') {
         const stats = fs.statSync(this.recordingsFile);
         this.lastMtimeMs = stats.mtimeMs;
@@ -115,6 +132,35 @@ export class RecordingService {
     } catch (error) {
       logger.error('Failed to write recordings', error);
       this.invalidateCache();
+      throw error;
+    }
+  }
+
+  private updateRecording(
+    id: string,
+    updater: (existing: Recording) => Recording | null,
+    actionLabel: string
+  ): Recording | null {
+    try {
+      const recordings = this.readRecordings();
+      const index = recordings.findIndex((r) => r.id === id);
+
+      if (index === -1) {
+        logger.warn(`Recording not found for ${actionLabel}`, { id });
+        return null;
+      }
+
+      const updated = updater(recordings[index]);
+      if (!updated) {
+        return null;
+      }
+
+      recordings[index] = updated;
+      this.writeRecordings(recordings);
+      logger.info(`Recording ${actionLabel} updated`, { id });
+      return cloneRecording(updated);
+    } catch (error) {
+      logger.error(`Failed to update recording ${actionLabel}`, { id, error });
       throw error;
     }
   }
@@ -135,7 +181,7 @@ export class RecordingService {
       type: mimeType,
       isVideo: isVideoFile(mimeType),
       user_id: userId,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
 
     logger.info('Recording created', { id: recording.id, filename, userId });
@@ -145,10 +191,11 @@ export class RecordingService {
   addRecording(recording: Recording): Recording {
     try {
       const recordings = this.readRecordings();
-      recordings.push(recording);
+      const stored = cloneRecording(recording);
+      recordings.push(stored);
       this.writeRecordings(recordings);
-      logger.info('Recording added to metadata', { id: recording.id });
-      return recording;
+      logger.info('Recording added to metadata', { id: stored.id });
+      return cloneRecording(stored);
     } catch (error) {
       logger.error('Failed to add recording', error);
       throw error;
@@ -160,15 +207,17 @@ export class RecordingService {
       let recordings = this.readRecordings();
 
       if (userId) {
-        recordings = recordings.filter(r => r.user_id === userId);
+        recordings = recordings.filter((r) => r.user_id === userId);
       }
 
-      if (searchQuery) {
-        const query = searchQuery.toLowerCase();
-        recordings = recordings.filter(r =>
-          r.originalName.toLowerCase().includes(query) ||
-          r.transcription?.toLowerCase().includes(query) ||
-          r.summary?.toLowerCase().includes(query)
+      const trimmedQuery = searchQuery?.trim();
+      if (trimmedQuery) {
+        const query = trimmedQuery.toLowerCase();
+        recordings = recordings.filter(
+          (r) =>
+            r.originalName.toLowerCase().includes(query) ||
+            r.transcription?.toLowerCase().includes(query) ||
+            r.summary?.toLowerCase().includes(query)
         );
       }
 
@@ -182,7 +231,8 @@ export class RecordingService {
   getRecordingById(id: string): Recording | null {
     try {
       this.ensureCacheFresh();
-      return this.indexById.get(id) ?? null;
+      const found = this.indexById.get(id);
+      return found ? cloneRecording(found) : null;
     } catch (error) {
       logger.error('Failed to get recording by id', { id, error });
       return null;
@@ -192,19 +242,19 @@ export class RecordingService {
   deleteRecording(id: string, uploadsDir: string): boolean {
     try {
       const recordings = this.readRecordings();
-      const recordingIndex = recordings.findIndex(r => r.id === id);
+      const recordingIndex = recordings.findIndex((r) => r.id === id);
 
       if (recordingIndex === -1) {
         logger.warn('Recording not found for deletion', { id });
         return false;
       }
 
-      const recording = recordings[recordingIndex];
-      const filePath = path.join(uploadsDir, recording.filename);
+      const safeFilename = path.basename(recordings[recordingIndex].filename);
+      const filePath = path.join(uploadsDir, safeFilename);
 
       if (fs.existsSync(filePath)) {
         fs.unlinkSync(filePath);
-        logger.info('Recording file deleted', { filename: recording.filename });
+        logger.info('Recording file deleted', { filename: safeFilename });
       }
 
       recordings.splice(recordingIndex, 1);
@@ -219,26 +269,11 @@ export class RecordingService {
   }
 
   updateRecordingTranscription(id: string, transcription: string): Recording | null {
-    try {
-      const recordings = this.readRecordings();
-      const recording = recordings.find(r => r.id === id);
-
-      if (!recording) {
-        logger.warn('Recording not found for transcription update', { id });
-        return null;
-      }
-
-      const updated: Recording = { ...recording, transcription };
-      const index = recordings.indexOf(recording);
-      recordings[index] = updated;
-      this.writeRecordings(recordings);
-      logger.info('Recording transcription updated', { id });
-
-      return updated;
-    } catch (error) {
-      logger.error('Failed to update recording transcription', { id, error });
-      throw error;
-    }
+    return this.updateRecording(
+      id,
+      (existing) => ({ ...existing, transcription }),
+      'transcription'
+    );
   }
 
   updateRecordingSummary(
@@ -247,82 +282,38 @@ export class RecordingService {
     keyPoints: string[] = [],
     actionItems: string[] = []
   ): Recording | null {
-    try {
-      const recordings = this.readRecordings();
-      const recording = recordings.find(r => r.id === id);
-
-      if (!recording) {
-        logger.warn('Recording not found for summary update', { id });
-        return null;
-      }
-
-      const updated: Recording = {
-        ...recording,
-        summary,
-        keyPoints,
-        actionItems
-      };
-      const index = recordings.indexOf(recording);
-      recordings[index] = updated;
-      this.writeRecordings(recordings);
-      logger.info('Recording summary updated', { id });
-
-      return updated;
-    } catch (error) {
-      logger.error('Failed to update recording summary', { id, error });
-      throw error;
-    }
+    return this.updateRecording(
+      id,
+      (existing) => ({ ...existing, summary, keyPoints, actionItems }),
+      'summary'
+    );
   }
 
   addKeyMoment(id: string, time: string, label: string): Recording | null {
-    try {
-      const recordings = this.readRecordings();
-      const recording = recordings.find(r => r.id === id);
-
-      if (!recording) {
-        logger.warn('Recording not found for key moment', { id });
-        return null;
-      }
-
-      const updated: Recording = {
-        ...recording,
-        keyMoments: [...(recording.keyMoments ?? []), { time, label }]
-      };
-      const index = recordings.indexOf(recording);
-      recordings[index] = updated;
-      this.writeRecordings(recordings);
-      logger.info('Key moment added', { id, time });
-
-      return updated;
-    } catch (error) {
-      logger.error('Failed to add key moment', { id, error });
-      throw error;
-    }
+    return this.updateRecording(
+      id,
+      (existing) => ({
+        ...existing,
+        keyMoments: [...(existing.keyMoments ?? []), { time, label }],
+      }),
+      'key moment'
+    );
   }
 
   removeKeyMoment(id: string, time: string): Recording | null {
-    try {
-      const recordings = this.readRecordings();
-      const recording = recordings.find(r => r.id === id);
-
-      if (!recording || !recording.keyMoments) {
-        return null;
-      }
-
-      const updated: Recording = {
-        ...recording,
-        keyMoments: recording.keyMoments.filter(km => km.time !== time)
-      };
-      const index = recordings.indexOf(recording);
-      recordings[index] = updated;
-      this.writeRecordings(recordings);
-      logger.info('Key moment removed', { id, time });
-
-      return updated;
-    } catch (error) {
-      logger.error('Failed to remove key moment', { id, error });
-      throw error;
-    }
+    return this.updateRecording(
+      id,
+      (existing) => {
+        if (!existing.keyMoments) {
+          return null;
+        }
+        return {
+          ...existing,
+          keyMoments: existing.keyMoments.filter((km) => km.time !== time),
+        };
+      },
+      'key moment removal'
+    );
   }
 }
 

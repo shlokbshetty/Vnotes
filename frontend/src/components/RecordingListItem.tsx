@@ -2,7 +2,7 @@
  * RecordingListItem — list row with metadata, tags, and transcription status
  */
 
-import { memo } from 'react';
+import { memo, useCallback } from 'react';
 import { formatCompactSize, formatDate, formatDuration } from '../utils/formatters';
 
 export type RecordingStatus = 'transcribing' | 'completed';
@@ -29,11 +29,11 @@ export interface RecordingListItemProps {
 }
 
 const TAG_COLORS: Record<RecordingTag['color'], string> = {
-  blue: 'bg-blue-400/10 text-blue-300',
-  green: 'bg-success-accent/10 text-success-accent',
-  red: 'bg-secondary-accent/10 text-secondary-accent',
-  amber: 'bg-amber-400/10 text-amber-300',
-  violet: 'bg-violet-400/10 text-violet-300',
+  blue: 'bg-blue-400/10 text-blue-600 dark:text-blue-300',
+  green: 'bg-success-accent/10 text-emerald-700 dark:text-success-accent',
+  red: 'bg-secondary-accent/10 text-rose-700 dark:text-secondary-accent',
+  amber: 'bg-amber-400/10 text-amber-700 dark:text-amber-300',
+  violet: 'bg-violet-400/10 text-violet-700 dark:text-violet-300',
 };
 
 function RecordingListItem({
@@ -49,78 +49,98 @@ function RecordingListItem({
   onSelect,
 }: RecordingListItemProps) {
   const isTranscribing = status === 'transcribing';
+  const safeDuration = Number.isFinite(duration) ? Math.max(0, duration) : 0;
+  const safeSize = Number.isFinite(size) ? Math.max(0, size) : 0;
+
+  const handleClick = useCallback(() => {
+    onSelect?.(id);
+  }, [onSelect, id]);
 
   return (
     <button
       type="button"
+      role="option"
+      aria-selected={isActive}
+      aria-busy={isTranscribing}
       data-testid={`recording-list-item-${id}`}
-      onClick={() => onSelect?.(id)}
+      onClick={handleClick}
       className={`
-        w-full text-left transition-all duration-200 relative overflow-hidden p-4 rounded-xl flex flex-col gap-2 mb-3
+        mb-3 flex w-full flex-col gap-2 rounded-xl border p-4 text-left transition-colors duration-150
         ${
-          isActive 
-            ? 'bg-surface-container border border-primary/30 hover:border-primary/50 shadow-lg' 
-            : 'bg-surface-container-low border border-white/5 hover:border-white/10 hover:bg-surface-container/30'
+          isActive
+            ? 'border-primary/50 bg-[var(--surface-subtle)] dark:bg-surface-container shadow-sm'
+            : 'border-black/10 bg-[var(--surface-elevated)] hover:border-black/20 dark:border-white/10 dark:bg-surface-container-low dark:hover:border-white/20 dark:hover:bg-surface-container/40'
         }
         ${isTranscribing ? 'opacity-50' : 'opacity-100'}
       `}
     >
-      {/* Top right ambient highlight glow for active items */}
-      {isActive && (
-        <div className="absolute top-0 right-0 w-20 h-20 bg-primary/5 blur-2xl rounded-full pointer-events-none"></div>
-      )}
-
-      <div className="flex justify-between items-start gap-3 w-full">
-        <h3 className="font-headline-sm text-on-surface leading-tight font-semibold line-clamp-2 flex-1">
+      <div className="flex w-full items-start justify-between gap-3">
+        <h3 className="m-0 flex-1 font-headline-sm text-sm font-semibold leading-snug text-[var(--ink-primary)] line-clamp-2">
           {isPinned && (
-            <span className="material-symbols-outlined text-primary text-sm mr-1.5 align-middle select-none" style={{ fontVariationSettings: "'FILL' 1" }}>
+            <span
+              aria-hidden="true"
+              className="material-symbols-outlined mr-1.5 align-middle text-sm text-[var(--accent-ink)] select-none"
+              style={{ fontVariationSettings: "'FILL' 1" }}
+            >
               push_pin
             </span>
           )}
           {originalName}
         </h3>
-        
+
         {isTranscribing ? (
           <span
             data-testid="transcribing-badge"
-            className="flex items-center gap-1 font-mono text-[9px] tracking-wider text-primary select-none shrink-0"
+            className="flex shrink-0 items-center gap-1.5 font-mono text-[10px] tracking-wider text-[var(--accent-ink)] select-none"
           >
-            <span className="inline-block h-2.5 w-2.5 animate-spin rounded-full border border-primary border-t-transparent" />
+            <span
+              aria-hidden="true"
+              className="inline-block h-2.5 w-2.5 animate-spin rounded-full border border-current border-t-transparent"
+            />
             LIVE
           </span>
         ) : (
           <>
-            <span data-testid="completed-badge" className="sr-only">Completed</span>
+            <span data-testid="completed-badge" className="sr-only">
+              Completed
+            </span>
             {isActive && (
-              <div className="flex gap-1 items-center shrink-0">
-                <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></div>
-                <span className="text-[9px] text-primary uppercase tracking-widest font-bold font-label-mono">Playing</span>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--accent-ink)]" />
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[var(--accent-ink)]">
+                  Active
+                </span>
               </div>
             )}
           </>
         )}
       </div>
 
-      {/* Bento metadata tags */}
-      <div data-testid="recording-metadata" className="flex flex-wrap gap-2 text-[10px] font-label-mono font-mono text-on-surface-variant/80">
-        <span className="bg-surface-variant/50 px-2 py-0.5 rounded border border-white/5 font-label-mono shrink-0">
+      {/* Metadata pills */}
+      <div
+        data-testid="recording-metadata"
+        className="flex flex-wrap gap-2 font-mono text-[11px] text-[var(--ink-muted)]"
+      >
+        <span className="shrink-0 rounded border border-black/10 bg-black/[0.03] px-2 py-0.5 dark:border-white/10 dark:bg-white/[0.04]">
           {formatDate(createdAt)}
         </span>
-        <span className="bg-surface-variant/50 px-2 py-0.5 rounded border border-white/5 font-label-mono shrink-0">
-          {formatDuration(duration)}
+        <span className="shrink-0 rounded border border-black/10 bg-black/[0.03] px-2 py-0.5 dark:border-white/10 dark:bg-white/[0.04]">
+          {formatDuration(safeDuration)}
         </span>
-        <span className="bg-surface-variant/50 px-2 py-0.5 rounded border border-white/5 font-label-mono shrink-0">
-          {formatCompactSize(size)}
+        <span className="shrink-0 rounded border border-black/10 bg-black/[0.03] px-2 py-0.5 dark:border-white/10 dark:bg-white/[0.04]">
+          {formatCompactSize(safeSize)}
         </span>
       </div>
 
-      {/* Custom tags */}
+      {/* Tags */}
       {tags.length > 0 && (
-        <div className="flex flex-wrap gap-1 mt-1" data-testid="recording-tags">
+        <div className="mt-1 flex flex-wrap gap-1.5" data-testid="recording-tags">
           {tags.map((tag) => (
             <span
               key={`${id}-${tag.label}`}
-              className={`rounded px-1.5 py-0.5 text-[9px] font-label-mono tracking-wider ${TAG_COLORS[tag.color] || 'bg-primary/10 text-primary'}`}
+              className={`rounded px-1.5 py-0.5 font-mono text-[10px] tracking-wider ${
+                TAG_COLORS[tag.color] || 'bg-primary/10 text-primary'
+              }`}
             >
               #{tag.label}
             </span>
