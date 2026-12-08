@@ -1,6 +1,6 @@
 /**
  * Authentication Middleware
- * 
+ *
  * Express middleware for validating session tokens on protected routes.
  * - Extracts Bearer token from Authorization header
  * - Validates token signature and expiration
@@ -9,13 +9,16 @@
  */
 
 import { Request, Response, NextFunction } from 'express';
-import { validateSessionToken, extractUserId, extractEmail, extractGoogleId, JWTValidationError } from '../services/authService';
+import {
+  validateSessionToken,
+  extractUserId,
+  extractEmail,
+  extractGoogleId,
+  JWTValidationError,
+} from '../services/authService';
 import { isSessionRevoked } from '../utils/sessionStore';
 import { logger } from '../utils/logger';
 
-/**
- * Extended Express Request interface with auth context
- */
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace Express {
@@ -27,106 +30,78 @@ declare global {
   }
 }
 
-/**
- * Extract Bearer token from Authorization header
- * 
- * @param authHeader - Authorization header value
- * @returns Token string or null if not found or malformed
- */
+function sendAuthError(res: Response, status: number, message: string, code: string): void {
+  res.status(status).json({
+    success: false,
+    message,
+    code,
+    timestamp: new Date().toISOString(),
+  });
+}
+
 function extractBearerToken(authHeader: string | undefined): string | null {
   if (!authHeader) {
     return null;
   }
 
-  // Expected format: "Bearer <token>"
   const parts = authHeader.split(' ');
-  
   if (parts.length !== 2) {
     return null;
   }
 
   const [scheme, token] = parts;
-
-  if (scheme !== 'Bearer' && scheme !== 'bearer') {
+  if ((scheme !== 'Bearer' && scheme !== 'bearer') || !token) {
     return null;
   }
 
   return token;
 }
 
-/**
- * Main authentication middleware
- * 
- * Usage: app.use(authMiddleware) for global protection or
- *        app.get('/protected', authMiddleware, handler) for specific routes
- */
-export function authMiddleware(
-  req: Request,
-  res: Response,
-  next: NextFunction
-): void {
+export function authMiddleware(req: Request, res: Response, next: NextFunction): void {
   try {
-    // Extract Authorization header
     const authHeader = req.headers.authorization;
 
-    // Check if header exists and is not just whitespace
     if (!authHeader || (typeof authHeader === 'string' && !authHeader.trim())) {
       logger.warn('Missing Authorization header', {
         path: req.path,
         method: req.method,
       });
-      res.status(401).json({
-        success: false,
-        message: 'Unauthorized: Missing Authorization header',
-        code: 'MISSING_AUTH_HEADER',
-        timestamp: new Date().toISOString(),
-      });
+      sendAuthError(res, 401, 'Unauthorized: Missing Authorization header', 'MISSING_AUTH_HEADER');
       return;
     }
 
-    // Extract Bearer token
     const token = extractBearerToken(authHeader);
 
     if (!token) {
       logger.warn('Malformed Authorization header', {
         path: req.path,
         method: req.method,
-        header: authHeader?.substring(0, 10) + '...',
+        header: authHeader.substring(0, 10) + '...',
       });
-      res.status(400).json({
-        success: false,
-        message: 'Malformed Authorization header. Expected: Bearer <token>',
-        code: 'MALFORMED_AUTH_HEADER',
-        timestamp: new Date().toISOString(),
-      });
+      sendAuthError(
+        res,
+        400,
+        'Malformed Authorization header. Expected: Bearer <token>',
+        'MALFORMED_AUTH_HEADER'
+      );
       return;
     }
 
-    // Check if token is revoked (perform quick check before expensive validation)
     if (isSessionRevoked(token)) {
       logger.warn('Revoked token used', {
         path: req.path,
         method: req.method,
         tokenPrefix: token.substring(0, 10),
       });
-      res.status(401).json({
-        success: false,
-        message: 'Session has been revoked',
-        code: 'TOKEN_REVOKED',
-        timestamp: new Date().toISOString(),
-      });
+      sendAuthError(res, 401, 'Session has been revoked', 'TOKEN_REVOKED');
       return;
     }
 
-    // Validate token signature and expiration
     const payload = validateSessionToken(token);
-
-    // Extract user information from token
     const userId = extractUserId(payload);
     const email = extractEmail(payload);
     const googleId = extractGoogleId(payload);
 
-    // Attach to request context for use in route handlers
     req.userId = userId;
     req.email = email;
     req.googleId = googleId;
@@ -137,10 +112,8 @@ export function authMiddleware(
       path: req.path,
     });
 
-    // Pass to next middleware/handler
     next();
   } catch (error) {
-    // Handle JWTValidationError specifically
     if (error instanceof JWTValidationError) {
       const statusCode = error.getHttpStatus();
       const errorCode = `JWT_${error.type}`;
@@ -152,64 +125,38 @@ export function authMiddleware(
         method: req.method,
       });
 
-      res.status(statusCode).json({
-        success: false,
-        message: 'Session validation failed. Please log in again.',
-        code: errorCode,
-        timestamp: new Date().toISOString(),
-      });
+      sendAuthError(res, statusCode, 'Session validation failed. Please log in again.', errorCode);
       return;
     }
 
-    // Handle other errors
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-
     logger.error('Unexpected error during token validation', {
       error: errorMessage,
       path: req.path,
       method: req.method,
     });
 
-    res.status(401).json({
-      success: false,
-      message: 'Session validation failed. Please log in again.',
-      code: 'TOKEN_VALIDATION_FAILED',
-      timestamp: new Date().toISOString(),
-    });
+    sendAuthError(
+      res,
+      401,
+      'Session validation failed. Please log in again.',
+      'TOKEN_VALIDATION_FAILED'
+    );
   }
 }
 
-/**
- * Optional: Middleware for routes that allow both authenticated and unauthenticated requests
- * Attaches user info if token is valid, but doesn't require authentication
- */
-export function optionalAuthMiddleware(
-  req: Request,
-  res: Response,
-  next: NextFunction
-): void {
+export function optionalAuthMiddleware(req: Request, _res: Response, next: NextFunction): void {
   try {
     const authHeader = req.headers.authorization;
-    
     if (!authHeader) {
-      // No token provided, continue without auth
       return next();
     }
 
     const token = extractBearerToken(authHeader);
-
-    if (!token) {
-      // Malformed header, but don't require auth, just skip
+    if (!token || isSessionRevoked(token)) {
       return next();
     }
 
-    // Check if token is revoked
-    if (isSessionRevoked(token)) {
-      // Token is revoked, treat as unauthenticated
-      return next();
-    }
-
-    // Try to validate token
     const payload = validateSessionToken(token);
     req.userId = extractUserId(payload);
     req.email = extractEmail(payload);
@@ -217,7 +164,6 @@ export function optionalAuthMiddleware(
 
     logger.debug('Optional auth token validated', { userId: req.userId });
   } catch (error) {
-    // Validation failed, but don't require auth, just continue
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     logger.debug('Optional auth validation skipped', { error: errorMessage });
   }
