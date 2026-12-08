@@ -1,0 +1,3 @@
+# Normalize cross-platform line endings
+* text=auto
+*.bat text eol=crlf
