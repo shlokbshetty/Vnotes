@@ -15,7 +15,7 @@ const mockAuth: AuthContextType = {
 };
 
 describe('HelpPage', () => {
-  it('renders onboarding steps and toggles FAQ answers cleanly', () => {
+  it('renders onboarding steps, opens feedback modal, and toggles FAQ answers cleanly', () => {
     render(
       <MemoryRouter>
         <ThemeProvider>
@@ -30,15 +30,18 @@ describe('HelpPage', () => {
       screen.getByRole('heading', { level: 1, name: /How to use VNotes/i })
     ).toBeInTheDocument();
     expect(screen.getByText('Start Recording')).toBeInTheDocument();
-    expect(screen.getByText('Stop to Save')).toBeInTheDocument();
+    expect(screen.getByText('Transcribe & Summarize')).toBeInTheDocument();
 
     const faqQuestion = screen.getByRole('button', { name: /Where are my files stored/i });
-    expect(screen.queryByText(/backend server in the uploads directory/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/protected uploads store/i)).not.toBeInTheDocument();
 
     fireEvent.click(faqQuestion);
-    expect(screen.getByText(/backend server in the uploads directory/i)).toBeInTheDocument();
+    expect(screen.getByText(/protected uploads store/i)).toBeInTheDocument();
 
     fireEvent.click(faqQuestion);
-    expect(screen.queryByText(/backend server in the uploads directory/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/protected uploads store/i)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Report Bug or Send Feedback/i }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 });

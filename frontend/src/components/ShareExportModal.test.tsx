@@ -1,10 +1,25 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import ShareExportModal from './ShareExportModal';
+import { apiService } from '../services/api';
+import { downloadExportedRecording } from '../utils/exportUtils';
+
+vi.mock('../services/api', () => ({
+  apiService: {
+    listShareLinks: vi.fn(),
+    createShareLink: vi.fn(),
+    revokeShareLink: vi.fn(),
+  },
+}));
+
+vi.mock('../utils/exportUtils', () => ({
+  downloadExportedRecording: vi.fn(),
+}));
 
 describe('ShareExportModal', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(apiService.listShareLinks).mockResolvedValue([]);
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: {
@@ -13,7 +28,7 @@ describe('ShareExportModal', () => {
     });
   });
 
-  it('returns null when closed and renders dialog semantics when open', () => {
+  it('returns null when closed and renders dialog semantics without fake collaborators', () => {
     const onClose = vi.fn();
     const { container, rerender } = render(
       <ShareExportModal isOpen={false} onClose={onClose} recordingTitle="Standup" />
@@ -24,34 +39,73 @@ describe('ShareExportModal', () => {
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeInTheDocument();
     expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(screen.queryByText('Alex Rivera')).not.toBeInTheDocument();
+    expect(screen.queryByText('Sarah Chen')).not.toBeInTheDocument();
   });
 
-  it('switches export format and toggles speaker labels switch', () => {
-    render(<ShareExportModal isOpen={true} onClose={vi.fn()} recordingTitle="Design Review" />);
+  it('switches export format, toggles switches, and executes real download', () => {
+    const onClose = vi.fn();
+    render(
+      <ShareExportModal
+        isOpen={true}
+        onClose={onClose}
+        recordingTitle="Design Review"
+        recordingId="rec-123"
+      />
+    );
 
     const jsonButton = screen.getByRole('button', { name: /Developer JSON/i });
     fireEvent.click(jsonButton);
     expect(jsonButton).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('Ready to Download (JSON)')).toBeInTheDocument();
 
     const speakerSwitch = screen.getByRole('switch', { name: /Include Speaker Labels/i });
     expect(speakerSwitch).toHaveAttribute('aria-checked', 'true');
     fireEvent.click(speakerSwitch);
     expect(speakerSwitch).toHaveAttribute('aria-checked', 'false');
+
+    fireEvent.click(screen.getByRole('button', { name: /Download \(JSON\)/i }));
+    expect(downloadExportedRecording).toHaveBeenCalledWith(
+      { id: 'rec-123', title: 'Design Review' },
+      'json',
+      { includeTimestamps: true, includeSpeakerLabels: false }
+    );
+    expect(onClose).toHaveBeenCalled();
   });
 
-  it('submits email invite and copies share link with inline feedback', async () => {
-    render(<ShareExportModal isOpen={true} onClose={vi.fn()} recordingTitle="Standup" />);
-
-    fireEvent.change(screen.getByPlaceholderText('Invite by email...'), {
-      target: { value: 'teammate@example.com' },
+  it('creates, copies, and revokes persisted share links', async () => {
+    vi.mocked(apiService.listShareLinks).mockResolvedValueOnce([]);
+    vi.mocked(apiService.createShareLink).mockResolvedValueOnce({
+      token: 'tok-abc',
+      sharePath: '/share/tok-abc',
+      expiresAt: null,
+      createdAt: '2026-12-10T00:00:00Z',
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Invite' }));
-    expect(screen.getByText('Invitation sent successfully.')).toBeInTheDocument();
+    vi.mocked(apiService.revokeShareLink).mockResolvedValueOnce({ message: 'revoked' });
 
-    fireEvent.click(screen.getByRole('button', { name: /Get shareable link/i }));
-    expect(navigator.clipboard.writeText).toHaveBeenCalled();
-    expect(await screen.findByText('Shareable link copied to clipboard.')).toBeInTheDocument();
+    render(
+      <ShareExportModal
+        isOpen={true}
+        onClose={vi.fn()}
+        recordingTitle="Standup"
+        recordingId="rec-1"
+      />
+    );
+
+    fireEvent.click(await screen.findByRole('button', { name: /Create & copy share link/i }));
+
+    await waitFor(() => {
+      expect(apiService.createShareLink).toHaveBeenCalledWith('rec-1', 168);
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
+        expect.stringContaining('/share/tok-abc')
+      );
+      expect(screen.getByText('/share/tok-abc')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Revoke /share/tok-abc' }));
+    await waitFor(() => {
+      expect(apiService.revokeShareLink).toHaveBeenCalledWith('rec-1', 'tok-abc');
+      expect(screen.queryByText('/share/tok-abc')).not.toBeInTheDocument();
+    });
   });
 
   it('closes on Escape key and Cancel button', () => {

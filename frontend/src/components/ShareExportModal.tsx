@@ -179,7 +179,7 @@ export default function ShareExportModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="share-export-title"
-        className="bg-[var(--surface-elevated)] border border-[var(--border-hairline)] w-full max-w-2xl rounded-xl overflow-hidden shadow-2xl flex flex-col text-[var(--ink-primary)]"
+        className="bg-[var(--surface-elevated)] border border-[var(--border-hairline)] w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl shadow-2xl flex flex-col text-[var(--ink-primary)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}

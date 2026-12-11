@@ -166,4 +166,39 @@ test.describe('VNotes Core User Flows', () => {
       });
     }
   });
+
+  test('supports public legal pages, email registration, dashboard quotas, and feedback', async ({
+    page,
+  }) => {
+    await page.goto('/about');
+    await expect(page.getByRole('heading', { level: 1, name: /spoken thoughts/i })).toBeVisible();
+
+    await page.goto('/privacy');
+    await expect(page.getByRole('heading', { level: 1, name: /Privacy Policy/i })).toBeVisible();
+
+    await page.goto('/terms');
+    await expect(page.getByRole('heading', { level: 1, name: /Terms of Service/i })).toBeVisible();
+
+    const uniqueEmail = `e2e-${Date.now()}@example.com`;
+    await page.goto('/register');
+    await page.getByLabel(/full name/i).fill('E2E Registered User');
+    await page.getByLabel(/email address/i).fill(uniqueEmail);
+    await page.getByLabel(/^password/i).fill('StrongPass123!');
+    await page.getByLabel(/confirm password/i).fill('StrongPass123!');
+    await page.getByRole('button', { name: /create account/i }).click();
+
+    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(
+      page.getByRole('heading', { level: 1, name: /E2E Registered User/i })
+    ).toBeVisible();
+    await expect(page.getByText('Get started with VNotes')).toBeVisible();
+    await expect(page.getByText('0 / 50')).toBeVisible();
+
+    await page.goto('/help');
+    await page.getByRole('button', { name: /Report Bug or Send Feedback/i }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.getByLabel(/message/i).fill('Phase 3 E2E feedback verification works!');
+    await page.getByRole('button', { name: /Submit Feedback/i }).click();
+    await expect(page.getByText(/Thank you for your feedback/i)).toBeVisible();
+  });
 });

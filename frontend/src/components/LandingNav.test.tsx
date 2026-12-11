@@ -60,7 +60,7 @@ describe('LandingNav', () => {
     renderLandingNav(true);
     expect(screen.getByRole('link', { name: 'Open workspace' })).toHaveAttribute(
       'href',
-      '/library'
+      '/dashboard'
     );
     expect(screen.queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument();
   });

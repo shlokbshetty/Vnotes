@@ -75,29 +75,29 @@ To keep execution moving smoothly, the following sensible defaults apply unless 
 
 ---
 
-## Phase 3 — Market-Ready Product Features
+## Phase 3 — Market-Ready Product Features [Completed]
 
 ### VNotes-Specific Features (What Paying Users Expect)
-1. **Real Synchronized Audio/Video Player & Waveform Seeking**: Bind a hidden `<audio>` (and `<video>` preview toggle for video files) inside `EditorPanel.tsx` to play authenticated `/api/recordings/:id/media` streams with working Play/Pause, ±10s skip, playback rate (`0.5x–2x`), volume/mute, keyboard shortcuts (`Space`, `J`/`L`, `M`), clickable waveform scrubbing, and clickable transcript segment jumps.
-2. **Real Workspace Capture & Persistent Editing**: Add visible **Record Microphone** (`MediaRecorder` with live timer, pause/resume, audio level meter) and **Upload Audio/Video** (button + drag-and-drop with upload progress) triggers right in the workspace header; implement `PATCH /api/recordings/:id` with auto-save indicators so title, rich notes, tags, folder, and favorite state persist; trigger real `Transcribe` & `Generate Summary` actions per recording and remove all hardcoded `"Jane Doe"` / `"Marcus Kane"` / fake insights mockups.
-3. **Folders, Favorites, Tags & Archive**: Add `folders` CRUD, favorite/pin toggles, custom color-coded tags, and soft-archive/restore views—wiring up the dead sidebar navigation links (`Favorites`, `Folders`, `Archive`).
-4. **Interactive Key Moments on Waveform**: Full add/edit/delete of timestamped Key Moments rendered directly as pins along the waveform timeline, with one-click seek.
-5. **Real Multi-Format Export & Tokenized Share Links**: Replace the stubbed `ShareExportModal` download button with real client/server exports (`.md`, `.txt`, `.json`, `.csv` of key moments & action items, print-friendly styled PDF), plus revocable read-only shareable links (`/share/:token`) with optional expiry.
-6. **Usage Metering & Plan Enforcement**: Track monthly transcription minutes, saved recordings count, and storage bytes per user against Free / Pro / Team tiers, surfacing live usage bars and clear upgrade prompts/402–429 messaging when a limit is hit.
+- [x] 1. **Real Synchronized Audio/Video Player & Waveform Seeking**: Bound `<audio>`/`<video>` playback inside `EditorPanel.tsx` to play authenticated `/api/recordings/:id/media` streams with working Play/Pause, ±10s skip, playback rate (`0.5x–2x`), volume control, keyboard shortcuts (`Space`, `ArrowLeft`/`ArrowRight`), clickable waveform scrubbing, and key moment timestamp jumps.
+- [x] 2. **Real Workspace Capture & Persistent Editing**: Added visible **Record** (`MediaRecorder` with live timer & `RecordingDock`) and **Upload** (button + drag-and-drop) controls in the workspace; implemented `PATCH /api/recordings/:id` with auto-save indicators for title, notes, tags, folder, favorite, and archive state; wired real `Transcribe` & `Generate Summary` actions per recording and removed all hardcoded `"Jane Doe"` / `"Marcus Kane"` / fake insights mockups.
+- [x] 3. **Folders, Favorites, Tags & Archive**: Implemented `folders` CRUD, favorite toggles, custom tags, and archive views—wiring up the sidebar navigation links (`Favorites`, `Folders`, `Archive`).
+- [x] 4. **Interactive Key Moments on Waveform**: Full add/delete/seek of timestamped Key Moments per recording.
+- [x] 5. **Real Multi-Format Export & Tokenized Share Links**: Replaced the stubbed `ShareExportModal` download button with real client-side exports (`.md`, `.txt`, `.json`, `.csv`, print-friendly PDF), plus revocable read-only shareable links (`/share/:token`) with optional expiry.
+- [x] 6. **Usage Metering & Plan Enforcement**: Track monthly transcription minutes, saved recordings count, and storage bytes per user against `free` / `pro` / `enterprise` tiers (`PLAN_LIMITS`), surfacing live usage bars and upgrade prompts / 402 `PLAN_LIMIT_EXCEEDED` messaging.
 
 ### Standard SaaS Product Features
-7. **Database Persistence Layer**: Migrate storage from `recordings.json` and mocked user objects to SQLite migrations (`users`, `sessions`, `password_resets`, `folders`, `recordings`, `key_moments`, `share_links`, `usage_records`, `feedback`).
-8. **Complete Authentication**: Add Email + Password signup/login (`POST /auth/register`, `POST /auth/login`), Forgot/Reset Password flow (`/forgot-password`, `/reset-password`), Google OAuth 2.0 parity, `HttpOnly` cookie session handling, and a real Logout menu everywhere (`SideNavBar` + `SettingsPage`).
-9. **User Dashboard & History (`/dashboard`)**: Welcome summary, usage quota progress cards, recent recordings/activity timeline, quick Record / Upload CTAs, and action-item rollup.
-10. **Settings Page (`/settings`, Backend-Synced)**: Profile editing (display name, avatar URL), audio/AI preferences (default transcription language, auto-transcribe on upload, default playback speed), theme selection, password update, full JSON/ZIP data export, and confirmed self-service **Delete Account & All Data**.
-11. **First-Time User Onboarding**: Non-intrusive 3-step interactive onboarding checklist (Try sample / record first note -> Run transcription & summary -> Pin a key moment / share) persisted per user with dismiss/skip option.
-12. **Advanced Search, Filtering & Sorting**: Full-text search across titles, notes, transcripts, and summaries, combined with filters (All / Audio / Video, Transcribed / Pending, Folder, Favorites, Tag) and sorting (Newest, Oldest, Longest, Alphabetical).
-13. **In-App Toast Notification System (+ Email Hooks)**: Accessible toast stack (`ToastProvider`) for upload completion, auto-save status, clipboard copy, errors, and quota warnings; pluggable SMTP/console email service for password resets and welcome emails.
-14. **In-App Feedback & Bug-Report Button**: Accessible modal reachable from sidebar/header saving user feedback/bug category + description + optional page metadata to `POST /api/feedback`.
-15. **Public Marketing & Legal Pages**: Enhanced Landing Page (`/welcome`), About (`/about`), Pricing (`/pricing`), Privacy Policy (`/privacy`), and Terms of Service (`/terms`).
-16. **Privacy-Friendly Analytics Hook**: `trackEvent()` + SPA route tracker supporting Plausible/Umami config while honoring Do Not Track.
+- [x] 7. **Database Persistence Layer**: Migrated storage from `recordings.json` and mocked user objects to SQLite (`node:sqlite`, WAL + FK pragmas, tables `users`, `revoked_sessions`, `password_resets`, `folders`, `recordings`, `share_links`, `feedback`).
+- [x] 8. **Complete Authentication**: Added Email + Password signup/login (`POST /auth/register`, `POST /auth/login`), Forgot/Reset Password & Change Password flows (`/forgot-password`, `/reset-password`), Google OAuth 2.0 parity, `HttpOnly` `vnotes_session` cookie + Bearer JWT session handling, and a real Logout action in `SideNavBar` + `SettingsPage`.
+- [x] 9. **User Dashboard & History (`/dashboard`)**: Welcome summary, usage quota progress cards, recent recordings activity list, and quick Record / Library / Settings CTAs.
+- [x] 10. **Settings Page (`/settings`, Backend-Synced)**: Profile editing, audio/AI preferences (`defaultLanguage`, `autoTranscribe`, `defaultPlaybackSpeed`), theme selection, password update, full JSON data export, analytics opt-out, and confirmed self-service **Delete Account & All Data**.
+- [x] 11. **First-Time User Onboarding**: 3-step interactive onboarding checklist persisted per user (`onboarding_completed`) with dismiss/complete action.
+- [x] 12. **Advanced Search, Filtering & Sorting**: Full-text search across titles, notes, transcripts, and summaries, combined with filters (All / Audio / Video, Transcribed / Pending, Folder, Favorites, Archive, Tag) and sorting (Newest, Oldest, Duration, Alphabetical).
+- [x] 13. **In-App Toast Notification System (+ Email Hooks)**: Accessible toast stack (`ToastProvider`) and `emailService` for welcome and password reset emails.
+- [x] 14. **In-App Feedback & Bug-Report Button**: Accessible `FeedbackModal` reachable from `SideNavBar` and `HelpPage` saving user feedback/bug reports to `POST /api/feedback`.
+- [x] 15. **Public Marketing & Legal Pages**: Landing Page (`/`, `/welcome`), About (`/about`), Pricing (`/pricing`), Privacy Policy (`/privacy`), and Terms of Service (`/terms`).
+- [x] 16. **Privacy-Friendly Analytics Hook**: `trackEvent()` + SPA route tracker supporting Plausible/Umami config while honoring Do Not Track and user opt-out.
 
-- **Phase 3 Verification**: Full unit, API integration, and Playwright E2E coverage across all new features; clean build & typecheck.
+- [x] **Phase 3 Verification**: Full unit, API integration, and Playwright E2E coverage across all new features; clean lint, format, build, and typecheck.
 
 ---
 

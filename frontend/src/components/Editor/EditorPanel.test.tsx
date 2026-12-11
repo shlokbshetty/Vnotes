@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import EditorPanel, { Recording } from './EditorPanel';
+import { Recording as ApiRecording } from '../../types';
 
 describe('EditorPanel', () => {
   const baseRecording: Recording = {
@@ -14,6 +15,24 @@ describe('EditorPanel', () => {
     isRecording: false,
   };
 
+  const fullRecording: ApiRecording = {
+    id: 'rec-1',
+    filename: 'sync.wav',
+    originalName: 'Weekly Architecture Sync',
+    duration: 120,
+    size: 4096,
+    type: 'audio/wav',
+    isVideo: false,
+    notes: 'Discussed API streaming and testing.',
+    transcription: 'Full real audio transcript for architecture sync.',
+    summary: 'Agreed to roll out SQLite persistence and range streaming.',
+    keyPoints: ['SQLite schema finalized', 'Range requests tested'],
+    actionItems: ['Ship Phase 3 frontend'],
+    keyMoments: [{ time: '00:45', label: 'SQLite decision' }],
+    tags: ['architecture'],
+    createdAt: '2026-12-11T10:00:00Z',
+  };
+
   let onUpdate: ReturnType<typeof vi.fn<(recording: Partial<Recording>) => void>>;
   let onPlayPause: ReturnType<typeof vi.fn<(isPlaying: boolean) => void>>;
   let onSeek: ReturnType<typeof vi.fn<(time: number) => void>>;
@@ -24,10 +43,11 @@ describe('EditorPanel', () => {
     onSeek = vi.fn();
   });
 
-  it('switches between Editor, Transcript, and Insights tabs', () => {
+  it('renders real transcript and AI insights without mock personas', () => {
     render(
       <EditorPanel
         recording={baseRecording}
+        fullRecording={fullRecording}
         onUpdate={onUpdate}
         onPlayPause={onPlayPause}
         onSeek={onSeek}
@@ -37,19 +57,33 @@ describe('EditorPanel', () => {
     expect(screen.getByText('Smart Editor')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Transcript' }));
-    expect(screen.getByText('Discussed API streaming and testing.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Full real audio transcript for architecture sync.')
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Jane Doe/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Marcus Kane/i)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Insights' }));
     expect(screen.getByText('AI Executive Summary')).toBeInTheDocument();
+    expect(
+      screen.getByText('Agreed to roll out SQLite persistence and range streaming.')
+    ).toBeInTheDocument();
+    expect(screen.getByText('SQLite schema finalized')).toBeInTheDocument();
+    expect(screen.getByText('Ship Phase 3 frontend')).toBeInTheDocument();
+    expect(screen.queryByText(/Mark, CTO/i)).not.toBeInTheDocument();
   });
 
-  it('supports inline title editing and Escape cancellation', () => {
+  it('supports inline title editing, Escape cancellation, and key moments pinning', async () => {
+    const onAddKeyMoment = vi.fn().mockResolvedValue(undefined);
+
     render(
       <EditorPanel
         recording={baseRecording}
+        fullRecording={fullRecording}
         onUpdate={onUpdate}
         onPlayPause={onPlayPause}
         onSeek={onSeek}
+        onAddKeyMoment={onAddKeyMoment}
       />
     );
 
@@ -63,7 +97,20 @@ describe('EditorPanel', () => {
     const editInput = screen.getByDisplayValue('Weekly Architecture Sync');
     fireEvent.change(editInput, { target: { value: 'Renamed Note' } });
     fireEvent.keyDown(editInput, { key: 'Enter' });
-    expect(onUpdate).toHaveBeenCalledWith({ title: 'Renamed Note' });
+    expect(onUpdate).toHaveBeenCalledWith({
+      title: 'Renamed Note',
+      originalName: 'Renamed Note',
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Insights' }));
+    fireEvent.change(screen.getByLabelText('Key moment label'), {
+      target: { value: 'API discussion' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add Moment' }));
+
+    await waitFor(() => {
+      expect(onAddKeyMoment).toHaveBeenCalledWith('0:30', 'API discussion');
+    });
   });
 
   it('controls playback, speed, skip buttons, waveform seek, and ShareExportModal', () => {

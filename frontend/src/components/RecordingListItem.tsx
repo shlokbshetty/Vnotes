@@ -115,17 +115,17 @@ function RecordingListItem({
             </span>
           ) : (
             <span
-              data-testid="duration-badge"
+              data-testid="completed-badge"
               className="shrink-0 font-mono text-[11px] font-medium text-[var(--ink-muted)] tabular-nums"
             >
-              {formatDuration(safeDuration)}
+              {type?.startsWith('video/') ? 'VIDEO' : 'AUDIO'}
             </span>
           )}
         </div>
       </div>
 
       {tags.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1.5" data-testid="recording-tags">
           {tags.map((tag) => (
             <span
               key={tag.label}
@@ -137,10 +137,13 @@ function RecordingListItem({
         </div>
       )}
 
-      <div className="flex items-center justify-between text-[11px] text-[var(--ink-muted)]">
+      <div
+        data-testid="recording-metadata"
+        className="flex items-center justify-between font-mono text-[11px] text-[var(--ink-muted)]"
+      >
         <span>{formatDate(createdAt)}</span>
-        <span className="font-mono tabular-nums">
-          {type?.startsWith('video/') ? 'Video' : 'Audio'} &middot; {formatCompactSize(safeSize)}
+        <span className="tabular-nums">
+          {formatDuration(safeDuration)} &middot; {formatCompactSize(safeSize)}
         </span>
       </div>
     </button>
