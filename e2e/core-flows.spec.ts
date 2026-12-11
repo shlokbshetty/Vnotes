@@ -201,4 +201,25 @@ test.describe('VNotes Core User Flows', () => {
     await page.getByRole('button', { name: /Submit Feedback/i }).click();
     await expect(page.getByText(/Thank you for your feedback/i)).toBeVisible();
   });
+
+  test('renders 404 recovery page and stays responsive on mobile viewports', async ({ page }) => {
+    await page.goto('/non-existent-vnotes-route');
+    await expect(page.getByText('404 Not Found')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /couldn't be found/i })).toBeVisible();
+    await page.getByRole('link', { name: 'Go home' }).click();
+    await expect(page).toHaveURL(/\/$/);
+
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/welcome');
+    const landingOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 2
+    );
+    expect(landingOverflow).toBe(false);
+
+    await page.goto('/login');
+    const loginOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 2
+    );
+    expect(loginOverflow).toBe(false);
+  });
 });

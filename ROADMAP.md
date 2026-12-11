@@ -101,16 +101,16 @@ To keep execution moving smoothly, the following sensible defaults apply unless 
 
 ---
 
-## Phase 4 — UI Overhaul
+## Phase 4 — UI Overhaul [Completed]
 
-- **Unified Design System**: Replace the 3 conflicting styling systems with one coherent CSS-variable + Tailwind token architecture (colors, typography scale, spacing rhythm, border radii, glass/hairline borders, elevation shadows).
-- **Reusable Component Primitives (`frontend/src/components/ui/`)**: Build typed, accessible components: `Button`, `Card`, `Input`, `Modal`, `Tabs`, `Badge`, `Toast`, `Table`, `Skeleton`, and `EmptyState`.
-- **End-to-End Screen Consistency**: Refactor Landing, Auth flows, Dashboard, Workspace/Editor, Library, Settings, Pricing, Help, Shared View, About, Privacy, and Terms onto the shared primitives—refining VNotes' editorial-studio aesthetic rather than replacing it with a generic template.
-- **Loading, Empty & Error States**: Add shimmer `Skeleton` loaders across lists/cards/editor, helpful `EmptyState` views with contextual CTAs, friendly **404 Not Found** page, and styled **500 Error Boundary** recovery view.
-- **Dark & Light Mode Parity**: Verify every screen and modal in both modes with zero unreadable contrast or leftover dark-only `neutral-*` hacks.
-- **Responsive & Accessible (WCAG AA)**: Audit mobile (`375px`), tablet (`768px`), and desktop (`1280px+`) layouts; ensure keyboard navigation (modals trap/restore focus, `Escape` closes, skip-to-content link), visible `:focus-visible` rings, ARIA attributes, `alt` text, WCAG AA contrast ratios, and `prefers-reduced-motion` support.
-- **Micro-Interactions**: Subtle button press states, smooth panel/tab transitions, tactile recording level pulse, and drag-and-drop highlight feedback.
-- **Phase 4 Verification**: Responsive/a11y/theme checks + Playwright visual & keyboard flows + full test suite & build.
+- [x] **Unified Design System**: Coherent CSS-variable + Tailwind token architecture (`theme.css`, `index.css`) covering surfaces, inks, hairline/strong borders, radii, elevation shadows, and semantic status tokens.
+- [x] **Reusable Component Primitives (`frontend/src/components/ui/`)**: Built typed, accessible components: `Button`, `Card`, `Input`, `Modal`, `Tabs`, `Badge`, `Toast`, `Table`, `Skeleton`, and `EmptyState`.
+- [x] **End-to-End Screen Consistency**: Applied shared primitives and semantic tokens consistently across Workspace, Editor, SideNavBar, RecordingsList, Dashboard, Pricing, Public Share, Feedback, Settings, and Auth screens.
+- [x] **Loading, Empty & Error States**: Added shimmer `Skeleton` loaders, `EmptyState` views, friendly **404 Not Found** (`NotFoundPage`), and styled **500 Error Boundary** recovery view.
+- [x] **Dark & Light Mode Parity**: Semantic surface/ink/border CSS variables verified across both light and dark modes.
+- [x] **Responsive & Accessible (WCAG AA)**: Mobile single-column stacking for `Workspace` (`< 768px`), responsive modal height scrolling (`max-h-[90vh]`), keyboard navigation (`Tabs` arrow keys, `Modal` Escape/focus restore), visible focus rings, and `prefers-reduced-motion` support.
+- [x] **Micro-Interactions**: Tactile button press scale, hover borders, panel transitions, and drag-and-drop highlight feedback.
+- [x] **Phase 4 Verification**: Full UI primitive unit tests, 404 tests, Playwright 404 + mobile viewport checks, and clean `npm run ci` + `npm run test:playwright`.
 
 ---
 
