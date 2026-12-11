@@ -1,218 +1,180 @@
-# VNotes — Intelligent Voice & Video Knowledge Hub
+# VNotes — Voice Recording, AI Transcription & Structured Notes
 
 [![CI](https://github.com/shlokbshetty/Vnotes/actions/workflows/ci.yml/badge.svg)](https://github.com/shlokbshetty/Vnotes/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/shlokbshetty/Vnotes/actions/workflows/codeql.yml/badge.svg)](https://github.com/shlokbshetty/Vnotes/actions/workflows/codeql.yml)
-[![Version](https://img.shields.io/badge/version-1.1.0-6366f1.svg)](docs/CHANGELOG.md)
-[![Node](https://img.shields.io/badge/Node.js-20%2B-339933.svg?logo=node.js)](backend/package.json)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6.svg?logo=typescript)](backend/tsconfig.json)
-[![React](https://img.shields.io/badge/React-19-61dafb.svg?logo=react)](frontend/package.json)
-[![Express](https://img.shields.io/badge/Express-5-000000.svg?logo=express)](backend/package.json)
-[![Tests](https://img.shields.io/badge/Tests-Vitest%20%2B%20Playwright-10b981.svg)](docs/DEVELOPMENT.md)
+[![Docker Build](https://github.com/shlokbshetty/Vnotes/actions/workflows/docker-build.yml/badge.svg)](https://github.com/shlokbshetty/Vnotes/actions/workflows/docker-build.yml)
+[![Node](https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js)](backend/package.json)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?logo=typescript)](backend/tsconfig.json)
+[![React](https://img.shields.io/badge/React-19-61dafb?logo=react)](frontend/package.json)
+[![Express](https://img.shields.io/badge/Express-5-000000?logo=express)](backend/package.json)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**VNotes** is a full-stack voice and video intelligence platform that captures browser-based audio/video recordings or multi-format media uploads (up to 500 MB), generates high-accuracy speech-to-text transcriptions via the **ElevenLabs Scribe v2 API**, and synthesizes structured executive summaries, key takeaways, action items, and timestamped key moments. Secured by **Google OAuth 2.0** (OIDC ID token verification against Google JWKS), stateless **HS256 JWT sessions** with instant JTI/token revocation, and strict per-user tenant isolation, VNotes transforms unstructured spoken meetings and voice notes into searchable, actionable knowledge.
+**VNotes** is a full-stack voice and video intelligence workspace that captures browser microphone recordings or multi-format media uploads (up to 500 MB), generates speech-to-text transcripts via **ElevenLabs Scribe**, and synthesizes structured executive summaries, key points, action items, and waveform-pinned key moments.
 
 ---
 
-## System Architecture Summary
+## Core Capabilities
+
+- **Capture & Playback Workspace**: Record live audio via `MediaRecorder` or upload audio/video files (`WAV`, `MP3`, `M4A`, `AAC`, `OGG`, `FLAC`, `MP4`, `WebM`, `MOV`, `MKV`, `AVI`) with magic-byte upload inspection and HTTP `206` byte-range streaming.
+- **AI Transcription & Summaries**: Generate transcripts and structured summaries (`keyPoints`, `actionItems`, timestamped `keyMoments`), pin moments onto the interactive waveform, and search inside notes.
+- **Organization, Sharing & Multi-Format Export**: Organize notes with folders, favorites, tags, archive views, search, filters, and sort orders; export to `.md`, `.txt`, `.json`, `.csv`, or print-ready PDF; create revocable expiring read-only `/share/:token` links.
+- **Authentication, Quotas & Account Ownership**: Email/password registration, sign-in, password reset, and Google OAuth 2.0 backed by `HttpOnly` cookies + HS256 JWT sessions with JTI revocation; monthly usage metering per tier (`free`, `pro`, `enterprise`), JSON account export, and self-service account deletion.
+- **Design System & Accessibility**: Semantic light/dark theme tokens, reusable UI primitives (`Button`, `Card`, `Input`, `Modal`, `Tabs`, `Badge`, `Toast`, `Table`, `Skeleton`, `EmptyState`), keyboard shortcuts, mobile responsiveness, and friendly `404` / `500` recovery views.
+
+---
+
+## Architecture
 
 ```mermaid
 flowchart TD
-    subgraph ClientTier ["1. Audio Capture & Web Client (:3000)"]
-        VoiceRecorder["React 18 Voice Notes SPA<br/>(Vite 5 + Waveform Visualizer)"]
-        MediaStreamer["HTML5 MediaRecorder API<br/>(Opus / WebM 48kHz Stream Capture)"]
-        GoogleIdentity["Google Identity Services<br/>(OAuth 2.0 Web Popup / Redirect Client)"]
+    subgraph Client ["Frontend SPA (React 19 + Vite 8 + Tailwind CSS v4)"]
+        Pages["Landing, Auth, Dashboard, Workspace/Editor, Library, Settings, Public Share"]
+        Audio["HTML5 Audio/Video + MediaRecorder Capture"]
+        Hooks["ApiService + AuthContext + ToastContext + Analytics (DNT-aware)"]
     end
 
-    subgraph GatewayTier ["2. API Gateway & Session Security (:3001)"]
-        ExpressServer["Express 4 + TypeScript Gateway<br/>(REST Endpoints + CORS Preflight)"]
-        RateLimiters["Rate Limiter Middleware<br/>(oauthLimiter & logoutLimiter)"]
-        OAuthValidator["Google OAuth & JWKS Service<br/>(oauthService.ts Public Key Validator)"]
-        JWTSession["JWT Session & JTI Revocation<br/>(authMiddleware.ts + sessionStore.ts)"]
+    subgraph Server ["Backend API (Express 5 + Node 22 + TypeScript)"]
+        Security["Helmet CSP/HSTS + CORS Allowlist + Tiered Rate Limiters"]
+        Auth["Email/scrypt Auth + Google OAuth 2.0 + HttpOnly Cookie & JWT"]
+        API["Recordings (PATCH, Range Stream, Share), Folders, User Usage/Export, Feedback"]
+        AI["ElevenLabs Transcription + Summary Engine"]
     end
 
-    subgraph ProcessingTier ["3. Audio Ingestion & AI Summarization"]
-        MulterIngest["Multer Multipart Audio Handler<br/>(recordingService.ts Disk Buffer)"]
-        ElevenLabsService["ElevenLabs Scribe v2 STT<br/>(transcriptionService.ts POST /v1/speech-to-text)"]
-        SummaryEngine["Executive Summary Engine<br/>(summaryService.ts Key Moments & Action Items)"]
+    subgraph Storage ["Persistence & Media Storage"]
+        SQLite[("SQLite via node:sqlite (WAL + FK pragmas)")]
+        Uploads[("Protected Uploads Volume (uploads/)")]
     end
 
-    subgraph StorageTier ["4. Local Files, JSON Stores & External Cloud"]
-        DiskUploads[("Local Audio Storage Volume<br/>(backend/uploads/ Raw Audio Blobs)")]
-        JSONDb[("Metadata JSON Stores<br/>(recordings.json & pricing.json)")]
-        CloudAPIs["External Cloud APIs<br/>(Google OAuth 2.0 JWKS & ElevenLabs API)"]
-    end
-
-    VoiceRecorder --> MediaStreamer
-    VoiceRecorder --> GoogleIdentity
-    GoogleIdentity -->|JWT Credential| ExpressServer
-    MediaStreamer -->|Audio Blob| ExpressServer
-
-    ExpressServer --> RateLimiters
-    RateLimiters --> OAuthValidator
-    OAuthValidator --> JWTSession
-
-    JWTSession --> MulterIngest
-    MulterIngest --> ElevenLabsService
-    ElevenLabsService --> SummaryEngine
-
-    MulterIngest --> DiskUploads
-    SummaryEngine --> JSONDb
-    OAuthValidator -.->|JWKS Query| CloudAPIs
-    ElevenLabsService -.->|STT Query| CloudAPIs
-
+    Pages --> Audio
+    Pages --> Hooks
+    Hooks --> Security
+    Security --> Auth
+    Security --> API
+    API --> AI
+    Auth --> SQLite
+    API --> SQLite
+    API --> Uploads
 ```
-
-VNotes employs a decoupled TypeScript client-server architecture:
-- **React 18 + Vite 5 SPA (`frontend/`)**: Implements the browser `MediaRecorder` capture flow, Google OAuth 2.0 popup/redirect initiation, protected route guards (`ProtectedRoute`), and interactive playback with synchronized transcripts, AI summaries, and timestamped bookmarks.
-- **Express 4 + TypeScript API (`backend/`)**: Enforces endpoint-specific rate limiting (`oauthLimiter`, `logoutLimiter`), verifies Google OAuth authorization codes and OIDC ID tokens via `google-auth-library`, issues and revokes HS256 session JWTs, handles 500 MB `multer` media streams, orchestrates ElevenLabs Scribe v2 transcription (`transcriptionService.ts`) and NLP summarization (`summaryService.ts`), and reconciles local disk uploads (`backend/uploads/`) with persistent recording metadata (`backend/src/data/recordings.json`) on startup.
-
-For a comprehensive breakdown of component boundaries, authentication sequences, storage reconciliation, and design decisions, see **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
-
----
-
-## Documentation Index
-
-Explore the consolidated **[Documentation Hub](docs/README.md)** for detailed guides and technical specifications:
-
-| Document | Description |
-| :--- | :--- |
-| **[Documentation Hub](docs/README.md)** | Master index and technical document catalog |
-| **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** | System design patterns, tech stack justifications, directory structure, and Mermaid sequence flows |
-| **[docs/API.md](docs/API.md)** | Complete REST API reference, authentication headers, rate limits, request/response schemas, and error codes |
-| **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)** | Local setup, `preflightCheck.js`, upload-metadata sync, Vitest + `fast-check` testing, and linting |
-| **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** | Production deployment, Docker Compose, systemd, and reverse proxy configuration |
-| **[docs/GOOGLE_AUTH_SETUP.md](docs/GOOGLE_AUTH_SETUP.md)** | Google Cloud OAuth 2.0 & OIDC setup guide and credentials configuration |
-| **[docs/SETUP_ELEVENLABS.md](docs/SETUP_ELEVENLABS.md)** | Speech-to-text API key setup, audio formats, and offline fallback behavior |
-| **[docs/CONTRIBUTING.md](docs/CONTRIBUTING.md)** | Branching strategy, Conventional Commits specification, pull request checklist, and quality gates |
-| **[docs/SECURITY.md](docs/SECURITY.md)** | Supported versions, OAuth/JWT security controls, tenant isolation, and vulnerability disclosure policy |
-| **[docs/SUPPORT.md](docs/SUPPORT.md)** | Support channels, issue labels, and troubleshooting FAQs |
-| **[docs/ROADMAP.md](docs/ROADMAP.md)** & **[docs/VISION.md](docs/VISION.md)** | Short-term engineering milestones and long-term architectural vision |
-| **[docs/CHANGELOG.md](docs/CHANGELOG.md)** | Release history adhering to Keep a Changelog and Semantic Versioning |
 
 ---
 
 ## Prerequisites
 
-- **Node.js**: `>= 18.0.0` (LTS recommended) and **npm** `>= 9.0.0`
-- **Docker & Docker Compose** *(Optional)*: For containerized full-stack execution
-- **Google Cloud Console OAuth 2.0 Credentials**: Client ID and Client Secret configured with `http://localhost:3000/auth/callback` as an Authorized Redirect URI
-- **ElevenLabs API Key** *(Optional in dev)*: For live `scribe_v2` speech-to-text transcription (gracefully falls back to deterministic development transcripts when omitted)
+- **Node.js** `>= 22.5.0` (uses built-in `node:sqlite`)
+- **npm** `>= 10`
+- Optional: **Docker** + **Docker Compose** for containerized deployment
+- Optional: **ElevenLabs API key** for external speech-to-text transcription and **Google OAuth** client credentials for Google sign-in
 
 ---
 
-## Step-by-Step Local Setup
+## Quick Start (Local Development)
 
-### 1. Clone the Repository & Install Dependencies
+1. **Install dependencies**:
 
-```bash
-git clone https://github.com/your-org/Vnotes.git
-cd Vnotes
+   ```bash
+   npm install
+   npm --prefix backend install
+   npm --prefix frontend install
+   ```
 
-# Install root orchestration dependencies (concurrently)
+2. **Configure environment files**:
 
-npm install
+   ```bash
+   cp backend/.env.example backend/.env
+   cp frontend/.env.example frontend/.env
+   ```
 
-# Install backend dependencies
+   Generate a 256-bit `JWT_SECRET` for `backend/.env`:
 
-npm --prefix backend install
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
 
-# Install frontend dependencies
+3. **Run frontend + backend together**:
 
-npm --prefix frontend install
+   ```bash
+   npm run dev
+   ```
 
-```
-
-### 2. Configure Environment Variables
-
-Copy the example environment files at the root, backend, and frontend levels:
-
-```bash
-cp .env.example .env
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-
-```
-
-Populate `backend/.env` and `frontend/.env` with your Google OAuth Client ID, Client Secret, and a minimum 32-character `JWT_SECRET` (see [Environment Configuration Mapping](#environment-configuration-mapping) below).
-
-### 3. Run the Preflight Environment Check
-
-VNotes includes an automated preflight verifier (`scripts/preflightCheck.js`) that validates Node installation, dependency trees (`node_modules`), `.env` presence, and `GOOGLE_CLIENT_ID` alignment between `frontend/.env` and `backend/.env`:
-
-```bash
-npm run predev
-
-```
-
-### 4. Start the Development Servers
-
-```bash
-npm run dev
-
-```
-
-This runs `preflightCheck.js` and concurrently launches both services:
-- **Frontend SPA**: `http://localhost:3000`
-- **Backend API**: `http://localhost:3001`
-- **Health Check**: `http://localhost:3001/health`
+   - Frontend: `http://localhost:3000`
+   - Backend API: `http://localhost:3001`
+   - Liveness / Readiness probes: `http://localhost:3001/health`, `http://localhost:3001/ready`
 
 ---
 
-## Build, Test & Execution Commands
+## Environment Variables
 
-| Scope | Command | Description |
-| :--- | :--- | :--- |
-| **Root** | `npm run predev` | Executes `node scripts/preflightCheck.js` to validate local setup and OAuth Client ID parity |
-| **Root** | `npm run dev` | Runs `predev` then concurrently starts backend (`:3001`) and frontend (`:3000`) in watch mode |
-| **Root** | `npm run build` | Compiles both backend TypeScript (`backend/dist`) and frontend Vite bundle (`frontend/dist`) |
-| **Root** | `npm start` | Runs compiled production backend (`node backend/dist/server.js`) |
-| **Root** | `npm test` | Concurrently runs both backend Vitest test suites and frontend React test suites |
-| **Root** | `npm run lint` | Concurrently lints both backend and frontend TypeScript codebases |
-| **Root** | `npm run typecheck` | Typechecks both backend and frontend projects with `tsc --noEmit` |
-| **Windows Script**| `.\commit_changes.bat` | Automates preflight, test execution, file staging, and git commit |
-| **Backend** | `npm --prefix backend run dev` | Starts Express server with `ts-node-dev --respawn --transpile-only src/server.ts` |
-| **Backend** | `npm --prefix backend test` | Runs core Vitest unit & integration suites (`pricing`, `services`, `jwt`, `oauth`, `sessionStore`) |
-| **Backend** | `npm --prefix backend run test:vitest` | Runs all Vitest suites including `fast-check` property-based tests (`*.pbt.test.ts`) |
-| **Backend** | `npm --prefix backend run lint` | Lints backend TypeScript source files (`eslint src --ext .ts`) |
-| **Frontend** | `npm --prefix frontend test` | Runs frontend React Testing Library + Vitest suites (`vitest run`) |
-| **Frontend** | `npm --prefix frontend run lint` | Runs ESLint checks across frontend `ts,tsx` files |
-| **Docker** | `docker-compose up --build` | Builds and starts containerized `backend` (`:3001`) and `frontend` (`:3000`) services |
+### Backend (`backend/.env`)
 
----
+| Variable                     | Default                                     | Description                                                                        |
+| ---------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `PORT`                       | `3001`                                      | HTTP port for the Express server                                                   |
+| `NODE_ENV`                   | `development`                               | `development`, `staging`, `production`, or `test` (`production` enforces HTTPS/cookies) |
+| `JWT_SECRET`                 | Required in prod (min 32 chars)             | Secret used to sign HS256 session JWTs                                             |
+| `JWT_EXPIRATION`             | `86400`                                     | Session lifetime in seconds (`60`–`604800`)                                        |
+| `CORS_ORIGIN`                | `http://localhost:3000`                     | Comma-separated allowed frontend origin(s); wildcard `*` is rejected               |
+| `DATABASE_PATH`              | `src/data/vnotes.sqlite`                    | SQLite database file path                                                          |
+| `UPLOADS_DIR`                | `uploads`                                   | Protected directory for uploaded media blobs                                       |
+| `MAX_FILE_SIZE`              | `524288000`                                 | Maximum upload size in bytes (500 MB default)                                      |
+| `ELEVENLABS_API_KEY`         | `""`                                        | Optional ElevenLabs API key for cloud STT                                          |
+| `GOOGLE_OAUTH_CLIENT_ID`     | `""`                                        | Optional Google OAuth 2.0 client ID                                                |
+| `GOOGLE_OAUTH_CLIENT_SECRET` | `""`                                        | Optional Google OAuth 2.0 client secret                                            |
+| `GOOGLE_OAUTH_CALLBACK_URI`  | `http://localhost:3001/auth/oauth/callback` | Google OAuth redirect URI                                                          |
+| `LOG_LEVEL`                  | `info`                                      | Pino structured logger level                                                       |
 
-## Environment Configuration Mapping
+### Frontend (`frontend/.env`)
 
-VNotes uses environment files across three scopes: root (`.env.example` for Docker Compose), `backend/.env.example`, and `frontend/.env.example`.
-
-### Backend Configuration (`backend/.env.example`)
-
-| Variable | Required | Default | Description |
-| :--- | :---: | :--- | :--- |
-| `PORT` | No | `3001` | HTTP port bound by the Express server |
-| `NODE_ENV` | No | `development` | Runtime environment (`development`, `production`, `test`) |
-| `FRONTEND_URL` | No | `http://localhost:3000` | Allowed CORS origin for browser requests |
-| `GOOGLE_CLIENT_ID` | **Yes** | — | Google OAuth 2.0 Client ID (must match `VITE_GOOGLE_CLIENT_ID`) |
-| `GOOGLE_CLIENT_SECRET` | **Yes** | — | Google OAuth 2.0 Client Secret used for authorization code exchange |
-| `GOOGLE_REDIRECT_URI` | **Yes** | `http://localhost:3000/auth/callback` | Registered OAuth 2.0 redirect URI |
-| `JWT_SECRET` | **Yes** | — | Secret key (`>= 32` chars) used to sign and verify HS256 session tokens |
-| `JWT_EXPIRATION` | No | `86400` | Session JWT time-to-live in seconds (default 24 hours; range `60`–`604800`) |
-| `ELEVENLABS_API_KEY` | No* | — | ElevenLabs API key (`xi-api-key`) for `scribe_v2` transcription (*falls back to mock in dev) |
-| `SUPABASE_URL` | No | — | Optional Supabase project URL for cloud persistence extensions |
-| `SUPABASE_ANON_KEY` | No | — | Optional Supabase anonymous/service key |
-| `UPLOAD_DIR` | No | `./uploads` | Local directory for storing uploaded audio/video files |
-
-### Frontend Configuration (`frontend/.env.example`)
-
-| Variable | Required | Default | Description |
-| :--- | :---: | :--- | :--- |
-| `VITE_API_URL` | **Yes** | `http://localhost:3001` | Base URL for backend REST API requests and media streaming |
-| `VITE_GOOGLE_CLIENT_ID` | **Yes** | — | Google OAuth 2.0 Client ID (verified by `preflightCheck.js` to match backend) |
-| `VITE_GOOGLE_REDIRECT_URI` | No | `http://localhost:3000/auth/callback` | Frontend callback URL for Google OAuth redirect |
-| `VITE_SUPABASE_URL` | No | — | Optional Supabase project URL |
-| `VITE_SUPABASE_ANON_KEY` | No | — | Optional Supabase public anon key |
+| Variable                      | Default                     | Description                                  |
+| ----------------------------- | --------------------------- | -------------------------------------------- |
+| `VITE_API_URL`                | `http://localhost:3001/api` | Backend REST base URL (use `/api` behind Nginx) |
+| `VITE_GOOGLE_OAUTH_CLIENT_ID` | `""`                        | Optional Google OAuth web client ID          |
+| `VITE_PLAUSIBLE_DOMAIN`       | `""`                        | Optional Plausible analytics domain          |
+| `VITE_UMAMI_WEBSITE_ID`       | `""`                        | Optional Umami analytics website ID          |
 
 ---
 
-## License
+## Testing & CI Checks
 
-Released under the **MIT License**.
+```bash
+# Run full CI verification (lint, format check, typecheck, unit/integration, backend E2E, build)
+npm run ci
+
+# Individual suites
+npm run lint
+npm run format:check
+npm run typecheck
+npm run test:backend
+npm run test:frontend
+npm run test:e2e
+
+# Browser E2E tests (Chromium via Playwright — build frontend first via npm run ci or build)
+npm run test:playwright
+```
+
+---
+
+## Deployment
+
+### Docker Compose (Local Production Stack)
+
+```bash
+docker compose build
+JWT_SECRET="$(node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")" docker compose up -d
+```
+
+- Serves the production React SPA + Nginx reverse proxy on `http://localhost:3000`
+- Runs the hardened non-root Node 22 backend on `:3001` with persistent named volumes `vnotes_data` (`/app/data`) and `vnotes_uploads` (`/app/uploads`)
+
+### Render Blueprint
+
+Connect the repository in Render and deploy via [`render.yaml`](render.yaml), setting secret env vars (`CORS_ORIGIN`, `VITE_API_URL`, and optional API keys) in the Render dashboard.
+
+---
+
+## Documentation & Governance
+
+- [AUDIT.md](AUDIT.md) — Initial repository security, architecture, dependency, and UX audit
+- [ROADMAP.md](ROADMAP.md) — Phased implementation checklist (Phases 0–5)
+- [CONTRIBUTING.md](CONTRIBUTING.md) — Local workflow, coding conventions, and PR checklist
+- [CHANGELOG.md](CHANGELOG.md) — Release history
+- [LICENSE](LICENSE) — MIT License

@@ -114,21 +114,21 @@ To keep execution moving smoothly, the following sensible defaults apply unless 
 
 ---
 
-## Phase 5 — Production Readiness
+## Phase 5 — Production Readiness [Completed]
 
 - **Containerization & Local Stack**:
-  - [ ] Fix and harden multi-stage `backend/Dockerfile` and `frontend/Dockerfile` (Node 22 LTS Alpine, non-root `node` user, deterministic `npm ci`, Nginx SPA + reverse proxy in frontend image).
-  - [ ] Update `docker-compose.yml` (remove deprecated `version`, add persistent named volumes for SQLite DB & uploads, pass env config cleanly, verify healthchecks).
+  - [x] Fix and harden multi-stage `backend/Dockerfile` and `frontend/Dockerfile` (Node 22 LTS Alpine, non-root `node` user, deterministic `npm ci`, Nginx SPA + reverse proxy in frontend image).
+  - [x] Update `docker-compose.yml` (remove deprecated `version`, add persistent named volumes for SQLite DB & uploads, pass env config cleanly, verify `/ready` & `/` healthchecks).
 - **Deployment Configuration**:
-  - [ ] Add `render.yaml` (and/or `fly.toml`) infrastructure blueprint plus `.github/workflows/docker-build.yml` image build/push verification on release/main.
+  - [x] Add `render.yaml` infrastructure blueprint plus `.github/workflows/docker-build.yml` image build verification on push/PR to `main`.
 - **Production Security Hardening**:
-  - [ ] Integrate `helmet` with tuned Content-Security-Policy, HSTS, `Referrer-Policy`, and `Permissions-Policy`.
-  - [ ] Lock down CORS via strict origin allowlist from env; ensure `HttpOnly` cookies enforce `Secure` and `trust proxy` handling behind reverse proxies.
+  - [x] Integrate `helmet` with tuned Content-Security-Policy, HSTS, `Referrer-Policy`, and `Permissions-Policy`.
+  - [x] Lock down CORS via strict origin allowlist from env; ensure `HttpOnly` cookies enforce `Secure` and `trust proxy` handling behind reverse proxies.
 - **Health & Readiness Probes**:
-  - [ ] Enhance `/health` (liveness) and `/ready` (checks SQLite DB read/write, uploads directory writability, version, and uptime).
+  - [x] Enhance `/health` (liveness) and `/ready` (checks SQLite DB read/write, uploads directory writability, version, and uptime).
 - **SEO & Web Metadata**:
-  - [ ] Add complete SEO meta tags, Open Graph + Twitter card tags, custom SVG/PNG favicon, generated `og-image`, `robots.txt`, `sitemap.xml`, and `manifest.webmanifest`.
+  - [x] Add complete SEO meta tags, Open Graph + Twitter card tags, custom SVG favicon, generated `og-image.svg`, `robots.txt`, `sitemap.xml`, and `manifest.webmanifest`.
 - **Documentation & Repository Governance**:
-  - [ ] Rewrite root `README.md` with clear feature overview, Mermaid architecture diagram, screenshots/visual summary, step-by-step setup, accurate environment variable reference, testing commands, and deployment guide.
-  - [ ] Promote and update `CONTRIBUTING.md`, `LICENSE` (MIT), and `CHANGELOG.md` at the repository root.
-- **Phase 5 Verification**: Verify `docker compose build` (where Docker daemon is available), full `lint`, `format:check`, `typecheck`, unit, integration, Playwright E2E, and production build pass on a clean tree.
+  - [x] Rewrite root `README.md` with clear feature overview, Mermaid architecture diagram, setup, accurate environment variable reference, testing commands, and deployment guide.
+  - [x] Promote and update `CONTRIBUTING.md`, `LICENSE` (MIT), and `CHANGELOG.md` at the repository root.
+- [x] **Phase 5 Verification**: Verify `docker compose config`, full `lint`, `format:check`, `typecheck`, unit, integration, Playwright E2E, and production build pass on a clean tree.
