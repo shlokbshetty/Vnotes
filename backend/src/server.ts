@@ -4,53 +4,91 @@
  */
 
 import 'dotenv/config';
+import crypto from 'crypto';
 import express from 'express';
 import cors from 'cors';
-import path from 'path';
+import pinoHttp from 'pino-http';
 import type { Server } from 'http';
 import recordingRoutes from './routes/recordingRoutes';
 import authRoutes from './routes/authRoutes';
 import userRoutes from './routes/userRoutes';
 import pricingRoutes from './routes/pricingRoutes';
 import { syncUploadsWithMetadata } from './utils/syncUploads';
+import { startPeriodicCleanup } from './utils/sessionStore';
+import { apiLimiter } from './middlewares/rateLimiter';
 import { config } from './config/env';
-import { logger } from './utils/logger';
+import { logger, pinoLogger } from './utils/logger';
 
 const app = express();
 
-// Middleware
+// Request logging & correlation IDs
+app.use(
+  pinoHttp({
+    logger: pinoLogger,
+    autoLogging: config.NODE_ENV !== 'test',
+    genReqId: (req, res) => {
+      const existingId = req.headers['x-request-id'];
+      const id =
+        typeof existingId === 'string' && existingId.trim().length > 0
+          ? existingId.trim()
+          : crypto.randomUUID();
+      res.setHeader('X-Request-Id', id);
+      return id;
+    },
+  })
+);
+
 // CORS Configuration
-app.use(cors({
-  origin: config.CORS_ORIGIN,
-  credentials: true,
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']
-}));
+const corsOriginOption =
+  config.CORS_ORIGINS.length === 1
+    ? config.CORS_ORIGIN
+    : (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
+        if (!origin || config.CORS_ORIGINS.includes(origin)) {
+          callback(null, true);
+        } else {
+          callback(new Error('Origin not allowed by CORS'));
+        }
+      };
+
+app.use(
+  cors({
+    origin: corsOriginOption,
+    credentials: true,
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  })
+);
 
 // Security Headers
-app.use((req, res, next) => {
+app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-XSS-Protection', '1; mode=block');
   next();
 });
 
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 
 // Sync uploads folder with metadata on startup
 logger.info('Syncing uploads with metadata...');
 syncUploadsWithMetadata();
 
-// Static file serving for uploads
-app.use('/uploads', express.static(path.join(__dirname, '../uploads'), {
-  maxAge: '1d',
-  etag: true,
-}));
+// Schedule periodic cleanup of expired session revocations outside test runner
+if (config.NODE_ENV !== 'test') {
+  const cleanupTimer = startPeriodicCleanup();
+  if (typeof (cleanupTimer as NodeJS.Timeout).unref === 'function') {
+    (cleanupTimer as NodeJS.Timeout).unref();
+  }
+}
 
 // Health check endpoint
-app.get('/health', (req, res) => {
+app.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
+
+// Global API rate limiter
+app.use('/api', apiLimiter);
 
 // API Routes
 app.use('/auth', authRoutes);
@@ -59,21 +97,21 @@ app.use('/api/user', userRoutes);
 app.use('/api/pricing', pricingRoutes);
 
 // Root endpoint
-app.get('/', (req, res) => {
-  res.json({ 
+app.get('/', (_req, res) => {
+  res.json({
     message: 'VNotes Backend API',
     version: '1.0.0',
-    status: 'running'
+    status: 'running',
   });
 });
 
 // 404 handler
 app.use((req, res) => {
   logger.warn('404 Not Found', { path: req.path, method: req.method });
-  res.status(404).json({ 
+  res.status(404).json({
     success: false,
     message: 'Endpoint not found',
-    path: req.path
+    path: req.path,
   });
 });
 
@@ -84,11 +122,12 @@ interface HttpError extends Error {
 
 // Error handler middleware
 app.use((err: HttpError, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  logger.error('Unhandled error', { message: err.message, stack: err.stack });
-  res.status(err.statusCode || 500).json({
+  const statusCode = err.statusCode || (err.message === 'Only audio and video files are allowed' ? 400 : 500);
+  logger.error('Unhandled error', { message: err.message, statusCode, code: err.code });
+  res.status(statusCode).json({
     success: false,
-    message: err.message || 'Internal server error',
-    code: err.code
+    message: statusCode >= 500 ? 'Internal server error' : err.message,
+    code: err.code,
   });
 });
 

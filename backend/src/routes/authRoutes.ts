@@ -35,10 +35,17 @@ router.post('/oauth', oauthLimiter, async (req: Request, res: Response) => {
     const { code } = req.body;
 
     // Validate request body
-    if (!code || typeof code !== 'string') {
+    if (!code || typeof code !== 'string' || !code.trim()) {
       logger.warn('OAuth endpoint called without authorization code');
       return res.status(400).json(
         createErrorResponse('Authorization code is required', 'MISSING_AUTH_CODE')
+      );
+    }
+
+    if (code.length > 2048) {
+      logger.warn('OAuth endpoint called with oversized authorization code');
+      return res.status(400).json(
+        createErrorResponse('Invalid authorization code format', 'VALIDATION_ERROR')
       );
     }
 
@@ -50,12 +57,12 @@ router.post('/oauth', oauthLimiter, async (req: Request, res: Response) => {
       oauthResult = await completeOAuthFlow(code);
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);
-      
-      // Log full error details for debugging
-      logger.error('OAuth flow failed - full error details', {
-        errorObject: JSON.stringify(error, Object.getOwnPropertyNames(error)),
-        errorMessage: errorMessage,
-        errorStack: error instanceof Error ? error.stack : undefined,
+      const errorName = error instanceof Error ? error.name : 'UnknownError';
+
+      // Log sanitized error metadata without dumping full request/secret objects
+      logger.error('OAuth flow failed', {
+        errorName,
+        errorMessage,
       });
       
       // Categorize error and get appropriate HTTP status

@@ -12,14 +12,17 @@
  */
 
 import { Request, Response } from 'express';
+import fs from 'fs';
 import path from 'path';
 import { recordingService, Recording } from '../services/recordingService';
 import { summaryService } from '../services/summaryService';
 import { transcriptionService } from '../services/transcriptionService';
 import { logger } from '../utils/logger';
 import { createErrorResponse, createSuccessResponse } from '../utils/errorHandler';
+import { getMimeType, hasValidMediaSignature } from '../utils/fileUtils';
+import { config } from '../config/env';
 
-const UPLOADS_DIR = path.join(__dirname, '../../uploads');
+const UPLOADS_DIR = path.resolve(__dirname, '../../', config.UPLOADS_DIR);
 
 function requireUserId(req: Request, res: Response): string | null {
   if (!req.userId) {
@@ -79,6 +82,29 @@ export const uploadRecording = (req: Request, res: Response) => {
     const userId = requireUserId(req, res);
     if (!userId) return;
 
+    if (!hasValidMediaSignature(req.file.path)) {
+      logger.warn('Rejected upload with invalid media file signature', {
+        filename: req.file.filename,
+        mimetype: req.file.mimetype,
+        userId,
+      });
+      try {
+        if (fs.existsSync(req.file.path)) {
+          fs.unlinkSync(req.file.path);
+        }
+      } catch {
+        // Ignore cleanup errors on rejected file
+      }
+      return res
+        .status(400)
+        .json(
+          createErrorResponse(
+            'Uploaded file content does not match a supported audio or video format',
+            'INVALID_MEDIA_SIGNATURE'
+          )
+        );
+    }
+
     logger.info('Recording upload started', { filename: req.file.filename, size: req.file.size, userId });
 
     const recording = recordingService.createRecording(
@@ -131,6 +157,64 @@ export const getRecording = (req: Request, res: Response) => {
     return res.json(createSuccessResponse(recording));
   } catch (error) {
     return handleControllerError(res, 'Failed to query recording', 'Failed to fetch recording', 'FETCH_ERROR', error, {
+      recordingId: getParamId(req),
+      userId: req.userId,
+    });
+  }
+};
+
+export const streamRecordingMedia = (req: Request, res: Response) => {
+  try {
+    const userId = requireUserId(req, res);
+    if (!userId) return;
+
+    const id = getParamId(req);
+    const recording = findAuthorizedRecording(id, userId, res);
+    if (!recording) return;
+
+    const safeFilename = path.basename(recording.filename);
+    const filePath = path.join(UPLOADS_DIR, safeFilename);
+    if (!fs.existsSync(filePath)) {
+      logger.warn('Recording media file missing on disk', { id, safeFilename, userId });
+      return res.status(404).json(createErrorResponse('Recording media not found', 'MEDIA_NOT_FOUND'));
+    }
+
+    const stat = fs.statSync(filePath);
+    const fileSize = stat.size;
+    const contentType = recording.type || getMimeType(safeFilename);
+    const range = req.headers.range;
+
+    res.setHeader('Accept-Ranges', 'bytes');
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Cache-Control', 'private, max-age=3600');
+
+    if (range) {
+      const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+      if (!match) {
+        res.setHeader('Content-Range', `bytes */${fileSize}`);
+        return res.status(416).json(createErrorResponse('Invalid Range header', 'INVALID_RANGE'));
+      }
+
+      const start = match[1] ? parseInt(match[1], 10) : 0;
+      const end = match[2] ? Math.min(parseInt(match[2], 10), fileSize - 1) : fileSize - 1;
+
+      if (Number.isNaN(start) || Number.isNaN(end) || start > end || start >= fileSize) {
+        res.setHeader('Content-Range', `bytes */${fileSize}`);
+        return res.status(416).json(createErrorResponse('Requested range not satisfiable', 'INVALID_RANGE'));
+      }
+
+      res.status(206);
+      res.setHeader('Content-Range', `bytes ${start}-${end}/${fileSize}`);
+      res.setHeader('Content-Length', String(end - start + 1));
+      fs.createReadStream(filePath, { start, end }).pipe(res);
+      return;
+    }
+
+    res.status(200);
+    res.setHeader('Content-Length', String(fileSize));
+    fs.createReadStream(filePath).pipe(res);
+  } catch (error) {
+    return handleControllerError(res, 'Failed to stream recording media', 'Failed to stream media', 'STREAM_ERROR', error, {
       recordingId: getParamId(req),
       userId: req.userId,
     });

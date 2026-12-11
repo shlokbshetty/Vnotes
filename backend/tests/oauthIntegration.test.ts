@@ -36,8 +36,11 @@ import cors from 'cors';
 // Mock external dependencies
 vi.mock('../src/services/oauthService');
 vi.mock('../src/middlewares/rateLimiter', () => ({
-  oauthLimiter: (req: any, res: any, next: any) => next(),
-  logoutLimiter: (req: any, res: any, next: any) => next(),
+  oauthLimiter: (_req: unknown, _res: unknown, next: () => void) => next(),
+  logoutLimiter: (_req: unknown, _res: unknown, next: () => void) => next(),
+  apiLimiter: (_req: unknown, _res: unknown, next: () => void) => next(),
+  uploadLimiter: (_req: unknown, _res: unknown, next: () => void) => next(),
+  aiLimiter: (_req: unknown, _res: unknown, next: () => void) => next(),
 }));
 vi.mock('../src/utils/logger', () => ({
   logger: {

@@ -1,27 +1,59 @@
 /**
- * Structured logging utility
- * Provides consistent logging across the application
+ * Structured logging utility powered by Pino.
+ * Preserves the application logger interface while emitting structured JSON logs
+ * and redacting sensitive tokens, cookies, and authorization headers.
  */
 
-type LogLevel = 'INFO' | 'WARN' | 'ERROR' | 'DEBUG';
+import pino from 'pino';
+import { config } from '../config/env';
 
-const getTimestamp = () => new Date().toISOString();
+export const pinoLogger = pino({
+  level: config.LOG_LEVEL,
+  redact: {
+    paths: [
+      'req.headers.authorization',
+      'req.headers.cookie',
+      '*.token',
+      '*.sessionToken',
+      '*.accessToken',
+      '*.idToken',
+      '*.password',
+      '*.secret',
+      '*.apiKey',
+      'tokenIdentifier',
+    ],
+    censor: '[REDACTED]',
+  },
+  base: {
+    service: 'vnotes-backend',
+    env: config.NODE_ENV,
+  },
+});
 
-const log = (level: LogLevel, message: string, data?: unknown): void => {
-  const timestamp = getTimestamp();
-
-  if (level === 'ERROR') {
-    console.error(`[${timestamp}] [${level}] ${message}`, data ?? '');
-  } else if (level === 'WARN') {
-    console.warn(`[${timestamp}] [${level}] ${message}`, data ?? '');
-  } else {
-    console.log(`[${timestamp}] [${level}] ${message}`, data ?? '');
+function formatMeta(data?: unknown): Record<string, unknown> {
+  if (data === undefined || data === null) {
+    return {};
   }
-};
+  if (data instanceof Error) {
+    return { err: { name: data.name, message: data.message, stack: data.stack } };
+  }
+  if (typeof data === 'object' && !Array.isArray(data)) {
+    return data as Record<string, unknown>;
+  }
+  return { detail: data };
+}
 
 export const logger = {
-  info: (message: string, data?: unknown) => log('INFO', message, data),
-  warn: (message: string, data?: unknown) => log('WARN', message, data),
-  error: (message: string, data?: unknown) => log('ERROR', message, data),
-  debug: (message: string, data?: unknown) => log('DEBUG', message, data),
+  info: (message: string, data?: unknown): void => {
+    pinoLogger.info(formatMeta(data), message);
+  },
+  warn: (message: string, data?: unknown): void => {
+    pinoLogger.warn(formatMeta(data), message);
+  },
+  error: (message: string, data?: unknown): void => {
+    pinoLogger.error(formatMeta(data), message);
+  },
+  debug: (message: string, data?: unknown): void => {
+    pinoLogger.debug(formatMeta(data), message);
+  },
 };
