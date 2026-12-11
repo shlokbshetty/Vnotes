@@ -1,11 +1,12 @@
 /**
  * Authentication Context Provider
- * Manages authentication state and provides login/logout functionality
+ * Manages authentication state and provides login/updateUser/logout functionality
  */
 
 import { useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
 import { AuthContextType, AuthUser } from '../types';
 import { AuthContext } from './authContextStore';
+import { apiService } from '../services/api';
 
 const SESSION_TOKEN_KEY = 'vnotes_session_token';
 const USER_DATA_KEY = 'vnotes_user_data';
@@ -53,7 +54,21 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     setUser(userData);
   }, []);
 
+  const updateUser = useCallback((partial: Partial<AuthUser>) => {
+    setUser((prev) => {
+      if (!prev) return prev;
+      const updated = { ...prev, ...partial };
+      localStorage.setItem(USER_DATA_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
   const logout = useCallback(() => {
+    if (localStorage.getItem(SESSION_TOKEN_KEY)) {
+      void apiService.logout().catch(() => {
+        // Ignore network errors during client-side sign-out
+      });
+    }
     localStorage.removeItem(SESSION_TOKEN_KEY);
     localStorage.removeItem(USER_DATA_KEY);
     setSessionToken(null);
@@ -66,9 +81,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       sessionToken,
       isAuthenticated: !!sessionToken && !!user,
       login,
+      updateUser,
       logout,
     }),
-    [user, sessionToken, login, logout]
+    [user, sessionToken, login, updateUser, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

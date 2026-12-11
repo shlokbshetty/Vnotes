@@ -1,13 +1,24 @@
 /**
  * Login Page - Editorial Design
- * Clean, high-contrast authentication interface with Google OAuth
+ * Email + password sign-in alongside Google OAuth 2.0 authentication.
  */
 
-import { useEffect, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { apiService } from '../services/api';
+import { useAuth } from '../contexts/authContextStore';
+import { trackEvent } from '../hooks/useAnalytics';
 
 const SESSION_EXPIRED_MESSAGE_KEY = 'vnotes_session_expired_message';
 
 const LoginPage = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isEmailLoading, setIsEmailLoading] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sessionNotice] = useState<string | null>(() =>
@@ -19,6 +30,26 @@ const LoginPage = () => {
       localStorage.removeItem(SESSION_EXPIRED_MESSAGE_KEY);
     }
   }, []);
+
+  const nextPath =
+    (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/dashboard';
+
+  const handleEmailSignIn = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setIsEmailLoading(true);
+
+    try {
+      const response = await apiService.loginWithEmail({ email: email.trim(), password });
+      login(response.sessionToken, response.user);
+      trackEvent('auth_login_email');
+      navigate(nextPath, { replace: true });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Invalid email or password.');
+    } finally {
+      setIsEmailLoading(false);
+    }
+  };
 
   const handleGoogleSignIn = () => {
     setError(null);
@@ -52,27 +83,27 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="flex min-h-screen w-full flex-col justify-between bg-[var(--surface-page)] px-6 py-8 text-[var(--ink-primary)] antialiased">
+    <div className="flex min-h-screen w-full flex-col justify-between overflow-y-auto bg-[var(--surface-page)] px-6 py-8 text-[var(--ink-primary)] antialiased">
       {/* Top link */}
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between">
-        <a
-          href="/"
+        <Link
+          to="/"
           className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)]"
         >
           <span aria-hidden="true">&larr;</span>
           <span>Back to home</span>
-        </a>
-        <a
-          href="/pricing"
+        </Link>
+        <Link
+          to="/pricing"
           className="font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)]"
         >
           Pricing
-        </a>
+        </Link>
       </div>
 
       {/* Main Authentication Card */}
-      <main className="mx-auto w-full max-w-md py-12">
-        <div className="mb-8 text-center">
+      <main className="mx-auto w-full max-w-md py-8">
+        <div className="mb-7 text-center">
           <div className="mb-3 flex items-center justify-center gap-2.5">
             <svg
               aria-hidden="true"
@@ -98,7 +129,7 @@ const LoginPage = () => {
           </p>
         </div>
 
-        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-8 shadow-sm">
+        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-7 shadow-sm">
           {sessionNotice && !error && (
             <div
               role="status"
@@ -113,29 +144,82 @@ const LoginPage = () => {
               role="alert"
               className="mb-5 flex items-center gap-3 rounded-lg border border-error/40 bg-error/10 px-4 py-3 text-sm text-error"
             >
-              <svg
-                aria-hidden="true"
-                className="h-4 w-4 shrink-0"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
+              <span className="material-symbols-outlined shrink-0 text-base" aria-hidden="true">
+                error
+              </span>
               <span>{error}</span>
             </div>
           )}
 
+          <form onSubmit={handleEmailSignIn} className="space-y-4">
+            <div>
+              <label
+                htmlFor="login-email"
+                className="mb-1.5 block text-xs font-medium text-[var(--ink-secondary)]"
+              >
+                Email address
+              </label>
+              <input
+                id="login-email"
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-page)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-surface)] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label
+                  htmlFor="login-password"
+                  className="block text-xs font-medium text-[var(--ink-secondary)]"
+                >
+                  Password
+                </label>
+                <Link
+                  to="/forgot-password"
+                  className="text-xs font-medium text-[var(--accent-ink)] hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+              <input
+                id="login-password"
+                type="password"
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-page)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-surface)] focus:outline-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={isEmailLoading || isLoading}
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent-surface)] px-5 py-3 text-sm font-semibold text-[var(--accent-on-surface)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isEmailLoading ? 'Signing in with email...' : 'Sign in'}
+            </button>
+          </form>
+
+          <div className="my-5 flex items-center gap-3">
+            <div className="h-px flex-1 bg-[var(--border-hairline)]" />
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+              or
+            </span>
+            <div className="h-px flex-1 bg-[var(--border-hairline)]" />
+          </div>
+
           <button
             type="button"
             onClick={handleGoogleSignIn}
-            disabled={isLoading}
-            className="flex w-full items-center justify-center gap-3 rounded-lg bg-[var(--accent-surface)] px-5 py-3.5 text-sm font-semibold text-[var(--accent-on-surface)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+            disabled={isLoading || isEmailLoading}
+            className="flex w-full items-center justify-center gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-page)] px-5 py-3 text-sm font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isLoading ? (
               <>
@@ -158,33 +242,23 @@ const LoginPage = () => {
             )}
           </button>
 
-          <p className="mt-5 text-center text-xs leading-relaxed text-[var(--ink-muted)]">
+          <p className="mt-4 text-center text-xs leading-relaxed text-[var(--ink-muted)]">
             New to VNotes? This button handles both sign-up and sign-in.
           </p>
 
-          <div className="mt-6 border-t border-[var(--border-hairline)] pt-5 text-xs text-[var(--ink-secondary)]">
-            <ul className="space-y-2">
-              <li className="flex items-center gap-2">
-                <span aria-hidden="true" className="font-mono text-[var(--accent-ink)]">
-                  01
-                </span>
-                <span>OAuth 2.0 authentication with CSRF state verification</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <span aria-hidden="true" className="font-mono text-[var(--accent-ink)]">
-                  02
-                </span>
-                <span>Private per-user recordings and immediate session logout</span>
-              </li>
-            </ul>
-          </div>
+          <p className="mt-4 text-center text-xs text-[var(--ink-secondary)]">
+            Don&apos;t have an account?{' '}
+            <Link to="/register" className="font-semibold text-[var(--accent-ink)] hover:underline">
+              Create one with email
+            </Link>
+          </p>
         </div>
       </main>
 
       {/* Quiet Footer */}
       <footer className="mx-auto flex w-full max-w-5xl items-center justify-between border-t border-[var(--border-hairline)] pt-4 font-mono text-[11px] text-[var(--ink-muted)]">
         <span>VNotes Authentication</span>
-        <span>OAuth 2.0 / JWT</span>
+        <span>OAuth 2.0 / Session Auth</span>
       </footer>
     </div>
   );
