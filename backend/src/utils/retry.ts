@@ -72,7 +72,11 @@ export function isTransientError(error: unknown): boolean {
     }
 
     const message = errObj.message?.toLowerCase() ?? '';
-    if (message.includes('network') || message.includes('timeout') || message.includes('timed out')) {
+    if (
+      message.includes('network') ||
+      message.includes('timeout') ||
+      message.includes('timed out')
+    ) {
       return true;
     }
   }

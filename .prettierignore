@@ -1,0 +1,10 @@
+dist/
+node_modules/
+coverage/
+package-lock.json
+backend/package-lock.json
+frontend/package-lock.json
+backend/uploads/
+backend/src/data/
+docs/
+*.md

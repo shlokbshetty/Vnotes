@@ -79,9 +79,7 @@ const UserMenu = () => {
         </div>
 
         {/* Name */}
-        <span className="font-medium text-sm truncate flex-1 text-left">
-          {user.name}
-        </span>
+        <span className="font-medium text-sm truncate flex-1 text-left">{user.name}</span>
 
         {/* Chevron */}
         <span className="material-symbols-outlined text-neutral-500 text-base">

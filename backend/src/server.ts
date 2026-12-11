@@ -121,15 +121,18 @@ interface HttpError extends Error {
 }
 
 // Error handler middleware
-app.use((err: HttpError, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  const statusCode = err.statusCode || (err.message === 'Only audio and video files are allowed' ? 400 : 500);
-  logger.error('Unhandled error', { message: err.message, statusCode, code: err.code });
-  res.status(statusCode).json({
-    success: false,
-    message: statusCode >= 500 ? 'Internal server error' : err.message,
-    code: err.code,
-  });
-});
+app.use(
+  (err: HttpError, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    const statusCode =
+      err.statusCode || (err.message === 'Only audio and video files are allowed' ? 400 : 500);
+    logger.error('Unhandled error', { message: err.message, statusCode, code: err.code });
+    res.status(statusCode).json({
+      success: false,
+      message: statusCode >= 500 ? 'Internal server error' : err.message,
+      code: err.code,
+    });
+  }
+);
 
 // Export app
 export { app };

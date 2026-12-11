@@ -1,6 +1,6 @@
 /**
  * Tests for Google OAuth Configuration Module
- * 
+ *
  * Validates that the OAuth configuration loads and initializes correctly
  * with proper environment variable handling
  */
@@ -13,7 +13,7 @@ import { describe, it } from 'vitest';
  */
 function testOAuthConfigValidation(): void {
   console.log('Testing OAuth configuration structure...');
-  
+
   // Verify configuration object exists
   if (!oauthConfig) {
     throw new Error('oauthConfig is not defined');
@@ -26,7 +26,7 @@ function testOAuthConfigValidation(): void {
 
   // Verify all required endpoints are present
   const requiredEndpoints = ['authorization', 'token', 'jwks', 'revocation'];
-  requiredEndpoints.forEach(endpoint => {
+  requiredEndpoints.forEach((endpoint) => {
     if (!oauthConfig.endpoints[endpoint as keyof typeof oauthConfig.endpoints]) {
       throw new Error(`Missing endpoint: ${endpoint}`);
     }
@@ -45,7 +45,7 @@ function testOAuthConfigValidation(): void {
  */
 function testExportedFunctions(): void {
   console.log('Testing exported functions...');
-  
+
   if (typeof initializeGoogleAuthClient !== 'function') {
     throw new Error('initializeGoogleAuthClient is not exported as a function');
   }
@@ -66,10 +66,10 @@ function testExportedFunctions(): void {
  */
 function testEnvironmentVariables(): void {
   console.log('Testing environment variable loading...');
-  
+
   // Note: This test will pass even if env vars are empty,
   // as they are required but allowed to be empty for development
-  
+
   // Verify the properties exist (even if empty)
   if (!('clientId' in oauthConfig)) {
     throw new Error('clientId property is missing from oauthConfig');
@@ -91,7 +91,7 @@ function testEnvironmentVariables(): void {
  */
 function testOAuthEndpoints(): void {
   console.log('Testing OAuth endpoints...');
-  
+
   const endpoints = oauthConfig.endpoints;
 
   // Verify all endpoints are HTTPS URLs
@@ -108,10 +108,10 @@ function testOAuthEndpoints(): void {
  */
 function testOAuthScopes(): void {
   console.log('Testing OAuth scopes...');
-  
+
   const requiredScopes = ['openid', 'email', 'profile'];
-  
-  requiredScopes.forEach(scope => {
+
+  requiredScopes.forEach((scope) => {
     if (!oauthConfig.scopes.includes(scope)) {
       throw new Error(`Required scope '${scope}' is missing from oauthConfig.scopes`);
     }
@@ -125,14 +125,14 @@ function testOAuthScopes(): void {
  */
 function runAllTests(): void {
   console.log('=== OAuth Configuration Module Tests ===\n');
-  
+
   try {
     testOAuthConfigValidation();
     testExportedFunctions();
     testEnvironmentVariables();
     testOAuthEndpoints();
     testOAuthScopes();
-    
+
     console.log('\n=== All tests passed! ===');
   } catch (error) {
     console.error('\n✗ Test failed:', error instanceof Error ? error.message : String(error));
@@ -151,4 +151,10 @@ describe('OAuth Configuration Module Tests', () => {
   });
 });
 
-export { testOAuthConfigValidation, testExportedFunctions, testEnvironmentVariables, testOAuthEndpoints, testOAuthScopes };
+export {
+  testOAuthConfigValidation,
+  testExportedFunctions,
+  testEnvironmentVariables,
+  testOAuthEndpoints,
+  testOAuthScopes,
+};

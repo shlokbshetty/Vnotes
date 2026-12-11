@@ -45,7 +45,9 @@ describe('formatters utilities', () => {
     expect(getMediaIcon(true)).toBe('video_file');
     expect(getMediaIcon(false)).toBe('audio_file');
     expect(truncateFilename('short.wav', 20)).toBe('short.wav');
-    expect(truncateFilename('very-long-architecture-recording-session.wav', 20)).toBe('very-long-arc...wav');
+    expect(truncateFilename('very-long-architecture-recording-session.wav', 20)).toBe(
+      'very-long-arc...wav'
+    );
   });
 
   it('generates deterministic bounded waveform heights', () => {

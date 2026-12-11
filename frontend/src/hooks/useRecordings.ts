@@ -38,7 +38,7 @@ export const useRecordings = () => {
   const deleteRecording = useCallback(async (id: string) => {
     try {
       await apiService.deleteRecording(id);
-      setRecordings(prev => prev.filter(r => r.id !== id));
+      setRecordings((prev) => prev.filter((r) => r.id !== id));
     } catch (err) {
       const message = 'Failed to delete recording';
       logError('useRecordings.deleteRecording', err);
@@ -48,13 +48,13 @@ export const useRecordings = () => {
   }, []);
 
   const addRecording = useCallback((recording: Recording) => {
-    setRecordings(prev => [recording, ...prev]);
+    setRecordings((prev) => [recording, ...prev]);
   }, []);
 
   const addKeyMoment = useCallback(async (id: string, time: string, label: string) => {
     try {
       const updated = await apiService.addKeyMoment(id, time, label);
-      setRecordings(prev => prev.map(r => r.id === id ? updated : r));
+      setRecordings((prev) => prev.map((r) => (r.id === id ? updated : r)));
       return updated;
     } catch (err) {
       logError('useRecordings.addKeyMoment', err);
@@ -65,7 +65,7 @@ export const useRecordings = () => {
   const removeKeyMoment = useCallback(async (id: string, time: string) => {
     try {
       const updated = await apiService.removeKeyMoment(id, time);
-      setRecordings(prev => prev.map(r => r.id === id ? updated : r));
+      setRecordings((prev) => prev.map((r) => (r.id === id ? updated : r)));
       return updated;
     } catch (err) {
       logError('useRecordings.removeKeyMoment', err);
@@ -76,7 +76,7 @@ export const useRecordings = () => {
   const generateSummary = useCallback(async (id: string) => {
     try {
       const updated = await apiService.generateSummary(id);
-      setRecordings(prev => prev.map(r => r.id === id ? updated : r));
+      setRecordings((prev) => prev.map((r) => (r.id === id ? updated : r)));
       return updated;
     } catch (err) {
       logError('useRecordings.generateSummary', err);
@@ -94,6 +94,6 @@ export const useRecordings = () => {
     addKeyMoment,
     removeKeyMoment,
     generateSummary,
-    setError
+    setError,
   };
 };

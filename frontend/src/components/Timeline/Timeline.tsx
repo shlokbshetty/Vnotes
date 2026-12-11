@@ -17,7 +17,7 @@ interface TimelineProps {
 
 /**
  * Media Timeline Component
- * 
+ *
  * Features:
  * - Interactive waveform visualization
  * - Playback progress bar with scrubbing
@@ -111,11 +111,7 @@ const Timeline: React.FC<TimelineProps> = ({
         aria-valuenow={currentTime}
       >
         {/* Waveform */}
-        <Waveform
-          data={waveformData}
-          progress={progressPercentage}
-          isDragging={isDragging}
-        />
+        <Waveform data={waveformData} progress={progressPercentage} isDragging={isDragging} />
 
         {/* Progress Bar Overlay */}
         <div

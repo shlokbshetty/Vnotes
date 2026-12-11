@@ -1,9 +1,9 @@
 /**
  * Unit Tests for Session Store
- * 
+ *
  * Comprehensive unit tests for in-memory session revocation storage,
  * lookup, and expiration handling.
- * 
+ *
  * Requirements: 4.2, 4.3, 4.6, 4.8, 14.1
  */
 
@@ -43,9 +43,21 @@ describe('Session Store - Revocation Storage', () => {
 
   it('should store multiple revoked sessions', () => {
     const sessions = [
-      { tokenId: 'token-1', userId: 'user-1', expiresAt: new Date(Date.now() + 86400000).toISOString() },
-      { tokenId: 'token-2', userId: 'user-2', expiresAt: new Date(Date.now() + 86400000).toISOString() },
-      { tokenId: 'token-3', userId: 'user-1', expiresAt: new Date(Date.now() + 86400000).toISOString() },
+      {
+        tokenId: 'token-1',
+        userId: 'user-1',
+        expiresAt: new Date(Date.now() + 86400000).toISOString(),
+      },
+      {
+        tokenId: 'token-2',
+        userId: 'user-2',
+        expiresAt: new Date(Date.now() + 86400000).toISOString(),
+      },
+      {
+        tokenId: 'token-3',
+        userId: 'user-1',
+        expiresAt: new Date(Date.now() + 86400000).toISOString(),
+      },
     ];
 
     for (const session of sessions) {
@@ -313,7 +325,7 @@ describe('Session Store - Expiration Handling', () => {
 
     // Add 3 expired sessions
     for (let i = 0; i < 3; i++) {
-      const expiredTime = new Date(now.getTime() - 1000 - (i * 1000));
+      const expiredTime = new Date(now.getTime() - 1000 - i * 1000);
       revokeSession(`token-expired-${i}`, userId, expiredTime.toISOString());
     }
 
@@ -406,7 +418,7 @@ describe('Session Store - Store Management', () => {
     const allSessions = getAllRevokedSessions();
 
     expect(allSessions).toHaveLength(3);
-    expect(allSessions.map(s => s.tokenId).sort()).toEqual(tokenIds.sort());
+    expect(allSessions.map((s) => s.tokenId).sort()).toEqual(tokenIds.sort());
   });
 
   it('should get all sessions with details', () => {
@@ -419,7 +431,7 @@ describe('Session Store - Store Management', () => {
     const allSessions = getAllRevokedSessions();
 
     expect(allSessions).toHaveLength(2);
-    allSessions.forEach(session => {
+    allSessions.forEach((session) => {
       expect(session.tokenId).toBeDefined();
       expect(session.details).toBeDefined();
       expect(session.details.user_id).toBeDefined();
@@ -483,7 +495,7 @@ describe('Session Store - Periodic Cleanup', () => {
     const interval = startPeriodicCleanup(50);
 
     // Wait for cleanup to run
-    await new Promise(resolve => setTimeout(resolve, 150));
+    await new Promise((resolve) => setTimeout(resolve, 150));
 
     // The expired session should be cleaned up
     // Note: This test is timing-dependent, so we allow for some tolerance
@@ -517,7 +529,7 @@ describe('Session Store - Concurrent Operations', () => {
     }
 
     // Execute all operations
-    operations.forEach(op => op());
+    operations.forEach((op) => op());
 
     expect(getStoreSize()).toBe(100);
   });

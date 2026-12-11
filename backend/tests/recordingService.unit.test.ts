@@ -44,7 +44,13 @@ describe('RecordingService Unit Tests', () => {
   });
 
   it('persists recordings and retrieves by ID in O(1) using in-memory index', () => {
-    const created = service.createRecording('a.wav', 'Architecture Sync.wav', 2048, 'audio/wav', 'user-1');
+    const created = service.createRecording(
+      'a.wav',
+      'Architecture Sync.wav',
+      2048,
+      'audio/wav',
+      'user-1'
+    );
     service.addRecording(created);
 
     const fetched = service.getRecordingById(created.id);
@@ -53,7 +59,13 @@ describe('RecordingService Unit Tests', () => {
   });
 
   it('serves cached reads without re-reading disk until mtime/size changes or cache invalidates', () => {
-    const created = service.createRecording('cached.wav', 'Cache Test.wav', 512, 'audio/wav', 'user-1');
+    const created = service.createRecording(
+      'cached.wav',
+      'Cache Test.wav',
+      512,
+      'audio/wav',
+      'user-1'
+    );
     service.addRecording(created);
 
     const readSpy = vi.spyOn(fs, 'readFileSync');
@@ -103,7 +115,12 @@ describe('RecordingService Unit Tests', () => {
     const withTranscript = service.updateRecordingTranscription(rec.id, 'Hello world');
     expect(withTranscript?.transcription).toBe('Hello world');
 
-    const withSummary = service.updateRecordingSummary(rec.id, 'Brief summary', ['Key 1'], ['Action 1']);
+    const withSummary = service.updateRecordingSummary(
+      rec.id,
+      'Brief summary',
+      ['Key 1'],
+      ['Action 1']
+    );
     expect(withSummary?.summary).toBe('Brief summary');
     expect(withSummary?.keyPoints).toEqual(['Key 1']);
     expect(withSummary?.actionItems).toEqual(['Action 1']);

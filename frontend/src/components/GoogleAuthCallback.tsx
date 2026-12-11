@@ -98,7 +98,7 @@ const GoogleAuthCallback = () => {
     };
 
     handleCallback();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Redirect to login on error after a short delay so the user sees the message
@@ -115,13 +115,11 @@ const GoogleAuthCallback = () => {
     return (
       <div className="bg-background text-on-surface font-body-md flex h-screen items-center justify-center">
         <div className="bg-surface p-8 rounded-xl border border-outline-variant note-card-shadow text-center max-w-sm w-full mx-4">
-          <span className="material-symbols-outlined text-5xl text-error mb-4 block">error_outline</span>
-          <p className="text-on-surface mb-2">
-            {error}
-          </p>
-          <p className="text-on-surface-variant text-sm">
-            Redirecting to login...
-          </p>
+          <span className="material-symbols-outlined text-5xl text-error mb-4 block">
+            error_outline
+          </span>
+          <p className="text-on-surface mb-2">{error}</p>
+          <p className="text-on-surface-variant text-sm">Redirecting to login...</p>
         </div>
       </div>
     );

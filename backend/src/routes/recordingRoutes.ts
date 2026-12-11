@@ -99,9 +99,19 @@ const upload = multer({
 // Routes
 router.post('/upload', authMiddleware, uploadLimiter, upload.single('file'), uploadRecording);
 router.get('/', authMiddleware, validate({ query: listQuerySchema }), getRecordings);
-router.get('/:id/media', authMiddleware, validate({ params: recordingIdParamsSchema }), streamRecordingMedia);
+router.get(
+  '/:id/media',
+  authMiddleware,
+  validate({ params: recordingIdParamsSchema }),
+  streamRecordingMedia
+);
 router.get('/:id', authMiddleware, validate({ params: recordingIdParamsSchema }), getRecording);
-router.delete('/:id', authMiddleware, validate({ params: recordingIdParamsSchema }), deleteRecording);
+router.delete(
+  '/:id',
+  authMiddleware,
+  validate({ params: recordingIdParamsSchema }),
+  deleteRecording
+);
 
 // AI & Annotation Features
 router.post(

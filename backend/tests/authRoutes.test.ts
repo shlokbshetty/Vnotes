@@ -103,7 +103,10 @@ describe('POST /auth/oauth', () => {
 
     vi.mocked(authService.createErrorResponse).mockReturnValue(mockErrorResponse);
 
-    const result = authService.createErrorResponse('Authorization code is required', 'MISSING_AUTH_CODE');
+    const result = authService.createErrorResponse(
+      'Authorization code is required',
+      'MISSING_AUTH_CODE'
+    );
 
     expect(result).toEqual(mockErrorResponse);
     expect(result.success).toBe(false);

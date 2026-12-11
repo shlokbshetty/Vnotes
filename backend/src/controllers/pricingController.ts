@@ -56,13 +56,7 @@ const PRICING_DATA: PricingResponse = {
     },
   ],
   comparison: {
-    features: [
-      'Transcription length',
-      'Storage',
-      'AI summaries',
-      'Export formats',
-      'Support',
-    ],
+    features: ['Transcription length', 'Storage', 'AI summaries', 'Export formats', 'Support'],
     tiers: {
       free: ['1 hr / mo', '1 GB', '—', 'TXT', 'Community'],
       pro: ['Unlimited', '100 GB', 'Included', 'TXT, PDF, DOCX', 'Priority'],

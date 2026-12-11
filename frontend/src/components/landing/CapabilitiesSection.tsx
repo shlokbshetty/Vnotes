@@ -49,7 +49,8 @@ export default function CapabilitiesSection() {
             Built for daily audio work without interface clutter.
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-            Every control inside VNotes serves recording, listening, reading, or organizing. Predictable keyboard navigation and high-contrast surfaces keep attention on your notes.
+            Every control inside VNotes serves recording, listening, reading, or organizing.
+            Predictable keyboard navigation and high-contrast surfaces keep attention on your notes.
           </p>
         </div>
 

@@ -15,7 +15,7 @@ const DEFAULT_DOCK_WAVEFORM = [
 
 /**
  * Recording Dock Component
- * 
+ *
  * Features:
  * - Non-intrusive recording UI (top bar or floating dock)
  * - Live waveform visualization (small)
@@ -23,7 +23,7 @@ const DEFAULT_DOCK_WAVEFORM = [
  * - Record/Stop buttons
  * - Pulse animation during recording
  * - Positioned at top with fixed z-index
- * 
+ *
  * Does NOT obscure editor content
  */
 const RecordingDock: React.FC<RecordingDockProps> = ({

@@ -177,19 +177,27 @@ const HelpPage = () => {
             </h2>
             <ul className="space-y-sm text-accent-200 text-sm">
               <li className="flex gap-md">
-                <span aria-hidden="true" className="flex-shrink-0">&bull;</span>
+                <span aria-hidden="true" className="flex-shrink-0">
+                  &bull;
+                </span>
                 <span>Use descriptive names for easy searching later</span>
               </li>
               <li className="flex gap-md">
-                <span aria-hidden="true" className="flex-shrink-0">&bull;</span>
+                <span aria-hidden="true" className="flex-shrink-0">
+                  &bull;
+                </span>
                 <span>Check microphone permissions if recording won&apos;t start</span>
               </li>
               <li className="flex gap-md">
-                <span aria-hidden="true" className="flex-shrink-0">&bull;</span>
+                <span aria-hidden="true" className="flex-shrink-0">
+                  &bull;
+                </span>
                 <span>Recordings are stored per authenticated user for privacy</span>
               </li>
               <li className="flex gap-md">
-                <span aria-hidden="true" className="flex-shrink-0">&bull;</span>
+                <span aria-hidden="true" className="flex-shrink-0">
+                  &bull;
+                </span>
                 <span>Delete recordings anytime from the Library</span>
               </li>
             </ul>

@@ -8,22 +8,19 @@ interface WaveformProps {
 
 /**
  * Waveform Visualization
- * 
+ *
  * Features:
  * - Bar-based amplitude visualization
  * - Blue gradient coloring
  * - Progress indicator overlay
  * - Smooth animations
  */
-const Waveform: React.FC<WaveformProps> = ({
-  data,
-  progress,
-  isDragging,
-}) => {
+const Waveform: React.FC<WaveformProps> = ({ data, progress, isDragging }) => {
   // Generate mock waveform if no data provided
   const generateMockWaveform = (bars: number = 100): number[] => {
-    return Array.from({ length: bars }, () =>
-      Math.random() * 70 + 20 // 20-90% height range
+    return Array.from(
+      { length: bars },
+      () => Math.random() * 70 + 20 // 20-90% height range
     );
   };
 

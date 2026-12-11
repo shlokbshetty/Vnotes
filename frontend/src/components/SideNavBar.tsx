@@ -66,10 +66,17 @@ export default function SideNavBar() {
       {/* Brand */}
       <div className="mb-10 px-2 flex items-center gap-3">
         <div className="w-8 h-8 rounded bg-primary flex items-center justify-center text-on-primary">
-          <span className="material-symbols-outlined text-[20px] font-bold" style={{ fontVariationSettings: "'FILL' 1" }}>graphic_eq</span>
+          <span
+            className="material-symbols-outlined text-[20px] font-bold"
+            style={{ fontVariationSettings: "'FILL' 1" }}
+          >
+            graphic_eq
+          </span>
         </div>
         <span className="text-headline-md font-headline-md font-bold text-primary">VNotes</span>
-        <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded border border-primary/20 font-label-mono">PRO</span>
+        <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded border border-primary/20 font-label-mono">
+          PRO
+        </span>
       </div>
 
       {/* New Recording Button */}
@@ -84,15 +91,21 @@ export default function SideNavBar() {
       {/* Primary navigation */}
       <nav className="flex-1 space-y-1" aria-label="Main navigation">
         <div className="px-2 mb-2">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-outline">Library</span>
+          <span className="text-[10px] font-bold uppercase tracking-widest text-outline">
+            Library
+          </span>
         </div>
         {NAV_ITEMS.map(({ path, label, icon }) => {
           const active = isActive(path);
           const isHash = path.startsWith('#');
-          
+
           const linkContent = (
             <>
-              <span className={`material-symbols-outlined ${active ? 'text-on-primary-container' : 'group-hover:text-on-surface'}`}>{icon}</span>
+              <span
+                className={`material-symbols-outlined ${active ? 'text-on-primary-container' : 'group-hover:text-on-surface'}`}
+              >
+                {icon}
+              </span>
               <span className="text-label-mono font-label-mono">{label}</span>
             </>
           );
@@ -130,7 +143,10 @@ export default function SideNavBar() {
       </nav>
 
       {/* Footer navigation & User Info */}
-      <div className="mt-auto pt-6 space-y-1 border-t border-black/15 dark:border-white/10" data-testid="side-nav-footer">
+      <div
+        className="mt-auto pt-6 space-y-1 border-t border-black/15 dark:border-white/10"
+        data-testid="side-nav-footer"
+      >
         <Link
           to="/pricing"
           data-testid="nav-link-pricing"
@@ -167,8 +183,13 @@ export default function SideNavBar() {
           <span className="text-label-mono font-label-mono">Help</span>
         </Link>
 
-        <div data-testid="theme-toggle-row" className="px-3 py-2 flex items-center justify-between text-on-surface-variant hover:text-on-surface">
-          <span className="text-label-mono font-label-mono uppercase tracking-widest text-[10px]">Appearance</span>
+        <div
+          data-testid="theme-toggle-row"
+          className="px-3 py-2 flex items-center justify-between text-on-surface-variant hover:text-on-surface"
+        >
+          <span className="text-label-mono font-label-mono uppercase tracking-widest text-[10px]">
+            Appearance
+          </span>
           <ThemeToggle />
         </div>
 
@@ -192,9 +213,15 @@ export default function SideNavBar() {
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-body-md font-bold text-on-surface leading-normal">{user.name}</p>
-              <p className="truncate text-[10px] text-on-surface-variant font-label-mono leading-none mb-1">{user.email}</p>
-              <p className="truncate text-[10px] text-primary/70 font-label-mono uppercase tracking-tighter">Pro Plan</p>
+              <p className="truncate text-body-md font-bold text-on-surface leading-normal">
+                {user.name}
+              </p>
+              <p className="truncate text-[10px] text-on-surface-variant font-label-mono leading-none mb-1">
+                {user.email}
+              </p>
+              <p className="truncate text-[10px] text-primary/70 font-label-mono uppercase tracking-tighter">
+                Pro Plan
+              </p>
             </div>
           </div>
         )}
@@ -214,7 +241,9 @@ export default function SideNavBar() {
         className="fixed left-4 top-4 z-40 flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-surface-container-low text-on-surface"
         aria-label={drawerOpen ? 'Close navigation menu' : 'Open navigation menu'}
         aria-expanded={drawerOpen}
-        onClick={() => setDrawerPath((current) => (current === location.pathname ? null : location.pathname))}
+        onClick={() =>
+          setDrawerPath((current) => (current === location.pathname ? null : location.pathname))
+        }
       >
         <span className="material-symbols-outlined">{drawerOpen ? 'close' : 'menu'}</span>
       </button>

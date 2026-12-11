@@ -13,7 +13,7 @@ const CHECKS = {
   BACKEND_RUNNING: 'Backend Server (port 3001)',
   UPLOADS_FOLDER: 'Uploads Folder',
   RECORDINGS_JSON: 'Recordings Metadata File',
-  ENV_FILE: 'Environment Configuration'
+  ENV_FILE: 'Environment Configuration',
 };
 
 const COLORS = {
@@ -21,7 +21,7 @@ const COLORS = {
   GREEN: '\x1b[32m',
   RED: '\x1b[31m',
   YELLOW: '\x1b[33m',
-  BLUE: '\x1b[34m'
+  BLUE: '\x1b[34m',
 };
 
 const log = (color, message) => {

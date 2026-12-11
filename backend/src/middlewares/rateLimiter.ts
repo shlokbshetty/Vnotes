@@ -9,9 +9,8 @@ import { config } from '../config/env';
 import { logger } from '../utils/logger';
 
 function getRetryAfterSeconds(req: Request, fallbackSeconds: number): number {
-  const resetTime = (
-    req as Request & { rateLimit?: { resetTime?: Date | number } }
-  ).rateLimit?.resetTime;
+  const resetTime = (req as Request & { rateLimit?: { resetTime?: Date | number } }).rateLimit
+    ?.resetTime;
   if (!resetTime) return fallbackSeconds;
   const resetMs = resetTime instanceof Date ? resetTime.getTime() : resetTime;
   return Math.max(1, Math.ceil((resetMs - Date.now()) / 1000));

@@ -51,7 +51,10 @@ describe('Backend Security, Validation, and Authenticated Media Streaming', () =
   });
 
   it('enforces auth, ownership, and Range streaming on GET /api/recordings/:id/media', async () => {
-    const audioPayload = Buffer.from('RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00data\x00\x00', 'binary');
+    const audioPayload = Buffer.from(
+      'RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00data\x00\x00',
+      'binary'
+    );
     const uploadRes = await request(app)
       .post('/api/recordings/upload')
       .set('Authorization', `Bearer ${ownerToken}`)

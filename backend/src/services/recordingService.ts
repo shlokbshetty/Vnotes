@@ -48,7 +48,7 @@ export class RecordingService {
   private lastMtimeMs = -1;
   private lastSize = -1;
 
-  constructor(private readonly recordingsFile: string = RECORDINGS_FILE) { }
+  constructor(private readonly recordingsFile: string = RECORDINGS_FILE) {}
 
   invalidateCache(): void {
     this.cache = null;

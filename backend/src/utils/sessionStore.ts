@@ -1,9 +1,9 @@
 /**
  * Session Store Utility
- * 
+ *
  * In-memory session management for tracking revoked tokens.
  * Allows immediate invalidation of sessions on logout.
- * 
+ *
  * Note: In production, consider using Redis or a persistent store
  * for scalability across multiple server instances.
  */
@@ -17,16 +17,12 @@ const revokedSessions: Map<string, RevokedSessionEntry> = new Map();
 
 /**
  * Add a token to the revocation list
- * 
+ *
  * @param tokenIdentifier - Unique identifier for the token (can be jti claim or token hash)
  * @param userId - User ID who owned the token
  * @param expiresAt - When the token expires (used for cleanup)
  */
-export function revokeSession(
-  tokenIdentifier: string,
-  userId: string,
-  expiresAt: string
-): void {
+export function revokeSession(tokenIdentifier: string, userId: string, expiresAt: string): void {
   try {
     const entry: RevokedSessionEntry = {
       revoked_at: new Date().toISOString(),
@@ -44,7 +40,7 @@ export function revokeSession(
 
 /**
  * Check if a token has been revoked
- * 
+ *
  * @param tokenIdentifier - Token identifier to check
  * @returns True if token is revoked, false otherwise
  */
@@ -54,7 +50,7 @@ export function isSessionRevoked(tokenIdentifier: string): boolean {
 
 /**
  * Get revocation details for a token
- * 
+ *
  * @param tokenIdentifier - Token identifier to look up
  * @returns Revocation details if revoked, undefined otherwise
  */
@@ -64,7 +60,7 @@ export function getRevocationDetails(tokenIdentifier: string): RevokedSessionEnt
 
 /**
  * Remove a token from the revocation list (cleanup after expiration)
- * 
+ *
  * @param tokenIdentifier - Token identifier to remove
  */
 export function removeRevokedSession(tokenIdentifier: string): void {
@@ -75,7 +71,7 @@ export function removeRevokedSession(tokenIdentifier: string): void {
 /**
  * Clean up expired revoked sessions
  * Removes entries where expiration time has passed
- * 
+ *
  * @returns Number of sessions cleaned up
  */
 export function cleanupExpiredRevocations(): number {
@@ -99,7 +95,7 @@ export function cleanupExpiredRevocations(): number {
 /**
  * Get current size of revoked sessions store
  * Useful for monitoring and debugging
- * 
+ *
  * @returns Number of revoked sessions in store
  */
 export function getStoreSize(): number {
@@ -118,29 +114,29 @@ export function clearAllSessions(): void {
 
 /**
  * Get all revoked sessions (for debugging/monitoring)
- * 
+ *
  * @returns Array of all revoked session entries
  */
 export function getAllRevokedSessions(): Array<{ tokenId: string; details: RevokedSessionEntry }> {
   const sessions: Array<{ tokenId: string; details: RevokedSessionEntry }> = [];
-  
+
   for (const [tokenId, details] of revokedSessions.entries()) {
     sessions.push({ tokenId, details });
   }
-  
+
   return sessions;
 }
 
 /**
  * Start periodic cleanup of expired sessions (optional)
  * Runs cleanup every hour by default
- * 
+ *
  * @param intervalMs - How often to run cleanup in milliseconds (default: 3600000 = 1 hour)
  * @returns Interval ID (can be used with clearInterval to stop cleanup)
  */
 export function startPeriodicCleanup(intervalMs: number = 3600000): NodeJS.Timer {
   logger.info('Starting periodic session cleanup', { intervalMs });
-  
+
   return setInterval(() => {
     const cleaned = cleanupExpiredRevocations();
     logger.debug('Periodic cleanup executed', { sessionsRemoved: cleaned });

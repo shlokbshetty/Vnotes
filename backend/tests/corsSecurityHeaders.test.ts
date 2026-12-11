@@ -1,7 +1,7 @@
 /**
  * CORS and Security Headers Tests - Task 17
  * Tests CORS configuration and security headers on all endpoints
- * 
+ *
  * Validates: Requirements 11 (CORS Configuration) and 10.1 (Security Headers)
  */
 
@@ -58,13 +58,13 @@ describe('CORS Headers Tests', () => {
       const response = await client.options('/auth/oauth', {
         headers: {
           'Access-Control-Request-Method': 'POST',
-        }
+        },
       });
 
       if ([200, 204].includes(response.status)) {
         const allowMethods = response.headers['access-control-allow-methods'];
         expect(allowMethods).toBeDefined();
-        
+
         if (allowMethods) {
           expect(allowMethods).toContain('POST');
         }
@@ -75,7 +75,7 @@ describe('CORS Headers Tests', () => {
       const response = await client.options('/api/recordings', {
         headers: {
           'Access-Control-Request-Method': 'GET',
-        }
+        },
       });
 
       if ([200, 204].includes(response.status)) {
@@ -103,13 +103,13 @@ describe('CORS Headers Tests', () => {
         headers: {
           'Access-Control-Request-Method': 'GET',
           'Access-Control-Request-Headers': 'Authorization',
-        }
+        },
       });
 
       if ([200, 204].includes(response.status)) {
         const allowHeaders = response.headers['access-control-allow-headers'];
         expect(allowHeaders).toBeDefined();
-        
+
         if (allowHeaders) {
           expect(allowHeaders.toLowerCase()).toContain('authorization');
         }
@@ -121,7 +121,7 @@ describe('CORS Headers Tests', () => {
         headers: {
           'Access-Control-Request-Method': 'POST',
           'Access-Control-Request-Headers': 'Content-Type',
-        }
+        },
       });
 
       if ([200, 204].includes(response.status)) {
@@ -137,7 +137,7 @@ describe('CORS Headers Tests', () => {
         headers: {
           'Access-Control-Request-Method': 'POST',
           'Access-Control-Request-Headers': 'Content-Type, Authorization, X-Custom-Header',
-        }
+        },
       });
 
       if ([200, 204].includes(response.status)) {
@@ -161,7 +161,7 @@ describe('CORS Headers Tests', () => {
 
     it('should allow credentials in authenticated requests', async () => {
       const response = await client.get('/api/recordings', {
-        headers: { Authorization: 'Bearer test' }
+        headers: { Authorization: 'Bearer test' },
       });
 
       expect(response.headers['access-control-allow-credentials']).toBe('true');
@@ -172,7 +172,7 @@ describe('CORS Headers Tests', () => {
         headers: {
           'Access-Control-Request-Method': 'GET',
           'Access-Control-Request-Headers': 'Authorization',
-        }
+        },
       });
 
       if ([200, 204].includes(response.status)) {
@@ -191,7 +191,7 @@ describe('CORS Headers Tests', () => {
         headers: {
           'Access-Control-Request-Method': 'POST',
           'Access-Control-Request-Headers': 'Content-Type',
-        }
+        },
       });
 
       expect([200, 204]).toContain(response.status);
@@ -199,12 +199,12 @@ describe('CORS Headers Tests', () => {
 
     it('should handle preflight for different HTTP methods', async () => {
       const methods = ['POST', 'GET', 'DELETE', 'PUT'];
-      
+
       for (const method of methods) {
         const response = await client.options('/api/recordings', {
           headers: {
             'Access-Control-Request-Method': method,
-          }
+          },
         });
 
         // Should either return success or have proper CORS headers
@@ -216,7 +216,7 @@ describe('CORS Headers Tests', () => {
       const response = await client.options('/api/recordings', {
         headers: {
           'Access-Control-Request-Method': 'GET',
-        }
+        },
       });
 
       expect([200, 204]).toContain(response.status);
@@ -236,16 +236,11 @@ describe('CORS Headers Tests', () => {
 
   describe('CORS Consistency Across All Endpoints', () => {
     it('all endpoints should have consistent CORS headers', async () => {
-      const endpoints = [
-        '/health',
-        '/auth/oauth',
-        '/api/recordings',
-        '/',
-      ];
+      const endpoints = ['/health', '/auth/oauth', '/api/recordings', '/'];
 
       for (const endpoint of endpoints) {
         const response = await client.get(endpoint).catch(() => ({ headers: {} }));
-        
+
         // Public endpoints should have CORS headers
         if (response.status !== 429) {
           expect(response.headers['access-control-allow-origin']).toBe(config.CORS_ORIGIN);
@@ -362,7 +357,7 @@ describe('Security Headers Tests', () => {
 
     it('400 responses should include security headers', async () => {
       const response = await client.get('/api/recordings', {
-        headers: { Authorization: 'InvalidFormat' }
+        headers: { Authorization: 'InvalidFormat' },
       });
 
       expect(response.status).toBe(400);

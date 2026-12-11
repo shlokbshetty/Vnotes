@@ -1,6 +1,6 @@
 /**
  * Comprehensive Integration Tests for OAuth Authentication Flow
- * 
+ *
  * Validates end-to-end OAuth flows including:
  * - Complete OAuth signup flow (code exchange, user profile creation, token generation)
  * - Complete OAuth login flow (existing user, last_login_timestamp update, token generation)
@@ -8,8 +8,8 @@
  * - Multi-user recording scenarios
  * - Database interactions with Supabase
  * - API endpoint integration
- * 
- * Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 3.0, 4.1, 4.2, 4.3, 
+ *
+ * Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 3.0, 4.1, 4.2, 4.3,
  *              6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 14.1
  */
 
@@ -17,12 +17,12 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import express, { Express } from 'express';
 import request from 'supertest';
 import { completeOAuthFlow } from '../src/services/oauthService';
-import { 
-  generateSessionToken, 
-  validateSessionToken, 
+import {
+  generateSessionToken,
+  validateSessionToken,
   createSessionResponse,
   createErrorResponse,
-  JWTValidationError
+  JWTValidationError,
 } from '../src/services/authService';
 import { recordingService } from '../src/services/recordingService';
 import { revokeSession, isSessionRevoked, clearAllSessions } from '../src/utils/sessionStore';
@@ -64,12 +64,14 @@ describe('OAuth Integration Tests', () => {
     // Create Express app for testing
     app = express();
     app.use(express.json());
-    app.use(cors({
-      origin: 'http://localhost:3000',
-      credentials: true,
-      methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization'],
-    }));
+    app.use(
+      cors({
+        origin: 'http://localhost:3000',
+        credentials: true,
+        methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'Authorization'],
+      })
+    );
 
     // Mount routes
     app.use('/auth', authRoutes);
@@ -355,9 +357,7 @@ describe('OAuth Integration Tests', () => {
     });
 
     it('should return 401 for logout with missing Authorization header', async () => {
-      const response = await request(app)
-        .post('/auth/logout')
-        .expect(401);
+      const response = await request(app).post('/auth/logout').expect(401);
 
       expect(response.body.success).toBe(false);
       expect(response.body.message).toContain('Unauthorized');
@@ -534,16 +534,18 @@ describe('OAuth Integration Tests', () => {
       testRecordings.set('rec_b_1', recB1);
 
       // Simulate query for user A's recordings
-      const userARecordings = Array.from(testRecordings.values())
-        .filter(rec => rec.user_id === userAId);
+      const userARecordings = Array.from(testRecordings.values()).filter(
+        (rec) => rec.user_id === userAId
+      );
 
-      const userBRecordings = Array.from(testRecordings.values())
-        .filter(rec => rec.user_id === userBId);
+      const userBRecordings = Array.from(testRecordings.values()).filter(
+        (rec) => rec.user_id === userBId
+      );
 
       expect(userARecordings).toHaveLength(2);
       expect(userBRecordings).toHaveLength(1);
-      expect(userARecordings.every(rec => rec.user_id === userAId)).toBe(true);
-      expect(userBRecordings.every(rec => rec.user_id === userBId)).toBe(true);
+      expect(userARecordings.every((rec) => rec.user_id === userAId)).toBe(true);
+      expect(userBRecordings.every((rec) => rec.user_id === userBId)).toBe(true);
     });
 
     it('should prevent cross-user recording deletion', async () => {
@@ -611,24 +613,20 @@ describe('OAuth Integration Tests', () => {
       const promises = [];
 
       for (let i = 0; i < 3; i++) {
-        promises.push(
-          request(app)
-            .post('/auth/oauth')
-            .send({ code: 'valid_code_new_user' })
-        );
+        promises.push(request(app).post('/auth/oauth').send({ code: 'valid_code_new_user' }));
       }
 
       const responses = await Promise.all(promises);
 
       // All should succeed
-      responses.forEach(response => {
+      responses.forEach((response) => {
         expect(response.status).toBe(200);
         expect(response.body.success).toBe(true);
         expect(response.body.sessionToken).toBeDefined();
       });
 
       // All tokens should be unique
-      const tokens = responses.map(r => r.body.sessionToken);
+      const tokens = responses.map((r) => r.body.sessionToken);
       const uniqueTokens = new Set(tokens);
       expect(uniqueTokens.size).toBe(3);
     });
@@ -643,17 +641,14 @@ describe('OAuth Integration Tests', () => {
     });
 
     it('should handle missing Authorization header on protected endpoints', async () => {
-      const response = await request(app)
-        .get('/api/recordings');
+      const response = await request(app).get('/api/recordings');
 
       expect(response.status).toBe(401);
       expect(response.body.success).toBe(false);
     });
 
     it('should verify CORS headers are present in responses', async () => {
-      const response = await request(app)
-        .post('/auth/oauth')
-        .send({ code: 'valid_code_new_user' });
+      const response = await request(app).post('/auth/oauth').send({ code: 'valid_code_new_user' });
 
       expect(response.headers['access-control-allow-origin']).toBeDefined();
       expect(response.headers['access-control-allow-credentials']).toBe('true');
@@ -683,10 +678,7 @@ describe('OAuth Integration Tests', () => {
     });
 
     it('should log errors without exposing sensitive data', async () => {
-      await request(app)
-        .post('/auth/oauth')
-        .send({ code: 'invalid_code' })
-        .expect(400);
+      await request(app).post('/auth/oauth').send({ code: 'invalid_code' }).expect(400);
 
       // Verify logger was called (mocked)
       // The important thing is that no sensitive data is logged
@@ -740,7 +732,7 @@ describe('OAuth Integration Tests', () => {
       const user1 = firstLogin.body.user;
 
       // Wait a moment
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise((resolve) => setTimeout(resolve, 100));
 
       // Second login
       const secondLogin = await request(app)
@@ -758,24 +750,21 @@ describe('OAuth Integration Tests', () => {
 
   describe('API Endpoint Integration', () => {
     it('should require authentication for GET /api/recordings', async () => {
-      const response = await request(app)
-        .get('/api/recordings');
+      const response = await request(app).get('/api/recordings');
 
       expect(response.status).toBe(401);
       expect(response.body.success).toBe(false);
     });
 
     it('should require authentication for POST /api/recordings/upload', async () => {
-      const response = await request(app)
-        .post('/api/recordings/upload');
+      const response = await request(app).post('/api/recordings/upload');
 
       expect(response.status).toBe(401);
       expect(response.body.success).toBe(false);
     });
 
     it('should require authentication for DELETE /api/recordings/:id', async () => {
-      const response = await request(app)
-        .delete('/api/recordings/test-id');
+      const response = await request(app).delete('/api/recordings/test-id');
 
       expect(response.status).toBe(401);
       expect(response.body.success).toBe(false);

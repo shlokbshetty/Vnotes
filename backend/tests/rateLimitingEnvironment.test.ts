@@ -1,7 +1,7 @@
 /**
  * Rate Limiting and Environment Variables Tests - Task 17
  * Tests rate limiting on auth endpoints and environment variable validation
- * 
+ *
  * Validates: Requirements 10.10 (Rate Limiting) and 13 (Configuration)
  */
 
@@ -170,7 +170,7 @@ describe('Rate Limiting Tests', () => {
         const response = await client.options('/api/recordings', {
           headers: {
             'Access-Control-Request-Method': 'GET',
-          }
+          },
         });
 
         // Should not return 429
@@ -282,7 +282,10 @@ describe('Environment Variables Tests', () => {
       const responseStr = JSON.stringify(response.data).toLowerCase();
 
       // JWT_SECRET should never appear in response
-      if (config.JWT_SECRET && config.JWT_SECRET !== 'dev-256-bit-secret-key-minimum-for-hmac-sha256-token-generation') {
+      if (
+        config.JWT_SECRET &&
+        config.JWT_SECRET !== 'dev-256-bit-secret-key-minimum-for-hmac-sha256-token-generation'
+      ) {
         expect(responseStr).not.toContain(config.JWT_SECRET.toLowerCase());
       }
     });
@@ -323,7 +326,8 @@ describe('Environment Variables Tests', () => {
 
     it('in production, JWT_SECRET should not be default value', () => {
       if (config.NODE_ENV === 'production') {
-        const isDefault = config.JWT_SECRET === 'dev-256-bit-secret-key-minimum-for-hmac-sha256-token-generation';
+        const isDefault =
+          config.JWT_SECRET === 'dev-256-bit-secret-key-minimum-for-hmac-sha256-token-generation';
         expect(isDefault).toBe(false);
       }
     });

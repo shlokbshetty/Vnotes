@@ -1,7 +1,7 @@
 /**
  * Error handling utilities
  * Consistent error response formatting
- * 
+ *
  * Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6
  */
 
@@ -21,7 +21,7 @@ export interface SuccessResponse<T> {
 /**
  * Create a standardized error response
  * Never includes sensitive details in the response
- * 
+ *
  * @param message - User-facing error message (no sensitive details)
  * @param code - Error code for client-side handling
  * @param details - Internal details (for logging only, not sent to client)
@@ -37,14 +37,14 @@ export const createErrorResponse = (
     message,
     ...(code ? { code } : {}),
     timestamp: new Date().toISOString(),
-    ...(details !== undefined ? { details } : {}) // Only include if explicitly provided
+    ...(details !== undefined ? { details } : {}), // Only include if explicitly provided
   };
 };
 
 export const createSuccessResponse = <T>(data: T): SuccessResponse<T> => {
   return {
     success: true,
-    data
+    data,
   };
 };
 
@@ -62,7 +62,7 @@ export class AppError extends Error {
 
 /**
  * Categorize OAuth errors and return appropriate HTTP status and message
- * 
+ *
  * Requirements: 9.1, 9.2
  */
 export function categorizeOAuthError(error: unknown): {
@@ -106,7 +106,10 @@ export function categorizeOAuthError(error: unknown): {
   }
 
   // ID token verification failures (401 Unauthorized)
-  if (errorMessage.includes('invalid_signature') || errorMessage.includes('signature verification failed')) {
+  if (
+    errorMessage.includes('invalid_signature') ||
+    errorMessage.includes('signature verification failed')
+  ) {
     return {
       statusCode: 401,
       message: 'ID token verification failed',
@@ -138,7 +141,10 @@ export function categorizeOAuthError(error: unknown): {
     };
   }
 
-  if (errorMessage.includes('missing required') || errorMessage.includes('missing required fields')) {
+  if (
+    errorMessage.includes('missing required') ||
+    errorMessage.includes('missing required fields')
+  ) {
     return {
       statusCode: 400,
       message: 'Authentication data is incomplete',
@@ -157,7 +163,7 @@ export function categorizeOAuthError(error: unknown): {
 /**
  * Categorize database/Supabase errors and return appropriate HTTP status and message
  * Never reveals internal database details
- * 
+ *
  * Requirements: 9.5, 9.6
  */
 export function categorizeDatabaseError(error: unknown): {

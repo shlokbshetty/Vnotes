@@ -165,11 +165,15 @@ const LoginPage = () => {
           <div className="mt-6 border-t border-[var(--border-hairline)] pt-5 text-xs text-[var(--ink-secondary)]">
             <ul className="space-y-2">
               <li className="flex items-center gap-2">
-                <span aria-hidden="true" className="font-mono text-[var(--accent-ink)]">01</span>
+                <span aria-hidden="true" className="font-mono text-[var(--accent-ink)]">
+                  01
+                </span>
                 <span>OAuth 2.0 authentication with CSRF state verification</span>
               </li>
               <li className="flex items-center gap-2">
-                <span aria-hidden="true" className="font-mono text-[var(--accent-ink)]">02</span>
+                <span aria-hidden="true" className="font-mono text-[var(--accent-ink)]">
+                  02
+                </span>
                 <span>Private per-user recordings and immediate session logout</span>
               </li>
             </ul>

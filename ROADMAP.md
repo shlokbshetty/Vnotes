@@ -26,30 +26,30 @@ To keep execution moving smoothly, the following sensible defaults apply unless 
 - [x] Read full repository structure, backend/frontend source, configs, CI, Docker, and dependency manifests.
 - [x] Document architecture, dead/broken features, security vulnerabilities, outdated packages, test gaps, and UX issues in [AUDIT.md](./AUDIT.md).
 - [x] Propose VNotes-specific features and concrete execution plan in [ROADMAP.md](./ROADMAP.md).
-- [ ] **Gate**: Review `ROADMAP.md` and `AUDIT.md` with user before beginning Phase 1.
+- [x] **Gate**: Approved to proceed into Phase 1.
 
 ---
 
-## Phase 1 — Update & Stabilize
+## Phase 1 — Update & Stabilize *(Completed)*
 
 - **Dependencies & Lockfiles**
-  - [ ] Remove `package-lock.json` exclusions from `.gitignore` and generate clean lockfiles so `npm ci` and CI caching work deterministically.
-  - [ ] Upgrade root (`concurrently`), backend (`express`, `multer`, `google-auth-library`, `express-rate-limit`, `dotenv`, `axios`, `eslint`, `@typescript-eslint/*`, `vitest`, `typescript`, `@types/*`), and frontend (`react`, `react-dom`, `react-router-dom`, `vite`, `@vitejs/plugin-react`, `tailwindcss`, `eslint`, `vitest`, `jsdom`, `@testing-library/*`) packages to current stable versions and migrate breaking APIs/configs.
+  - [x] Remove `package-lock.json` exclusions from `.gitignore` and generate clean lockfiles so `npm ci` and CI caching work deterministically.
+  - [x] Upgrade root (`concurrently`), backend (`express`, `multer`, `google-auth-library`, `express-rate-limit`, `dotenv`, `axios`, `eslint`, `@typescript-eslint/*`, `vitest`, `typescript`, `@types/*`), and frontend (`react`, `react-dom`, `react-router-dom`, `vite`, `@vitejs/plugin-react`, `tailwindcss`, `eslint`, `vitest`, `jsdom`, `@testing-library/*`) packages to current stable versions and migrate breaking APIs/configs.
 - **Environment & Secrets Hygiene**
-  - [ ] Introduce Zod-validated environment configuration in `backend/src/config/env.ts`; **remove hardcoded `JWT_SECRET` fallback** and fail fast on startup in production if required secrets are missing or weak.
-  - [ ] Align `.env.example`, `backend/.env.example`, and `frontend/.env.example` variable names (`CORS_ORIGIN`, `GOOGLE_OAUTH_*`, `UPLOADS_DIR`, `RATE_LIMIT_*`, `VITE_*`) and fix `scripts/preflightCheck.js`.
-  - [ ] Verify no `.env` files or secrets exist in git history/tracked files.
+  - [x] Introduce Zod-validated environment configuration in `backend/src/config/env.ts`; **remove hardcoded `JWT_SECRET` fallback** and fail fast on startup in production if required secrets are missing or weak.
+  - [x] Align `.env.example`, `backend/.env.example`, and `frontend/.env.example` variable names (`CORS_ORIGIN`, `GOOGLE_OAUTH_*`, `UPLOADS_DIR`, `RATE_LIMIT_*`, `VITE_*`) and fix `scripts/preflightCheck.js`.
+  - [x] Verify no `.env` files or secrets exist in git history/tracked files.
 - **Security & Backend Hardening**
-  - [ ] Remove unauthenticated `app.use('/uploads', express.static(...))` in `backend/src/server.ts`; add authenticated `GET /api/recordings/:id/media` streaming endpoint with ownership check and Range headers.
-  - [ ] Add `zod` request validation middleware (params, queries, JSON bodies), set explicit `express.json({ limit: '1mb' })` limit, sanitize upload filenames, and verify audio/video magic bytes on upload.
-  - [ ] Add global API rate limiter plus stricter tiered rate limiters for auth, upload, and AI endpoints wired to `RATE_LIMIT_*` env vars.
+  - [x] Remove unauthenticated `app.use('/uploads', express.static(...))` in `backend/src/server.ts`; add authenticated `GET /api/recordings/:id/media` streaming endpoint with ownership check and Range headers.
+  - [x] Add `zod` request validation middleware (params, queries, JSON bodies), set explicit `express.json({ limit: '1mb' })` limit, sanitize upload filenames, and verify audio/video magic bytes on upload.
+  - [x] Add global API rate limiter plus stricter tiered rate limiters for auth, upload, and AI endpoints wired to `RATE_LIMIT_*` env vars.
 - **Structured Logging & Resilience**
-  - [ ] Replace `console` logger with `pino` + `pino-http` featuring log levels, request IDs, and automatic redaction of `authorization`, `cookie`, and token fields; clean sensitive `JSON.stringify(error)` logs in `authRoutes.ts` and `oauthService.ts`.
-  - [ ] Add timeouts and bounded retries with exponential backoff (`oauthService.ts`, `transcriptionService.ts`, and `frontend/src/services/api.ts` using `AbortController`).
-  - [ ] Add top-level React `ErrorBoundary` and standardized API error normalization across frontend hooks/views.
+  - [x] Replace `console` logger with `pino` + `pino-http` featuring log levels, request IDs, and automatic redaction of `authorization`, `cookie`, and token fields; clean sensitive `JSON.stringify(error)` logs in `authRoutes.ts` and `oauthService.ts`.
+  - [x] Add timeouts and bounded retries with exponential backoff (`oauthService.ts`, `transcriptionService.ts`, and `frontend/src/services/api.ts` using `AbortController`).
+  - [x] Add top-level React `ErrorBoundary` and standardized API error normalization across frontend hooks/views.
 - **Code Hygiene, Formatting & Linting**
-  - [ ] Remove confirmed dead/orphan components (`PricingModal.tsx`, unused legacy shells `Workspace/Sidebar.tsx`, `ListPanel.tsx`, etc.) or consolidate reusable pieces, and clean `stitch_vnotes_website_redesign/` + stray root `uploads/` test artifact.
-  - [ ] Add Prettier config (`.prettierrc`, `.prettierignore`, `format` / `format:check` scripts) and flat ESLint config across root/backend/frontend; format & lint with zero warnings.
+  - [x] Remove confirmed dead/orphan components (`PricingModal.tsx`, unused legacy shells `Workspace/Sidebar.tsx`, `ListPanel.tsx`, etc.) or consolidate reusable pieces, and clean `stitch_vnotes_website_redesign/` + stray root `uploads/` test artifact.
+  - [x] Add Prettier config (`.prettierrc`, `.prettierignore`, `format` / `format:check` scripts) and flat ESLint config across root/backend/frontend; format & lint with zero warnings.
 - **Phase 1 Verification**: `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, and `npm run build` all pass cleanly.
 
 ---

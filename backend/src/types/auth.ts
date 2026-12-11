@@ -1,6 +1,6 @@
 /**
  * Authentication Types
- * 
+ *
  * Defines TypeScript interfaces for authentication-related data structures,
  * including JWT payloads, user profiles, and session information.
  */
@@ -10,13 +10,13 @@
  * Contains claims extracted from session tokens
  */
 export interface JWTPayload {
-  sub: string;              // Google subject identifier
-  user_id: string;          // VNotes user UUID
-  email: string;            // User email address
-  iat: number;              // Issued at timestamp (seconds)
-  exp: number;              // Expiration timestamp (seconds)
-  iss: string;              // Issuer claim (backend identifier)
-  jti?: string;             // Unique token identifier (nonce)
+  sub: string; // Google subject identifier
+  user_id: string; // VNotes user UUID
+  email: string; // User email address
+  iat: number; // Issued at timestamp (seconds)
+  exp: number; // Expiration timestamp (seconds)
+  iss: string; // Issuer claim (backend identifier)
+  jti?: string; // Unique token identifier (nonce)
 }
 
 /**
@@ -38,7 +38,7 @@ export interface UserProfile {
  * Extracted from Google's ID token
  */
 export interface GoogleIDTokenClaims {
-  sub: string;              // Google subject identifier
+  sub: string; // Google subject identifier
   email: string;
   name: string;
   picture?: string;
@@ -98,7 +98,8 @@ export interface ErrorResponse {
  * JWT Validation Error Types
  * Used to distinguish between different authentication failure scenarios
  */
-export type JWTErrorType = 'EXPIRED' | 'INVALID_SIGNATURE' | 'MALFORMED' | 'MISSING_CLAIMS' | 'VERIFICATION_FAILED';
+export type JWTErrorType =
+  'EXPIRED' | 'INVALID_SIGNATURE' | 'MALFORMED' | 'MISSING_CLAIMS' | 'VERIFICATION_FAILED';
 
 /**
  * Success Response Format

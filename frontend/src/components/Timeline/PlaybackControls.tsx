@@ -11,7 +11,7 @@ interface PlaybackControlsProps {
 
 /**
  * Playback Controls
- * 
+ *
  * Features:
  * - Play/pause toggle
  * - Record button (red)
@@ -44,9 +44,7 @@ const PlaybackControls: React.FC<PlaybackControlsProps> = ({
         aria-label={isPlaying ? 'Pause' : 'Play'}
         title={isPlaying ? 'Pause' : 'Play'}
       >
-        <span className="playback-icon">
-          {isPlaying ? '⏸' : '▶'}
-        </span>
+        <span className="playback-icon">{isPlaying ? '⏸' : '▶'}</span>
       </button>
 
       {/* Stop Button (shown when recording) */}

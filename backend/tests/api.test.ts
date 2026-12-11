@@ -1,9 +1,9 @@
 /**
  * VNotes API Test Suite
- * 
+ *
  * This file contains comprehensive tests for all VNotes API endpoints.
  * Use this to verify API functionality when making changes to the code.
- * 
+ *
  * Run with: npm run test:api (from backend directory)
  */
 
@@ -35,7 +35,9 @@ const results: TestResult[] = [];
 
 // Helper function to log test results
 function logTest(name: string, passed: boolean, error?: string) {
-  const status = passed ? `${colors.green}✓ PASS${colors.reset}` : `${colors.red}✗ FAIL${colors.reset}`;
+  const status = passed
+    ? `${colors.green}✓ PASS${colors.reset}`
+    : `${colors.red}✗ FAIL${colors.reset}`;
   console.log(`${status} - ${name}`);
   if (error) {
     console.log(`  ${colors.red}Error: ${error}${colors.reset}`);
@@ -47,7 +49,7 @@ function logTest(name: string, passed: boolean, error?: string) {
 async function testHealthCheck() {
   try {
     const response = await fetch(BASE_URL.replace('/api', ''));
-    const data = await response.json() as any;
+    const data = (await response.json()) as any;
     const passed = response.ok && data.message === 'VNotes Backend API';
     logTest('Health Check - GET /', passed);
   } catch (error) {
@@ -59,9 +61,9 @@ async function testHealthCheck() {
 async function testGetRecordings() {
   try {
     const response = await fetch(`${BASE_URL}/recordings`, {
-      headers: authHeaders
+      headers: authHeaders,
     });
-    const data = await response.json() as any;
+    const data = (await response.json()) as any;
     const recordings = Array.isArray(data) ? data : data?.data;
     const passed = response.ok && Array.isArray(recordings);
     logTest('Get All Recordings - GET /api/recordings', passed);
@@ -75,17 +77,50 @@ async function testUploadAudio() {
   try {
     // Create a simple WAV file (minimal valid WAV)
     const wavHeader = new Uint8Array([
-      0x52, 0x49, 0x46, 0x46, // "RIFF"
-      0x24, 0x00, 0x00, 0x00, // File size
-      0x57, 0x41, 0x56, 0x45, // "WAVE"
-      0x66, 0x6d, 0x74, 0x20, // "fmt "
-      0x10, 0x00, 0x00, 0x00, // Subchunk1Size
-      0x01, 0x00, 0x02, 0x00, // AudioFormat, NumChannels
-      0x44, 0xac, 0x00, 0x00, // SampleRate
-      0x10, 0xb1, 0x02, 0x00, // ByteRate
-      0x04, 0x00, 0x10, 0x00, // BlockAlign, BitsPerSample
-      0x64, 0x61, 0x74, 0x61, // "data"
-      0x00, 0x00, 0x00, 0x00  // Subchunk2Size
+      0x52,
+      0x49,
+      0x46,
+      0x46, // "RIFF"
+      0x24,
+      0x00,
+      0x00,
+      0x00, // File size
+      0x57,
+      0x41,
+      0x56,
+      0x45, // "WAVE"
+      0x66,
+      0x6d,
+      0x74,
+      0x20, // "fmt "
+      0x10,
+      0x00,
+      0x00,
+      0x00, // Subchunk1Size
+      0x01,
+      0x00,
+      0x02,
+      0x00, // AudioFormat, NumChannels
+      0x44,
+      0xac,
+      0x00,
+      0x00, // SampleRate
+      0x10,
+      0xb1,
+      0x02,
+      0x00, // ByteRate
+      0x04,
+      0x00,
+      0x10,
+      0x00, // BlockAlign, BitsPerSample
+      0x64,
+      0x61,
+      0x74,
+      0x61, // "data"
+      0x00,
+      0x00,
+      0x00,
+      0x00, // Subchunk2Size
     ]);
 
     const blob = new Blob([wavHeader], { type: 'audio/wav' });
@@ -95,14 +130,14 @@ async function testUploadAudio() {
     const response = await fetch(`${BASE_URL}/recordings/upload`, {
       method: 'POST',
       body: formData,
-      headers: authHeaders
+      headers: authHeaders,
     });
 
-    const data = await response.json() as any;
+    const data = (await response.json()) as any;
     const rec = data?.data || data;
     const passed = response.ok && rec?.id && rec?.filename && rec?.type === 'audio/wav';
     logTest('Upload Audio File - POST /api/recordings/upload', passed);
-    
+
     return passed ? rec.id : null;
   } catch (error) {
     logTest('Upload Audio File - POST /api/recordings/upload', false, String(error));
@@ -114,9 +149,9 @@ async function testUploadAudio() {
 async function testGetRecording(recordingId: string) {
   try {
     const response = await fetch(`${BASE_URL}/recordings/${recordingId}`, {
-      headers: authHeaders
+      headers: authHeaders,
     });
-    const data = await response.json() as any;
+    const data = (await response.json()) as any;
     const rec = data?.data || data;
     const passed = response.ok && rec?.id === recordingId;
     logTest('Get Single Recording - GET /api/recordings/:id', passed);
@@ -130,9 +165,9 @@ async function testDeleteRecording(recordingId: string) {
   try {
     const response = await fetch(`${BASE_URL}/recordings/${recordingId}`, {
       method: 'DELETE',
-      headers: authHeaders
+      headers: authHeaders,
     });
-    const data = await response.json() as any;
+    const data = (await response.json()) as any;
     const passed = response.ok && (data.message || data.success);
     logTest('Delete Recording - DELETE /api/recordings/:id', passed);
   } catch (error) {
@@ -162,13 +197,17 @@ async function testInvalidFileUpload() {
     const response = await fetch(`${BASE_URL}/recordings/upload`, {
       method: 'POST',
       body: formData,
-      headers: authHeaders
+      headers: authHeaders,
     });
 
     const passed = response.status === 400 || response.status === 500;
     logTest('Invalid File Upload - POST /api/recordings/upload (should reject)', passed);
   } catch (error) {
-    logTest('Invalid File Upload - POST /api/recordings/upload (should reject)', false, String(error));
+    logTest(
+      'Invalid File Upload - POST /api/recordings/upload (should reject)',
+      false,
+      String(error)
+    );
   }
 }
 
@@ -176,12 +215,16 @@ async function testInvalidFileUpload() {
 async function testGetNonExistentRecording() {
   try {
     const response = await fetch(`${BASE_URL}/recordings/999999999`, {
-      headers: authHeaders
+      headers: authHeaders,
     });
     const passed = response.status === 404;
     logTest('Get Non-Existent Recording - GET /api/recordings/:id (should 404)', passed);
   } catch (error) {
-    logTest('Get Non-Existent Recording - GET /api/recordings/:id (should 404)', false, String(error));
+    logTest(
+      'Get Non-Existent Recording - GET /api/recordings/:id (should 404)',
+      false,
+      String(error)
+    );
   }
 }
 
@@ -190,12 +233,16 @@ async function testDeleteNonExistentRecording() {
   try {
     const response = await fetch(`${BASE_URL}/recordings/999999999`, {
       method: 'DELETE',
-      headers: authHeaders
+      headers: authHeaders,
     });
     const passed = response.status === 404;
     logTest('Delete Non-Existent Recording - DELETE /api/recordings/:id (should 404)', passed);
   } catch (error) {
-    logTest('Delete Non-Existent Recording - DELETE /api/recordings/:id (should 404)', false, String(error));
+    logTest(
+      'Delete Non-Existent Recording - DELETE /api/recordings/:id (should 404)',
+      false,
+      String(error)
+    );
   }
 }
 
@@ -203,7 +250,7 @@ async function testDeleteNonExistentRecording() {
 async function testCORSHeaders() {
   try {
     const response = await fetch(`${BASE_URL}/recordings`, {
-      method: 'OPTIONS'
+      method: 'OPTIONS',
     });
     const corsHeader = response.headers.get('access-control-allow-origin');
     const passed = corsHeader !== null;
@@ -222,12 +269,12 @@ async function runTests() {
   await testHealthCheck();
   await testGetRecordings();
   const uploadedId = await testUploadAudio();
-  
+
   if (uploadedId) {
     await testGetRecording(uploadedId);
     await testDeleteRecording(uploadedId);
   }
-  
+
   await testServeFile();
   await testInvalidFileUpload();
   await testGetNonExistentRecording();
@@ -236,10 +283,10 @@ async function runTests() {
 
   // Print summary
   console.log(`\n${colors.blue}=== Test Summary ===${colors.reset}\n`);
-  const passed = results.filter(r => r.passed).length;
+  const passed = results.filter((r) => r.passed).length;
   const total = results.length;
   const percentage = Math.round((passed / total) * 100);
-  
+
   console.log(`Total Tests: ${total}`);
   console.log(`${colors.green}Passed: ${passed}${colors.reset}`);
   console.log(`${colors.red}Failed: ${total - passed}${colors.reset}`);
@@ -262,7 +309,7 @@ import { describe, it, expect } from 'vitest';
 describe('API Integration Smoke Tests', () => {
   it('executes api smoke test suite', async () => {
     await runTests();
-    const failed = results.filter(r => !r.passed);
+    const failed = results.filter((r) => !r.passed);
     expect(failed.length).toBe(0);
   });
 });

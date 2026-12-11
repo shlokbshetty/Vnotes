@@ -19,10 +19,7 @@ export default function LandingPage() {
         <CapabilitiesSection />
 
         {/* Bottom CTA Band */}
-        <section
-          aria-labelledby="landing-cta-heading"
-          className="bg-[var(--surface-page)]"
-        >
+        <section aria-labelledby="landing-cta-heading" className="bg-[var(--surface-page)]">
           <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-6 py-16 sm:flex-row sm:items-center lg:px-8">
             <div>
               <h2

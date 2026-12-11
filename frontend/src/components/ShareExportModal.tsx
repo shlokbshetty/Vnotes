@@ -274,7 +274,10 @@ export default function ShareExportModal({
                       : 'bg-surface-container border-white/5 hover:border-primary/20'
                   }`}
                 >
-                  <span aria-hidden="true" className="material-symbols-outlined text-tertiary text-3xl">
+                  <span
+                    aria-hidden="true"
+                    className="material-symbols-outlined text-tertiary text-3xl"
+                  >
                     description
                   </span>
                   <div>
@@ -295,14 +298,19 @@ export default function ShareExportModal({
                       : 'bg-surface-container border-white/5 hover:border-primary/20'
                   }`}
                 >
-                  <span aria-hidden="true" className="material-symbols-outlined text-primary text-3xl">
+                  <span
+                    aria-hidden="true"
+                    className="material-symbols-outlined text-primary text-3xl"
+                  >
                     data_object
                   </span>
                   <div>
                     <h3 className="m-0 font-headline-sm text-body-lg text-on-surface font-semibold">
                       Developer JSON
                     </h3>
-                    <p className="text-on-surface-variant text-xs">Metadata &amp; raw audio markers</p>
+                    <p className="text-on-surface-variant text-xs">
+                      Metadata &amp; raw audio markers
+                    </p>
                   </div>
                 </button>
               </div>

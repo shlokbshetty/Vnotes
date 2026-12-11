@@ -112,12 +112,7 @@ export function hasValidMediaSignature(filePath: string): boolean {
     // MPEG ADTS / MP3 raw frame sync (0xFF followed by top 3 bits set)
     if (buffer[0] === 0xff && (buffer[1] & 0xe0) === 0xe0) return true;
     // WebM / Matroska (EBML header): 1A 45 DF A3
-    if (
-      buffer[0] === 0x1a &&
-      buffer[1] === 0x45 &&
-      buffer[2] === 0xdf &&
-      buffer[3] === 0xa3
-    ) {
+    if (buffer[0] === 0x1a && buffer[1] === 0x45 && buffer[2] === 0xdf && buffer[3] === 0xa3) {
       return true;
     }
     // ISO Base Media File Format (MP4, M4A, QuickTime MOV): "ftyp" at offset 4

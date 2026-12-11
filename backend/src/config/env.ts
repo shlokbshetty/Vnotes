@@ -22,24 +22,46 @@ const rawEnvSchema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).optional(),
   ELEVENLABS_API_KEY: z.string().default(''),
   UPLOADS_DIR: z.string().min(1).default('uploads'),
-  MAX_FILE_SIZE: z.coerce.number().int().positive().default(500 * 1024 * 1024),
+  MAX_FILE_SIZE: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(500 * 1024 * 1024),
   CORS_ORIGIN: z.string().min(1).default('http://localhost:3000'),
   JWT_SECRET: z.string().optional(),
   JWT_EXPIRATION: z.coerce.number().int().min(60).max(604800).default(86400),
   GOOGLE_OAUTH_CLIENT_ID: z.string().default(''),
   GOOGLE_OAUTH_CLIENT_SECRET: z.string().default(''),
-  GOOGLE_OAUTH_CALLBACK_URI: z
-    .string()
-    .default('http://localhost:3001/auth/oauth/callback'),
-  RATE_LIMIT_GLOBAL_WINDOW: z.coerce.number().int().positive().default(60 * 1000),
+  GOOGLE_OAUTH_CALLBACK_URI: z.string().default('http://localhost:3001/auth/oauth/callback'),
+  RATE_LIMIT_GLOBAL_WINDOW: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(60 * 1000),
   RATE_LIMIT_GLOBAL_MAX: z.coerce.number().int().positive().default(120),
-  RATE_LIMIT_OAUTH_WINDOW: z.coerce.number().int().positive().default(5 * 60 * 1000),
+  RATE_LIMIT_OAUTH_WINDOW: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(5 * 60 * 1000),
   RATE_LIMIT_OAUTH_MAX: z.coerce.number().int().positive().default(5),
-  RATE_LIMIT_LOGOUT_WINDOW: z.coerce.number().int().positive().default(60 * 60 * 1000),
+  RATE_LIMIT_LOGOUT_WINDOW: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(60 * 60 * 1000),
   RATE_LIMIT_LOGOUT_MAX: z.coerce.number().int().positive().default(10),
-  RATE_LIMIT_UPLOAD_WINDOW: z.coerce.number().int().positive().default(15 * 60 * 1000),
+  RATE_LIMIT_UPLOAD_WINDOW: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(15 * 60 * 1000),
   RATE_LIMIT_UPLOAD_MAX: z.coerce.number().int().positive().default(20),
-  RATE_LIMIT_AI_WINDOW: z.coerce.number().int().positive().default(15 * 60 * 1000),
+  RATE_LIMIT_AI_WINDOW: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(15 * 60 * 1000),
   RATE_LIMIT_AI_MAX: z.coerce.number().int().positive().default(15),
   SUPABASE_URL: z.string().default(''),
   SUPABASE_ANON_KEY: z.string().default(''),
@@ -102,7 +124,11 @@ export function loadEnvConfig(rawEnv: Record<string, string | undefined> = proce
   let jwtSecret = parsed.JWT_SECRET?.trim() || '';
 
   if (parsed.NODE_ENV === 'production') {
-    if (!jwtSecret || isWeakOrPlaceholderSecret(jwtSecret) || jwtSecret.toLowerCase().includes('dev')) {
+    if (
+      !jwtSecret ||
+      isWeakOrPlaceholderSecret(jwtSecret) ||
+      jwtSecret.toLowerCase().includes('dev')
+    ) {
       throw new Error(
         'FATAL: JWT_SECRET must be set to a cryptographically strong random string (min 32 chars) in production.'
       );

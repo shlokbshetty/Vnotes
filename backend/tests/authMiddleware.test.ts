@@ -1,6 +1,6 @@
 /**
  * Authentication Middleware Tests
- * 
+ *
  * Unit tests for the authMiddleware that validates Bearer tokens
  * on protected endpoints.
  */
@@ -31,7 +31,9 @@ interface TestResult {
 const results: TestResult[] = [];
 
 function logTest(name: string, passed: boolean, error?: string) {
-  const status = passed ? `${colors.green}✓ PASS${colors.reset}` : `${colors.red}✗ FAIL${colors.reset}`;
+  const status = passed
+    ? `${colors.green}✓ PASS${colors.reset}`
+    : `${colors.red}✗ FAIL${colors.reset}`;
   console.log(`${status} - ${name}`);
   if (error) {
     console.log(`  ${colors.red}Error: ${error}${colors.reset}`);
@@ -54,11 +56,11 @@ function createMockRequest(overrides: any = {}): Request {
 
 function createMockResponse(): Response {
   const res: any = {
-    status: function(code: number) {
+    status: function (code: number) {
       this.statusCode = code;
       return this;
     },
-    json: function(data: any) {
+    json: function (data: any) {
       this.jsonData = data;
       return this;
     },
@@ -80,8 +82,8 @@ async function testMissingAuthorizationHeader() {
 
     authMiddleware(req, res, nextFn);
 
-    const passed = 
-      res.statusCode === 401 && 
+    const passed =
+      res.statusCode === 401 &&
       res.jsonData.success === false &&
       res.jsonData.code === 'MISSING_AUTH_HEADER' &&
       nextFn.mock.calls.length === 0;
@@ -104,8 +106,8 @@ async function testMalformedAuthHeaderNoBearerPrefix() {
 
     authMiddleware(req, res, nextFn);
 
-    const passed = 
-      res.statusCode === 400 && 
+    const passed =
+      res.statusCode === 400 &&
       res.jsonData.success === false &&
       res.jsonData.code === 'MALFORMED_AUTH_HEADER' &&
       nextFn.mock.calls.length === 0;
@@ -128,8 +130,8 @@ async function testMalformedAuthHeaderTooManyParts() {
 
     authMiddleware(req, res, nextFn);
 
-    const passed = 
-      res.statusCode === 400 && 
+    const passed =
+      res.statusCode === 400 &&
       res.jsonData.success === false &&
       res.jsonData.code === 'MALFORMED_AUTH_HEADER' &&
       nextFn.mock.calls.length === 0;
@@ -148,16 +150,16 @@ async function testCaseInsensitiveBearer() {
   try {
     // Generate a valid token
     const token = authService.generateSessionToken('google123', 'user123', 'user@example.com');
-    
-    const req = createMockRequest({ 
-      headers: { authorization: `bearer ${token}` } // lowercase bearer
+
+    const req = createMockRequest({
+      headers: { authorization: `bearer ${token}` }, // lowercase bearer
     });
     const res = createMockResponse();
     const nextFn = jest.fn();
 
     authMiddleware(req, res, nextFn);
 
-    const passed = 
+    const passed =
       req.userId === 'user123' &&
       req.email === 'user@example.com' &&
       req.googleId === 'google123' &&
@@ -176,16 +178,16 @@ async function testCaseInsensitiveBearer() {
 async function testValidToken() {
   try {
     const token = authService.generateSessionToken('google456', 'user456', 'test@example.com');
-    
-    const req = createMockRequest({ 
-      headers: { authorization: `Bearer ${token}` } 
+
+    const req = createMockRequest({
+      headers: { authorization: `Bearer ${token}` },
     });
     const res = createMockResponse();
     const nextFn = jest.fn();
 
     authMiddleware(req, res, nextFn);
 
-    const passed = 
+    const passed =
       req.userId === 'user456' &&
       req.email === 'test@example.com' &&
       req.googleId === 'google456' &&
@@ -208,7 +210,7 @@ async function testExpiredToken() {
     // We'll need to manually craft this since the service uses current time + expiration
     const jwt = require('jsonwebtoken');
     const JWT_SECRET = config.JWT_SECRET;
-    
+
     const expiredPayload = {
       sub: 'google789',
       user_id: 'user789',
@@ -219,19 +221,21 @@ async function testExpiredToken() {
     };
 
     const expiredToken = jwt.sign(expiredPayload, JWT_SECRET);
-    
-    const req = createMockRequest({ 
-      headers: { authorization: `Bearer ${expiredToken}` } 
+
+    const req = createMockRequest({
+      headers: { authorization: `Bearer ${expiredToken}` },
     });
     const res = createMockResponse();
     const nextFn = jest.fn();
 
     authMiddleware(req, res, nextFn);
 
-    const passed = 
-      res.statusCode === 401 && 
+    const passed =
+      res.statusCode === 401 &&
       res.jsonData.success === false &&
-      (res.jsonData.code === 'TOKEN_EXPIRED' || res.jsonData.code === 'JWT_EXPIRED' || res.jsonData.code === 'EXPIRED') &&
+      (res.jsonData.code === 'TOKEN_EXPIRED' ||
+        res.jsonData.code === 'JWT_EXPIRED' ||
+        res.jsonData.code === 'EXPIRED') &&
       nextFn.mock.calls.length === 0;
 
     logTest('Expired token returns 401', passed);
@@ -248,7 +252,7 @@ async function testInvalidTokenSignature() {
   try {
     const jwt = require('jsonwebtoken');
     const wrongSecret = 'wrong-secret-key';
-    
+
     // Create token with valid secret, but try to verify with wrong secret
     const tokenWithWrongSecret = jwt.sign(
       {
@@ -261,19 +265,22 @@ async function testInvalidTokenSignature() {
       },
       wrongSecret
     );
-    
-    const req = createMockRequest({ 
-      headers: { authorization: `Bearer ${tokenWithWrongSecret}` } 
+
+    const req = createMockRequest({
+      headers: { authorization: `Bearer ${tokenWithWrongSecret}` },
     });
     const res = createMockResponse();
     const nextFn = jest.fn();
 
     authMiddleware(req, res, nextFn);
 
-    const passed = 
-      res.statusCode === 401 && 
+    const passed =
+      res.statusCode === 401 &&
       res.jsonData.success === false &&
-      (res.jsonData.code === 'INVALID_TOKEN' || res.jsonData.code === 'TOKEN_VALIDATION_FAILED' || res.jsonData.code === 'INVALID_SIGNATURE' || res.jsonData.code === 'JWT_INVALID_SIGNATURE') &&
+      (res.jsonData.code === 'INVALID_TOKEN' ||
+        res.jsonData.code === 'TOKEN_VALIDATION_FAILED' ||
+        res.jsonData.code === 'INVALID_SIGNATURE' ||
+        res.jsonData.code === 'JWT_INVALID_SIGNATURE') &&
       nextFn.mock.calls.length === 0;
 
     logTest('Invalid token signature returns 401', passed);
@@ -289,20 +296,20 @@ async function testInvalidTokenSignature() {
 async function testRevokedToken() {
   try {
     const token = authService.generateSessionToken('google555', 'user555', 'revoked@example.com');
-    
+
     // Revoke the token
     sessionStore.revokeSession(token, 'user555');
-    
-    const req = createMockRequest({ 
-      headers: { authorization: `Bearer ${token}` } 
+
+    const req = createMockRequest({
+      headers: { authorization: `Bearer ${token}` },
     });
     const res = createMockResponse();
     const nextFn = jest.fn();
 
     authMiddleware(req, res, nextFn);
 
-    const passed = 
-      res.statusCode === 401 && 
+    const passed =
+      res.statusCode === 401 &&
       res.jsonData.success === false &&
       res.jsonData.code === 'TOKEN_REVOKED' &&
       nextFn.mock.calls.length === 0;
@@ -320,16 +327,16 @@ async function testRevokedToken() {
 async function testUserContextAttachedToRequest() {
   try {
     const token = authService.generateSessionToken('google111', 'user111', 'context@example.com');
-    
-    const req = createMockRequest({ 
-      headers: { authorization: `Bearer ${token}` } 
+
+    const req = createMockRequest({
+      headers: { authorization: `Bearer ${token}` },
     });
     const res = createMockResponse();
     const nextFn = jest.fn();
 
     authMiddleware(req, res, nextFn);
 
-    const passed = 
+    const passed =
       req.userId === 'user111' &&
       req.email === 'context@example.com' &&
       req.googleId === 'google111';
@@ -352,7 +359,7 @@ async function testResponseIncludesTimestamp() {
 
     authMiddleware(req, res, nextFn);
 
-    const passed = 
+    const passed =
       res.jsonData.timestamp !== undefined &&
       typeof res.jsonData.timestamp === 'string' &&
       res.jsonData.timestamp.length > 0;
@@ -397,8 +404,8 @@ async function propertyTestBearerTokenExtraction() {
     let allPassed = true;
 
     for (const testCase of testCases) {
-      const req = createMockRequest({ 
-        headers: { authorization: testCase.input } 
+      const req = createMockRequest({
+        headers: { authorization: testCase.input },
       });
       const res = createMockResponse();
       const nextFn = jest.fn();
@@ -433,7 +440,11 @@ async function propertyTestBearerTokenExtraction() {
 async function propertyTestProtectedEndpointAuthorization() {
   try {
     // Test with valid token
-    const validToken = authService.generateSessionToken('test-google', 'test-user', 'test@example.com');
+    const validToken = authService.generateSessionToken(
+      'test-google',
+      'test-user',
+      'test@example.com'
+    );
     const validReq = createMockRequest({ headers: { authorization: `Bearer ${validToken}` } });
     const validRes = createMockResponse();
     const validNext = jest.fn();
@@ -450,7 +461,9 @@ async function propertyTestProtectedEndpointAuthorization() {
     const missingPassed = missingRes.statusCode === 401 && missingNext.mock.calls.length === 0;
 
     // Test with invalid token
-    const invalidReq = createMockRequest({ headers: { authorization: 'Bearer invalid.token.here' } });
+    const invalidReq = createMockRequest({
+      headers: { authorization: 'Bearer invalid.token.here' },
+    });
     const invalidRes = createMockResponse();
     const invalidNext = jest.fn();
 
@@ -487,7 +500,11 @@ async function propertyTestSessionTokenExtraction() {
 
       authMiddleware(req, res, nextFn);
 
-      if (req.userId !== user.userId || req.email !== user.email || req.googleId !== user.googleId) {
+      if (
+        req.userId !== user.userId ||
+        req.email !== user.email ||
+        req.googleId !== user.googleId
+      ) {
         allPassed = false;
         break;
       }
@@ -502,12 +519,12 @@ async function propertyTestSessionTokenExtraction() {
 // Basic mocking utility
 const jest = {
   fn: () => {
-    const fn: any = function(...args: any[]) {
+    const fn: any = function (...args: any[]) {
       fn.mock.calls.push(args);
     };
     fn.mock = { calls: [] };
     return fn;
-  }
+  },
 };
 
 // Main test runner
@@ -534,7 +551,7 @@ async function runTests() {
 
   // Print summary
   console.log(`\n${colors.blue}=== Test Summary ===${colors.reset}\n`);
-  const passed = results.filter(r => r.passed).length;
+  const passed = results.filter((r) => r.passed).length;
   const total = results.length;
   const percentage = Math.round((passed / total) * 100);
 
@@ -560,7 +577,7 @@ import { describe, it } from 'vitest';
 describe('Auth Middleware Standalone Tests', () => {
   it('executes auth middleware test suite', async () => {
     await runTests();
-    const failed = results.filter(r => !r.passed);
+    const failed = results.filter((r) => !r.passed);
     expect(failed.length).toBe(0);
   });
 });

@@ -38,7 +38,9 @@ describe('ApiService', () => {
 
   it('caches pricing responses within TTL and supports cache clearing', async () => {
     const pricingPayload = {
-      tiers: [{ id: 'free', name: 'Free', price: 0, description: 'Free', features: [], cta: 'Start' }],
+      tiers: [
+        { id: 'free', name: 'Free', price: 0, description: 'Free', features: [], cta: 'Start' },
+      ],
       comparison: { features: [], tiers: {} },
     };
 

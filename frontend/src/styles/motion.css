@@ -11,7 +11,9 @@
 
 /* HOVER ANIMATIONS */
 .hover-scale {
-  transition: transform 150ms ease-out, background-color 150ms ease-out;
+  transition:
+    transform 150ms ease-out,
+    background-color 150ms ease-out;
 }
 
 .hover-scale:hover {
@@ -30,7 +32,10 @@
 
 /* COMBINED INTERACTIVE ELEMENT */
 .interactive-element {
-  transition: transform 150ms ease-out, background-color 150ms ease-out, opacity 150ms ease-out;
+  transition:
+    transform 150ms ease-out,
+    background-color 150ms ease-out,
+    opacity 150ms ease-out;
 }
 
 .interactive-element:hover {
@@ -116,7 +121,9 @@
 
 /* FOCUS STATE ANIMATIONS */
 .focus-highlight {
-  transition: background-color 200ms ease-out, box-shadow 200ms ease-out;
+  transition:
+    background-color 200ms ease-out,
+    box-shadow 200ms ease-out;
 }
 
 .focus-highlight:focus,
@@ -159,12 +166,7 @@
 
 /* SHIMMER LOADING ANIMATION */
 .shimmer {
-  background: linear-gradient(
-    90deg,
-    #1F2937 0%,
-    #27364E 50%,
-    #1F2937 100%
-  );
+  background: linear-gradient(90deg, #1f2937 0%, #27364e 50%, #1f2937 100%);
   background-size: 200% 100%;
   animation: shimmerLoad 1.5s infinite;
 }
@@ -219,10 +221,10 @@ html {
 /* TEXT SELECTION */
 ::selection {
   background-color: rgba(59, 130, 246, 0.3);
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 ::-moz-selection {
   background-color: rgba(59, 130, 246, 0.3);
-  color: #FFFFFF;
+  color: #ffffff;
 }

@@ -1,9 +1,9 @@
 /**
  * Google OAuth Configuration Module
- * 
+ *
  * This module configures and initializes the Google OAuth 2.0 client
  * for backend server-side token exchange and ID token verification.
- * 
+ *
  * Requirements: 13.1, 13.2, 13.4
  */
 
@@ -14,10 +14,14 @@ import { OAuth2Client } from 'google-auth-library';
  * @throws Error if required environment variables are missing
  */
 function validateOAuthConfig(): void {
-  const requiredVars = ['GOOGLE_OAUTH_CLIENT_ID', 'GOOGLE_OAUTH_CLIENT_SECRET', 'GOOGLE_OAUTH_CALLBACK_URI'];
+  const requiredVars = [
+    'GOOGLE_OAUTH_CLIENT_ID',
+    'GOOGLE_OAUTH_CLIENT_SECRET',
+    'GOOGLE_OAUTH_CALLBACK_URI',
+  ];
   const missing: string[] = [];
 
-  requiredVars.forEach(varName => {
+  requiredVars.forEach((varName) => {
     if (!process.env[varName]) {
       missing.push(varName);
     }
@@ -26,14 +30,14 @@ function validateOAuthConfig(): void {
   if (missing.length > 0) {
     throw new Error(
       `Missing required OAuth environment variables: ${missing.join(', ')}. ` +
-      'Please set these in your .env file before starting the application.'
+        'Please set these in your .env file before starting the application.'
     );
   }
 }
 
 /**
  * OAuth Configuration Object
- * 
+ *
  * Stores Google OAuth credentials and endpoints
  * Implements Requirements 13.1, 13.2, 13.4
  */
@@ -70,17 +74,17 @@ export const oauthConfig = {
     } catch {
       return false;
     }
-  }
+  },
 };
 
 /**
  * Initialize and return the Google OAuth 2.0 Client
- * 
+ *
  * This client is used to:
  * - Exchange authorization codes for tokens (POST /auth/oauth)
  * - Verify and decode ID tokens
  * - Validate token signatures against Google's public keys
- * 
+ *
  * @returns Configured OAuth2Client instance
  * @throws Error if required environment variables are not set
  */
@@ -89,7 +93,10 @@ export function initializeGoogleAuthClient(): OAuth2Client {
   try {
     validateOAuthConfig();
   } catch (error) {
-    console.error('OAuth configuration validation failed:', error instanceof Error ? error.message : String(error));
+    console.error(
+      'OAuth configuration validation failed:',
+      error instanceof Error ? error.message : String(error)
+    );
     throw error;
   }
 
@@ -116,7 +123,7 @@ let googleAuthClient: OAuth2Client | null = null;
 /**
  * Get the singleton Google OAuth2 Client instance
  * Lazily initializes on first call
- * 
+ *
  * @returns The OAuth2Client instance
  */
 export function getGoogleAuthClient(): OAuth2Client {

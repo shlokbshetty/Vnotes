@@ -32,7 +32,9 @@ describe('useRecording', () => {
       }),
       stop: vi.fn(() => {
         mockRecorderInstance.state = 'inactive';
-        mockRecorderInstance.ondataavailable?.({ data: new Blob(['chunk'], { type: 'audio/wav' }) });
+        mockRecorderInstance.ondataavailable?.({
+          data: new Blob(['chunk'], { type: 'audio/wav' }),
+        });
         mockRecorderInstance.onstop?.();
       }),
       ondataavailable: null,

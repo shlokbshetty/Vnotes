@@ -10,7 +10,10 @@ import RecordingListItem, {
 } from './RecordingListItem';
 import { Recording } from '../types';
 
-function mapRecording(rec: Recording, userId: string): Omit<RecordingListItemProps, 'isActive' | 'onSelect'> {
+function mapRecording(
+  rec: Recording,
+  userId: string
+): Omit<RecordingListItemProps, 'isActive' | 'onSelect'> {
   const status: RecordingStatus =
     (rec as Recording & { status?: RecordingStatus }).status ?? 'completed';
   const tags: RecordingTag[] = (rec as Recording & { tags?: RecordingTag[] }).tags ?? [];
@@ -55,9 +58,7 @@ export default function RecordingsListPanel({
     if (!searchQuery.trim()) return recordings;
     const q = searchQuery.toLowerCase();
     return recordings.filter(
-      (r) =>
-        r.originalName.toLowerCase().includes(q) ||
-        r.filename.toLowerCase().includes(q)
+      (r) => r.originalName.toLowerCase().includes(q) || r.filename.toLowerCase().includes(q)
     );
   }, [recordings, searchQuery]);
 
@@ -91,7 +92,9 @@ export default function RecordingsListPanel({
       {/* Search Input Area */}
       <div className="p-4 border-b border-white/10">
         <div className="relative group">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/50 text-base">search</span>
+          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/50 text-base">
+            search
+          </span>
           <input
             type="search"
             placeholder="Search notes..."
@@ -105,14 +108,20 @@ export default function RecordingsListPanel({
 
       {/* Header section (Recent / filter list) */}
       <div className="flex items-center justify-between px-5 pt-4 pb-2 shrink-0">
-        <h2 className="text-[10px] font-label-mono text-on-surface-variant uppercase tracking-wider font-bold">Recent</h2>
-        <span className="material-symbols-outlined text-on-surface-variant hover:text-on-surface cursor-pointer text-base">filter_list</span>
+        <h2 className="text-[10px] font-label-mono text-on-surface-variant uppercase tracking-wider font-bold">
+          Recent
+        </h2>
+        <span className="material-symbols-outlined text-on-surface-variant hover:text-on-surface cursor-pointer text-base">
+          filter_list
+        </span>
       </div>
 
       {/* List items block */}
       <div className="flex-1 overflow-y-auto custom-scrollbar p-4 pt-1" role="listbox">
         {filtered.length === 0 ? (
-          <p className="p-6 text-center text-sm text-neutral-500 font-label-mono italic">No recordings found</p>
+          <p className="p-6 text-center text-sm text-neutral-500 font-label-mono italic">
+            No recordings found
+          </p>
         ) : (
           filtered.map((rec) => (
             <RecordingListItem

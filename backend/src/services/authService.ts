@@ -1,6 +1,6 @@
 /**
  * Authentication Service
- * 
+ *
  * Handles JWT token generation, validation, and user authentication logic.
  * - Generates session tokens with user claims
  * - Validates token signatures and expiration
@@ -20,18 +20,14 @@ const JWT_ISSUER = 'vnotes-backend';
 
 /**
  * Generate a JWT session token for an authenticated user
- * 
+ *
  * @param googleSubject - Google's subject identifier
  * @param userId - VNotes user UUID (from Supabase)
  * @param email - User's email address
  * @returns JWT token string
  * @throws Error if token generation fails
  */
-export function generateSessionToken(
-  googleSubject: string,
-  userId: string,
-  email: string
-): string {
+export function generateSessionToken(googleSubject: string, userId: string, email: string): string {
   try {
     const now = Math.floor(Date.now() / 1000);
     const expiresAt = now + JWT_EXPIRATION;
@@ -65,7 +61,8 @@ export function generateSessionToken(
 export class JWTValidationError extends Error {
   constructor(
     message: string,
-    public readonly type: 'EXPIRED' | 'INVALID_SIGNATURE' | 'MALFORMED' | 'MISSING_CLAIMS' | 'VERIFICATION_FAILED'
+    public readonly type:
+      'EXPIRED' | 'INVALID_SIGNATURE' | 'MALFORMED' | 'MISSING_CLAIMS' | 'VERIFICATION_FAILED'
   ) {
     super(message);
     this.name = 'JWTValidationError';
@@ -94,7 +91,7 @@ export class JWTValidationError extends Error {
 
 /**
  * Validate JWT token structure (format, not signature)
- * 
+ *
  * @param token - JWT token string to validate
  * @throws JWTValidationError if token format is invalid
  */
@@ -105,7 +102,10 @@ function validateTokenStructure(token: string): void {
 
   const parts = token.split('.');
   if (parts.length !== 3) {
-    throw new JWTValidationError('Token must have three parts (header.payload.signature)', 'MALFORMED');
+    throw new JWTValidationError(
+      'Token must have three parts (header.payload.signature)',
+      'MALFORMED'
+    );
   }
 
   // Validate that each part is valid base64url encoding
@@ -118,7 +118,7 @@ function validateTokenStructure(token: string): void {
 
 /**
  * Validate required claims exist in JWT payload
- * 
+ *
  * @param payload - Decoded JWT payload
  * @throws JWTValidationError if required claims are missing
  */
@@ -142,10 +142,16 @@ function validateRequiredClaims(payload: unknown): asserts payload is JWTPayload
     throw new JWTValidationError('Token claim "sub" must be a non-empty string', 'MISSING_CLAIMS');
   }
   if (typeof record.user_id !== 'string' || !record.user_id) {
-    throw new JWTValidationError('Token claim "user_id" must be a non-empty string', 'MISSING_CLAIMS');
+    throw new JWTValidationError(
+      'Token claim "user_id" must be a non-empty string',
+      'MISSING_CLAIMS'
+    );
   }
   if (typeof record.email !== 'string' || !record.email) {
-    throw new JWTValidationError('Token claim "email" must be a non-empty string', 'MISSING_CLAIMS');
+    throw new JWTValidationError(
+      'Token claim "email" must be a non-empty string',
+      'MISSING_CLAIMS'
+    );
   }
   if (typeof record.iat !== 'number' || record.iat <= 0) {
     throw new JWTValidationError('Token claim "iat" must be a positive number', 'MISSING_CLAIMS');
@@ -160,14 +166,14 @@ function validateRequiredClaims(payload: unknown): asserts payload is JWTPayload
 
 /**
  * Validate a JWT session token
- * 
+ *
  * Performs comprehensive validation including:
  * - Token structure (3 parts separated by dots)
  * - Token signature against JWT_SECRET
  * - Token expiration time
  * - Required claims structure and types
  * - Issuer claim
- * 
+ *
  * @param token - JWT token string to validate
  * @returns Decoded payload if valid
  * @throws JWTValidationError with specific error type for different failure modes
@@ -220,7 +226,7 @@ export function validateSessionToken(token: string): JWTPayload {
 
 /**
  * Extract user_id from a validated JWT payload
- * 
+ *
  * @param payload - Decoded JWT payload
  * @returns User ID string
  */
@@ -230,7 +236,7 @@ export function extractUserId(payload: JWTPayload): string {
 
 /**
  * Extract email from a validated JWT payload
- * 
+ *
  * @param payload - Decoded JWT payload
  * @returns Email string
  */
@@ -240,7 +246,7 @@ export function extractEmail(payload: JWTPayload): string {
 
 /**
  * Extract Google ID from a validated JWT payload
- * 
+ *
  * @param payload - Decoded JWT payload
  * @returns Google subject identifier
  */
@@ -250,7 +256,7 @@ export function extractGoogleId(payload: JWTPayload): string {
 
 /**
  * Check if a token is expired
- * 
+ *
  * @param payload - Decoded JWT payload
  * @returns True if token is expired, false otherwise
  */
@@ -261,7 +267,7 @@ export function isTokenExpired(payload: JWTPayload): boolean {
 
 /**
  * Get remaining time until token expiration
- * 
+ *
  * @param payload - Decoded JWT payload
  * @returns Remaining time in seconds (0 if expired)
  */
@@ -273,7 +279,7 @@ export function getTokenTimeRemaining(payload: JWTPayload): number {
 
 /**
  * Create a session token response object
- * 
+ *
  * @param token - JWT session token
  * @param user - User profile information
  * @returns Formatted response object
@@ -294,7 +300,7 @@ export function createSessionResponse(token: string, user: UserProfile) {
 
 /**
  * Create an error response object
- * 
+ *
  * @param message - User-facing error message
  * @param code - Error code for client-side handling
  * @returns Formatted error response

@@ -1,7 +1,7 @@
 /**
  * Error Handling Tests - Task 17
  * Tests specific error scenarios for OAuth, protected endpoints, and database errors
- * 
+ *
  * Validates: Requirements 9 (Error Handling) and 10 (Security Considerations)
  */
 
@@ -74,7 +74,7 @@ describe('Error Handling Tests', () => {
 
       if (response.status >= 400 && response.status !== 429) {
         const responseStr = JSON.stringify(response.data).toLowerCase();
-        
+
         // Should not contain sensitive terms
         expect(responseStr).not.toContain('password');
         expect(responseStr).not.toContain('database');
@@ -97,7 +97,7 @@ describe('Error Handling Tests', () => {
 
     it('should return 400 Bad Request for malformed Bearer token (no space)', async () => {
       const response = await client.get('/api/recordings', {
-        headers: { Authorization: 'Bearertoken123' }
+        headers: { Authorization: 'Bearertoken123' },
       });
 
       expect(response.status).toBe(400);
@@ -106,7 +106,7 @@ describe('Error Handling Tests', () => {
 
     it('should return 400 Bad Request for malformed Bearer token (only Bearer)', async () => {
       const response = await client.get('/api/recordings', {
-        headers: { Authorization: 'Bearer' }
+        headers: { Authorization: 'Bearer' },
       });
 
       expect(response.status).toBe(400);
@@ -115,7 +115,7 @@ describe('Error Handling Tests', () => {
 
     it('should return 400 Bad Request for wrong auth scheme', async () => {
       const response = await client.get('/api/recordings', {
-        headers: { Authorization: 'Basic dXNlcjpwYXNz' }
+        headers: { Authorization: 'Basic dXNlcjpwYXNz' },
       });
 
       expect(response.status).toBe(400);
@@ -124,7 +124,7 @@ describe('Error Handling Tests', () => {
 
     it('should return 401 Unauthorized for invalid token', async () => {
       const response = await client.get('/api/recordings', {
-        headers: { Authorization: 'Bearer invalid.token.here' }
+        headers: { Authorization: 'Bearer invalid.token.here' },
       });
 
       expect(response.status).toBe(401);
@@ -133,10 +133,11 @@ describe('Error Handling Tests', () => {
 
     it('should return 401 Unauthorized for tampered token', async () => {
       // A valid JWT structure but with invalid signature
-      const tamperedToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.TJVA95OrM7E2cBab30RMHrHDcEfxjoYZgeFONFh7HgQ_TAMPERED';
+      const tamperedToken =
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.TJVA95OrM7E2cBab30RMHrHDcEfxjoYZgeFONFh7HgQ_TAMPERED';
 
       const response = await client.get('/api/recordings', {
-        headers: { Authorization: `Bearer ${tamperedToken}` }
+        headers: { Authorization: `Bearer ${tamperedToken}` },
       });
 
       expect(response.status).toBe(401);
@@ -156,9 +157,10 @@ describe('Error Handling Tests', () => {
       ];
 
       for (const testCase of testCases) {
-        const response = testCase.method === 'post'
-          ? await client.post(testCase.path, testCase.data)
-          : await client.get(testCase.path);
+        const response =
+          testCase.method === 'post'
+            ? await client.post(testCase.path, testCase.data)
+            : await client.get(testCase.path);
 
         if (response.status >= 400 && response.status !== 429) {
           // All error responses should have these fields
@@ -167,7 +169,7 @@ describe('Error Handling Tests', () => {
           expect(response.data.success).toBe(false);
           expect(typeof response.data.message).toBe('string');
           expect(response.data.message.length).toBeGreaterThan(0);
-          
+
           // Message should not include stack traces or internal details
           expect(response.data.message).not.toMatch(/at\s+[a-zA-Z0-9_.]+:/);
         }
@@ -179,15 +181,15 @@ describe('Error Handling Tests', () => {
 
       if (response.status >= 400 && response.status !== 429) {
         const message = response.data.message.toLowerCase();
-        
+
         // Should have user-friendly language
         expect(
-          message.includes('error') || 
-          message.includes('failed') || 
-          message.includes('invalid') ||
-          message.includes('required')
+          message.includes('error') ||
+            message.includes('failed') ||
+            message.includes('invalid') ||
+            message.includes('required')
         ).toBe(true);
-        
+
         // Should NOT include technical jargon
         expect(message).not.toContain('stacktrace');
         expect(message).not.toContain('errno');
@@ -202,9 +204,10 @@ describe('Error Handling Tests', () => {
       ];
 
       for (const testCase of testCases) {
-        const response = testCase.method === 'post'
-          ? await client.post(testCase.path, testCase.data)
-          : await client.get(testCase.path);
+        const response =
+          testCase.method === 'post'
+            ? await client.post(testCase.path, testCase.data)
+            : await client.get(testCase.path);
 
         if (response.status >= 400 && response.status !== 429) {
           expect(response.data).toHaveProperty('code');
@@ -238,7 +241,7 @@ describe('Error Handling Tests', () => {
 
     it('invalid token format should return 400, not 401', async () => {
       const response = await client.get('/api/recordings', {
-        headers: { Authorization: 'NotBearerFormat' }
+        headers: { Authorization: 'NotBearerFormat' },
       });
 
       expect(response.status).toBe(400);
@@ -246,7 +249,7 @@ describe('Error Handling Tests', () => {
 
     it('expired/invalid token should return 401 or 400', async () => {
       const response = await client.get('/api/recordings', {
-        headers: { Authorization: 'Bearer validformatbutinvalidtoken' }
+        headers: { Authorization: 'Bearer validformatbutinvalidtoken' },
       });
 
       // Invalid token format (doesn't look like a JWT) may return 400 or 401
@@ -298,7 +301,7 @@ describe('Error Handling Tests', () => {
   describe('Security Headers Present in Error Responses', () => {
     it('error responses should include security headers', async () => {
       const response = await client.get('/api/recordings', {
-        headers: { Authorization: 'Bearer invalid' }
+        headers: { Authorization: 'Bearer invalid' },
       });
 
       if (response.status >= 400) {
@@ -353,7 +356,7 @@ describe('Error Handling Tests', () => {
     it('should not expose system paths in errors', async () => {
       for (let i = 0; i < 5; i++) {
         const response = await client.post('/auth/oauth', { code: 'test' });
-        
+
         if (response.status >= 400 && response.status !== 429) {
           const message = response.data.message.toLowerCase();
           expect(message).not.toMatch(/\/home\/|\/root\/|\/var\/|c:\\\\users\\\\/);
@@ -363,7 +366,7 @@ describe('Error Handling Tests', () => {
 
     it('should not expose file paths in errors', async () => {
       const response = await client.get('/api/recordings', {
-        headers: { Authorization: 'Bearer test' }
+        headers: { Authorization: 'Bearer test' },
       });
 
       if (response.status >= 400) {

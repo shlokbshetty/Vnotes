@@ -1,7 +1,7 @@
 /**
  * Security Checkpoint Property-Based Tests - Task 17
  * Tests correctness properties for error handling, CORS, rate limiting, and environment variables
- * 
+ *
  * Framework: fast-check for property-based testing
  * Validates: Requirements 9 (Error Handling) and 10 (Security Considerations)
  */
@@ -20,7 +20,7 @@ const client = axios.create({
 /**
  * Property 1: Error Response Structure Consistency
  * FOR ANY invalid request to auth/oauth endpoint, the error response SHALL have consistent structure with required fields
- * 
+ *
  * **Validates: Requirements 9.1, 9.2**
  */
 describe('Property 1: Error Response Structure Consistency', () => {
@@ -33,12 +33,12 @@ describe('Property 1: Error Response Structure Consistency', () => {
           fc.constant({ code: undefined }),
           fc.constant({ code: 123 }),
           fc.constant({ code: [] }),
-          fc.array(fc.integer()).map(arr => ({ code: arr }))
+          fc.array(fc.integer()).map((arr) => ({ code: arr }))
         ),
         async (invalidPayload) => {
           // Skip rate-limited attempts
           const response = await client.post('/auth/oauth', invalidPayload);
-          
+
           if (response.status === 429) {
             // Skip rate-limited responses for PBT
             return true;
@@ -68,12 +68,12 @@ describe('Property 1: Error Response Structure Consistency', () => {
           fc.constant('Bearer'),
           fc.constant('NotBearer token'),
           fc.constant('Bearer '),
-          fc.string({ minLength: 1 }).map(s => `${s} invalid`),
-          fc.string({ minLength: 1 }).map(s => `Bearer${s}`) // no space
+          fc.string({ minLength: 1 }).map((s) => `${s} invalid`),
+          fc.string({ minLength: 1 }).map((s) => `Bearer${s}`) // no space
         ),
         async (malformedHeader) => {
           const response = await client.get('/api/recordings', {
-            headers: { Authorization: malformedHeader }
+            headers: { Authorization: malformedHeader },
           });
 
           if ([400, 401].includes(response.status)) {
@@ -93,7 +93,7 @@ describe('Property 1: Error Response Structure Consistency', () => {
  * Property 2: Sensitive Data Exclusion in Errors
  * FOR ANY error response from auth/oauth or protected endpoints, the response SHALL NOT contain sensitive data
  * like database connection strings, internal paths, or secret values
- * 
+ *
  * **Validates: Requirements 9.5, 10.11**
  */
 describe('Property 2: Sensitive Data Exclusion in Errors', () => {
@@ -103,7 +103,7 @@ describe('Property 2: Sensitive Data Exclusion in Errors', () => {
         fc.oneof(
           fc.constant({}),
           fc.constant({ code: 'test' }),
-          fc.string().map(s => ({ code: s }))
+          fc.string().map((s) => ({ code: s }))
         ),
         async (payload) => {
           const response = await client.post('/auth/oauth', payload);
@@ -114,7 +114,7 @@ describe('Property 2: Sensitive Data Exclusion in Errors', () => {
 
           if (response.status >= 400) {
             const responseStr = JSON.stringify(response.data).toLowerCase();
-            
+
             // Should NOT contain sensitive terms
             expect(responseStr).not.toContain('password');
             expect(responseStr).not.toContain('secret');
@@ -124,9 +124,13 @@ describe('Property 2: Sensitive Data Exclusion in Errors', () => {
             expect(responseStr).not.toContain('supabase');
             expect(responseStr).not.toContain('/home/');
             expect(responseStr).not.toContain('\\users\\');
-            
+
             // Real JWT_SECRET should never be in response
-            if (config.JWT_SECRET && config.JWT_SECRET !== 'dev-256-bit-secret-key-minimum-for-hmac-sha256-token-generation') {
+            if (
+              config.JWT_SECRET &&
+              config.JWT_SECRET !==
+                'dev-256-bit-secret-key-minimum-for-hmac-sha256-token-generation'
+            ) {
               expect(responseStr).not.toContain(config.JWT_SECRET.toLowerCase());
             }
           }
@@ -142,7 +146,7 @@ describe('Property 2: Sensitive Data Exclusion in Errors', () => {
 /**
  * Property 3: CORS Headers Presence and Consistency
  * FOR ANY response from any endpoint, the CORS headers SHALL be present and consistent
- * 
+ *
  * **Validates: Requirements 11.1, 11.2, 11.3, 11.4**
  */
 describe('Property 3: CORS Headers Presence and Consistency', () => {
@@ -161,7 +165,7 @@ describe('Property 3: CORS Headers Presence and Consistency', () => {
           if (response.status !== 429) {
             expect(response.headers['access-control-allow-origin']).toBeDefined();
             expect(response.headers['access-control-allow-credentials']).toBe('true');
-            
+
             // Origin should match configured origin
             if (response.headers['access-control-allow-origin']) {
               expect(response.headers['access-control-allow-origin']).toBe(config.CORS_ORIGIN);
@@ -184,12 +188,14 @@ describe('Property 3: CORS Headers Presence and Consistency', () => {
           fc.constant('/auth/logout')
         ),
         async (endpoint) => {
-          const response = await client.options(endpoint, {
-            headers: {
-              'Access-Control-Request-Method': 'POST',
-              'Access-Control-Request-Headers': 'Content-Type, Authorization',
-            }
-          }).catch(() => ({ status: 0, headers: {} }));
+          const response = await client
+            .options(endpoint, {
+              headers: {
+                'Access-Control-Request-Method': 'POST',
+                'Access-Control-Request-Headers': 'Content-Type, Authorization',
+              },
+            })
+            .catch(() => ({ status: 0, headers: {} }));
 
           if ([200, 204].includes(response.status)) {
             expect(response.headers['access-control-allow-origin']).toBeDefined();
@@ -207,18 +213,14 @@ describe('Property 3: CORS Headers Presence and Consistency', () => {
 /**
  * Property 4: Security Headers Presence
  * FOR ANY response from any endpoint, security headers SHALL be present to protect against common attacks
- * 
+ *
  * **Validates: Requirements 10.1, 10.6**
  */
 describe('Property 4: Security Headers Presence', () => {
   it('FOR ANY endpoint response, SHALL include required security headers', async () => {
     await fc.assert(
       fc.asyncProperty(
-        fc.oneof(
-          fc.constant('/health'),
-          fc.constant('/'),
-          fc.constant('/api/recordings')
-        ),
+        fc.oneof(fc.constant('/health'), fc.constant('/'), fc.constant('/api/recordings')),
         async (endpoint) => {
           const response = await client.get(endpoint).catch(() => ({ headers: {} }));
 
@@ -238,7 +240,7 @@ describe('Property 4: Security Headers Presence', () => {
 /**
  * Property 5: Rate Limiting Headers Presence
  * FOR ANY auth endpoint request, rate limit information headers SHALL be present in response
- * 
+ *
  * **Validates: Requirements 10.10**
  */
 describe('Property 5: Rate Limiting Headers Presence', () => {
@@ -249,11 +251,11 @@ describe('Property 5: Rate Limiting Headers Presence', () => {
         async (testCodes) => {
           for (const code of testCodes) {
             const response = await client.post('/auth/oauth', { code });
-            
+
             // Should have rate limit headers when rate limiting is active
             if ([400, 429].includes(response.status)) {
               expect(response.headers).toHaveProperty('ratelimit-limit');
-              
+
               // ratelimit-limit should be numeric
               if (response.headers['ratelimit-limit']) {
                 const limit = parseInt(String(response.headers['ratelimit-limit']), 10);
@@ -273,7 +275,7 @@ describe('Property 5: Rate Limiting Headers Presence', () => {
 /**
  * Property 6: Environment Variable Configuration Presence
  * FOR ANY environment variable required by the system, the variable SHALL be defined and valid
- * 
+ *
  * **Validates: Requirements 13.1, 13.2, 13.5**
  */
 describe('Property 6: Environment Variable Configuration', () => {
@@ -289,7 +291,7 @@ describe('Property 6: Environment Variable Configuration', () => {
 
           expect(config.JWT_SECRET).toBeDefined();
           expect(config.JWT_SECRET).not.toBe('');
-          
+
           // JWT_SECRET should be at least 32 characters (256 bits) for HMAC-SHA256
           expect(config.JWT_SECRET.length).toBeGreaterThanOrEqual(32);
 
@@ -306,84 +308,69 @@ describe('Property 6: Environment Variable Configuration', () => {
 
   it('FOR JWT_EXPIRATION, SHALL be a reasonable positive integer within bounds', () => {
     fc.assert(
-      fc.property(
-        fc.constant(null),
-        () => {
-          expect(typeof config.JWT_EXPIRATION).toBe('number');
-          expect(config.JWT_EXPIRATION).toBeGreaterThan(0);
-          expect(config.JWT_EXPIRATION).toBeLessThanOrEqual(604800); // 7 days max
-          expect(config.JWT_EXPIRATION).toBeGreaterThanOrEqual(3600); // 1 hour minimum
+      fc.property(fc.constant(null), () => {
+        expect(typeof config.JWT_EXPIRATION).toBe('number');
+        expect(config.JWT_EXPIRATION).toBeGreaterThan(0);
+        expect(config.JWT_EXPIRATION).toBeLessThanOrEqual(604800); // 7 days max
+        expect(config.JWT_EXPIRATION).toBeGreaterThanOrEqual(3600); // 1 hour minimum
 
-          return true;
-        }
-      ),
+        return true;
+      }),
       { numRuns: 1 }
     );
   });
 
   it('FOR PORT configuration, SHALL be a valid port number', () => {
     fc.assert(
-      fc.property(
-        fc.constant(null),
-        () => {
-          expect(typeof config.PORT).toBe('number');
-          expect(config.PORT).toBeGreaterThanOrEqual(1024);
-          expect(config.PORT).toBeLessThanOrEqual(65535);
+      fc.property(fc.constant(null), () => {
+        expect(typeof config.PORT).toBe('number');
+        expect(config.PORT).toBeGreaterThanOrEqual(1024);
+        expect(config.PORT).toBeLessThanOrEqual(65535);
 
-          return true;
-        }
-      ),
+        return true;
+      }),
       { numRuns: 1 }
     );
   });
 
   it('FOR production environment, CORS_ORIGIN SHALL use HTTPS', () => {
     fc.assert(
-      fc.property(
-        fc.constant(null),
-        () => {
-          if (config.NODE_ENV === 'production') {
-            expect(config.CORS_ORIGIN).toMatch(/^https:\/\//);
-          }
-
-          return true;
+      fc.property(fc.constant(null), () => {
+        if (config.NODE_ENV === 'production') {
+          expect(config.CORS_ORIGIN).toMatch(/^https:\/\//);
         }
-      ),
+
+        return true;
+      }),
       { numRuns: 1 }
     );
   });
 
   it('FOR production environment, JWT_SECRET SHALL not use default value', () => {
     fc.assert(
-      fc.property(
-        fc.constant(null),
-        () => {
-          if (config.NODE_ENV === 'production') {
-            // Should not match the default development secret pattern
-            const isDefaultSecret = config.JWT_SECRET.includes('dev-') || 
-                                   config.JWT_SECRET.includes('example');
-            expect(isDefaultSecret).toBe(false);
-          }
-
-          return true;
+      fc.property(fc.constant(null), () => {
+        if (config.NODE_ENV === 'production') {
+          // Should not match the default development secret pattern
+          const isDefaultSecret =
+            config.JWT_SECRET.includes('dev-') || config.JWT_SECRET.includes('example');
+          expect(isDefaultSecret).toBe(false);
         }
-      ),
+
+        return true;
+      }),
       { numRuns: 1 }
     );
   });
 
   it('FOR production environment, GOOGLE_OAUTH_CALLBACK_URI SHALL use HTTPS', () => {
     fc.assert(
-      fc.property(
-        fc.constant(null),
-        () => {
-          if (config.NODE_ENV === 'production') {
-            expect(config.GOOGLE_OAUTH_CALLBACK_URI).toMatch(/^https:\/\//);
-          }
-
-          return true;
+      fc.property(fc.constant(null), () => {
+        if (config.NODE_ENV === 'production') {
+          expect(config.GOOGLE_OAUTH_CALLBACK_URI).toMatch(/^https:\/\//);
         }
-      ),
+
+        return true;
+      }),
       { numRuns: 1 }
     );
   });
@@ -393,7 +380,7 @@ describe('Property 6: Environment Variable Configuration', () => {
  * Property 7: Authorization Header Validation
  * FOR ANY protected endpoint request with various Authorization header formats, the system SHALL correctly
  * validate the format and return appropriate error codes
- * 
+ *
  * **Validates: Requirements 10.6, 10.7**
  */
 describe('Property 7: Authorization Header Validation', () => {
@@ -404,13 +391,17 @@ describe('Property 7: Authorization Header Validation', () => {
           fc.constant('InvalidFormat'),
           fc.constant('Bearer'),
           fc.constant('Bearer  '),
-          fc.string({ minLength: 5 }).filter(s => !s.includes(' ')).map(s => `Bearer${s}`),
-          fc.tuple(fc.string({ minLength: 1 }), fc.string({ minLength: 1 }))
+          fc
+            .string({ minLength: 5 })
+            .filter((s) => !s.includes(' '))
+            .map((s) => `Bearer${s}`),
+          fc
+            .tuple(fc.string({ minLength: 1 }), fc.string({ minLength: 1 }))
             .map(([p1, p2]) => `${p1} ${p2} extra`)
         ),
         async (authHeader) => {
           const response = await client.get('/api/recordings', {
-            headers: { Authorization: authHeader }
+            headers: { Authorization: authHeader },
           });
 
           // Should either reject the format (400) or the token (401)
@@ -425,7 +416,7 @@ describe('Property 7: Authorization Header Validation', () => {
 
   it('FOR missing Authorization header on protected endpoint, SHALL return 401', async () => {
     const response = await client.get('/api/recordings', {
-      headers: { 'Authorization': undefined }
+      headers: { Authorization: undefined },
     });
 
     expect(response.status).toBe(401);
@@ -435,17 +426,14 @@ describe('Property 7: Authorization Header Validation', () => {
 /**
  * Property 8: Error Response Timestamp Consistency
  * FOR ANY error response, a timestamp field SHALL be present to track when the error occurred
- * 
+ *
  * **Validates: Requirements 9.1**
  */
 describe('Property 8: Error Response Timestamp', () => {
   it('FOR ANY error response, SHALL include valid ISO timestamp', async () => {
     await fc.assert(
       fc.asyncProperty(
-        fc.oneof(
-          fc.constant({}),
-          fc.constant({ code: 'invalid' })
-        ),
+        fc.oneof(fc.constant({}), fc.constant({ code: 'invalid' })),
         async (payload) => {
           const response = await client.post('/auth/oauth', payload);
 

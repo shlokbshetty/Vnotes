@@ -65,7 +65,9 @@ const PricingPage = () => {
     return (
       <AppPageShell>
         <div className="flex-1 flex h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center">
-          <p className="text-neutral-300">{error ?? 'Could not load pricing data. Please try again.'}</p>
+          <p className="text-neutral-300">
+            {error ?? 'Could not load pricing data. Please try again.'}
+          </p>
           <button
             type="button"
             onClick={loadPricing}
@@ -88,13 +90,22 @@ const PricingPage = () => {
               VNotes
             </span>
             <nav className="hidden lg:flex items-center gap-6" aria-label="Pricing navigation">
-              <Link to="/" className="text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors">
+              <Link
+                to="/"
+                className="text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors"
+              >
                 Home
               </Link>
-              <Link to="/library" className="text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors">
+              <Link
+                to="/library"
+                className="text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors"
+              >
                 Library
               </Link>
-              <Link to="/help" className="text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors">
+              <Link
+                to="/help"
+                className="text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition-colors"
+              >
                 Help
               </Link>
             </nav>
@@ -121,12 +132,16 @@ const PricingPage = () => {
                 Clear pricing for solo notes and engineering teams
               </h1>
               <p className="text-base text-[var(--ink-secondary)] max-w-2xl mx-auto">
-                Start with generous monthly transcription at zero cost, or upgrade for unlimited workspace history and team exports.
+                Start with generous monthly transcription at zero cost, or upgrade for unlimited
+                workspace history and team exports.
               </p>
             </div>
 
             {/* Pricing Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16" data-testid="pricing-cards-grid">
+            <div
+              className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16"
+              data-testid="pricing-cards-grid"
+            >
               {data.tiers.map((tier) => (
                 <PricingCard key={tier.id} {...tier} />
               ))}
@@ -201,7 +216,8 @@ const PricingPage = () => {
                   Need dedicated retention or custom SSO policies?
                 </h2>
                 <p className="mt-2 text-sm text-[var(--ink-secondary)] max-w-xl">
-                  Workspaces can be provisioned with dedicated ElevenLabs keys, custom retention schedules, and organization-level access controls.
+                  Workspaces can be provisioned with dedicated ElevenLabs keys, custom retention
+                  schedules, and organization-level access controls.
                 </p>
               </div>
               <Link

@@ -106,7 +106,10 @@ function RecordingListItem({
             </span>
             {isActive && (
               <div className="flex shrink-0 items-center gap-1.5">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--accent-ink)]" />
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rounded-full bg-[var(--accent-ink)]"
+                />
                 <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[var(--accent-ink)]">
                   Active
                 </span>

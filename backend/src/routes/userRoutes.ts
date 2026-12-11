@@ -1,11 +1,11 @@
 /**
  * User Routes
  * Handles user profile endpoints
- * 
+ *
  * Error Handling:
  * - 401: Missing/invalid authentication (handled by middleware)
  * - 500: Database/Supabase errors - returns generic message without exposing details
- * 
+ *
  * Requirements: 5.2, 5.4, 5.5, 9.5, 9.6
  */
 
@@ -20,7 +20,7 @@ const router = express.Router();
 /**
  * GET /api/user/profile
  * Returns the authenticated user's profile data.
- * 
+ *
  * Error Handling:
  * - 401: Missing/invalid authentication (middleware)
  * - 500: Profile retrieval errors - generic message without database details
@@ -35,9 +35,9 @@ router.get('/profile', authMiddleware, async (req: Request, res: Response) => {
     // authMiddleware guarantees these are present, but guard defensively
     if (!userId || !email) {
       logger.error('User context missing after authMiddleware', { userId, email });
-      return res.status(401).json(
-        createErrorResponse('Authentication context is missing', 'MISSING_AUTH_CONTEXT')
-      );
+      return res
+        .status(401)
+        .json(createErrorResponse('Authentication context is missing', 'MISSING_AUTH_CONTEXT'));
     }
 
     logger.info('Fetching user profile', { userId });
@@ -50,14 +50,14 @@ router.get('/profile', authMiddleware, async (req: Request, res: Response) => {
     try {
       // This will be replaced with real Supabase query
       // For now, mock the response
-      
+
       // Example error handling pattern:
       // const { data: profile, error } = await supabase
       //   .from('user_profiles')
       //   .select('*')
       //   .eq('user_id', userId)
       //   .single();
-      // 
+      //
       // if (error) {
       //   const errorInfo = categorizeDatabaseError(error);
       //   logger.error('Failed to retrieve user profile from Supabase', {
@@ -92,7 +92,7 @@ router.get('/profile', authMiddleware, async (req: Request, res: Response) => {
       // Handle Supabase/database errors
       const errorInfo = categorizeDatabaseError(error);
       const errorMessage = error instanceof Error ? error.message : String(error);
-      
+
       logger.error('Failed to retrieve user profile', {
         userId,
         statusCode: errorInfo.statusCode,
@@ -100,23 +100,22 @@ router.get('/profile', authMiddleware, async (req: Request, res: Response) => {
         internalMessage: errorMessage,
       });
 
-      return res.status(errorInfo.statusCode).json(
-        createErrorResponse(errorInfo.message, errorInfo.code)
-      );
+      return res
+        .status(errorInfo.statusCode)
+        .json(createErrorResponse(errorInfo.message, errorInfo.code));
     }
-
   } catch (error) {
     // Catch-all for unexpected errors
     const errorMessage = error instanceof Error ? error.message : String(error);
-    
+
     logger.error('Unexpected error in GET /api/user/profile', {
       internalMessage: errorMessage,
       stack: error instanceof Error ? error.stack : undefined,
     });
 
-    return res.status(500).json(
-      createErrorResponse('Failed to retrieve user profile', 'PROFILE_FETCH_ERROR')
-    );
+    return res
+      .status(500)
+      .json(createErrorResponse('Failed to retrieve user profile', 'PROFILE_FETCH_ERROR'));
   }
 });
 

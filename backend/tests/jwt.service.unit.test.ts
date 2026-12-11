@@ -1,9 +1,9 @@
 /**
  * Unit Tests for JWT Service
- * 
- * Comprehensive unit tests for JWT token generation, validation, 
+ *
+ * Comprehensive unit tests for JWT token generation, validation,
  * expiration, and claim extraction.
- * 
+ *
  * Requirements: 3.1, 3.2, 3.3, 3.4, 14.1
  */
 
@@ -29,7 +29,10 @@ const JWT_SECRET = config.JWT_SECRET;
 function createManualToken(payload: any, secret = JWT_SECRET): string {
   const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  const signature = crypto.createHmac('sha256', secret).update(`${header}.${body}`).digest('base64url');
+  const signature = crypto
+    .createHmac('sha256', secret)
+    .update(`${header}.${body}`)
+    .digest('base64url');
   return `${header}.${body}.${signature}`;
 }
 
@@ -87,9 +90,7 @@ describe('JWT Service - Token Generation', () => {
     const token = generateSessionToken(googleSubject, userId, email);
 
     // Decode header to check algorithm
-    const header = JSON.parse(
-      Buffer.from(token.split('.')[0], 'base64').toString('utf-8')
-    );
+    const header = JSON.parse(Buffer.from(token.split('.')[0], 'base64').toString('utf-8'));
 
     expect(header.alg).toBe('HS256');
     expect(header.typ).toBe('JWT');
@@ -101,10 +102,10 @@ describe('JWT Service - Token Generation', () => {
     const email = 'user@example.com';
 
     const token1 = generateSessionToken(googleSubject, userId, email);
-    
+
     // Small delay to ensure different timestamps
-    const delay = () => new Promise(resolve => setTimeout(resolve, 10));
-    
+    const delay = () => new Promise((resolve) => setTimeout(resolve, 10));
+
     // We'll test that tokens are valid, even if timestamps differ slightly
     expect(token1).toBeDefined();
   });

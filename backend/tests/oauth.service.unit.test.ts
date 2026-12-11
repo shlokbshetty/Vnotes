@@ -1,9 +1,9 @@
 /**
  * Unit Tests for OAuth Service
- * 
+ *
  * Comprehensive unit tests for Google OAuth token exchange,
  * ID token verification, and user profile extraction.
- * 
+ *
  * Requirements: 1.2, 1.3, 1.4, 1.5, 1.6, 2.1, 2.2, 14.1
  */
 

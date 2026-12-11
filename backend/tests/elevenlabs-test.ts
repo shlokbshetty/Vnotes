@@ -33,8 +33,8 @@ class ElevenLabsTest {
         method,
         headers: {
           ...headers,
-          'xi-api-key': ELEVENLABS_API_KEY
-        }
+          'xi-api-key': ELEVENLABS_API_KEY,
+        },
       };
 
       const req = https.request(options, (res) => {
@@ -72,7 +72,7 @@ class ElevenLabsTest {
       console.log('🔍 Testing ElevenLabs API connectivity...');
 
       const response = await this.makeRequest('GET', '/v1/user', {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
       });
 
       if (response.status === 200) {
@@ -100,7 +100,7 @@ class ElevenLabsTest {
       console.log('\n🎵 Testing Available Voices...');
 
       const response = await this.makeRequest('GET', '/v1/voices', {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
       });
 
       if (response.status === 200) {
@@ -170,7 +170,7 @@ class ElevenLabsTest {
     const results = {
       connectivity: false,
       voices: false,
-      speechToText: false
+      speechToText: false,
     };
 
     // Test 1: API Connectivity
@@ -208,4 +208,3 @@ class ElevenLabsTest {
 // Run tests
 const tester = new ElevenLabsTest();
 tester.runAllTests().catch(console.error);
-

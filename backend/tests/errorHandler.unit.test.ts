@@ -53,8 +53,12 @@ describe('errorHandler Unit Tests', () => {
   });
 
   it('categorizes database error conditions generically', () => {
-    expect(categorizeDatabaseError(new Error('ECONNREFUSED postgres')).code).toBe('DB_CONNECTION_ERROR');
-    expect(categorizeDatabaseError(new Error('SQL syntax error in query')).code).toBe('DB_QUERY_ERROR');
+    expect(categorizeDatabaseError(new Error('ECONNREFUSED postgres')).code).toBe(
+      'DB_CONNECTION_ERROR'
+    );
+    expect(categorizeDatabaseError(new Error('SQL syntax error in query')).code).toBe(
+      'DB_QUERY_ERROR'
+    );
     expect(categorizeDatabaseError(new Error('record not found')).statusCode).toBe(404);
     expect(categorizeDatabaseError('other error').code).toBe('SERVICE_ERROR');
   });

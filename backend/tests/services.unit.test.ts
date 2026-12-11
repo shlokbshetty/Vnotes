@@ -1,11 +1,11 @@
 /**
  * Unit Tests for Authentication Services
- * 
+ *
  * Comprehensive unit tests for:
  * - JWT generation and validation (authService)
- * - OAuth token exchange and user extraction (oauthService) 
+ * - OAuth token exchange and user extraction (oauthService)
  * - Session store and revocation logic (sessionStore)
- * 
+ *
  * Requirements: 14.1, 3.1-3.4, 1.4-1.6, 4.2, 4.6, 4.8
  */
 
@@ -146,7 +146,7 @@ describe('JWT Service - Token Generation and Validation', () => {
       const payload = validateSessionToken(token);
 
       const requiredClaims = ['sub', 'user_id', 'email', 'iat', 'exp', 'iss'];
-      requiredClaims.forEach(claim => {
+      requiredClaims.forEach((claim) => {
         expect(payload).toHaveProperty(claim);
       });
     });
@@ -236,7 +236,12 @@ describe('JWT Service - Token Generation and Validation', () => {
 
   describe('JWTValidationError', () => {
     it('should return correct HTTP status for each error type', () => {
-      const errorTypes: Array<[string, 'EXPIRED' | 'INVALID_SIGNATURE' | 'MALFORMED' | 'MISSING_CLAIMS' | 'VERIFICATION_FAILED']> = [
+      const errorTypes: Array<
+        [
+          string,
+          'EXPIRED' | 'INVALID_SIGNATURE' | 'MALFORMED' | 'MISSING_CLAIMS' | 'VERIFICATION_FAILED',
+        ]
+      > = [
         ['Token expired', 'EXPIRED'],
         ['Invalid signature', 'INVALID_SIGNATURE'],
         ['Malformed token', 'MALFORMED'],
@@ -255,7 +260,6 @@ describe('JWT Service - Token Generation and Validation', () => {
     });
   });
 });
-
 
 // =============================================================================
 // SESSION STORE UNIT TESTS
@@ -475,8 +479,8 @@ describe('Session Store - Revocation Logic', () => {
       const allSessions = getAllRevokedSessions();
 
       expect(allSessions).toHaveLength(2);
-      expect(allSessions.map(s => s.tokenId)).toContain('token-1');
-      expect(allSessions.map(s => s.tokenId)).toContain('token-2');
+      expect(allSessions.map((s) => s.tokenId)).toContain('token-1');
+      expect(allSessions.map((s) => s.tokenId)).toContain('token-2');
     });
 
     it('should include complete revocation details', () => {
@@ -499,7 +503,6 @@ describe('Session Store - Revocation Logic', () => {
   });
 });
 
-
 // =============================================================================
 // OAUTH SERVICE UNIT TESTS
 // =============================================================================
@@ -508,7 +511,7 @@ describe('OAuth Service - User Profile Extraction', () => {
   describe('extractUserProfileFromIDToken', () => {
     it('should extract all required fields from ID token claims', async () => {
       const { extractUserProfileFromIDToken } = await import('../src/services/oauthService');
-      
+
       const claims = {
         sub: 'google-subject-123',
         email: 'user@gmail.com',
@@ -531,7 +534,7 @@ describe('OAuth Service - User Profile Extraction', () => {
 
     it('should use email prefix as name fallback when name is empty', async () => {
       const { extractUserProfileFromIDToken } = await import('../src/services/oauthService');
-      
+
       const claims = {
         sub: 'google-subject-456',
         email: 'john.doe@gmail.com',
@@ -551,7 +554,7 @@ describe('OAuth Service - User Profile Extraction', () => {
 
     it('should throw error when email is missing', async () => {
       const { extractUserProfileFromIDToken } = await import('../src/services/oauthService');
-      
+
       const claims = {
         sub: 'google-subject-789',
         email: '',
@@ -571,7 +574,7 @@ describe('OAuth Service - User Profile Extraction', () => {
 
     it('should throw error when sub (google_id) is missing', async () => {
       const { extractUserProfileFromIDToken } = await import('../src/services/oauthService');
-      
+
       const claims = {
         sub: '',
         email: 'user@gmail.com',
@@ -591,7 +594,7 @@ describe('OAuth Service - User Profile Extraction', () => {
 
     it('should handle missing picture URL gracefully', async () => {
       const { extractUserProfileFromIDToken } = await import('../src/services/oauthService');
-      
+
       const claims = {
         sub: 'google-subject-pic',
         email: 'user@gmail.com',
@@ -617,7 +620,7 @@ describe('OAuth Service - User Profile Extraction', () => {
   describe('exchangeAuthorizationCode', () => {
     it('should throw error for empty authorization code', async () => {
       const { exchangeAuthorizationCode } = await import('../src/services/oauthService');
-      
+
       try {
         await exchangeAuthorizationCode('');
         expect.fail('Should have thrown error for empty code');
@@ -630,7 +633,7 @@ describe('OAuth Service - User Profile Extraction', () => {
 
     it('should throw error for missing authorization code', async () => {
       const { exchangeAuthorizationCode } = await import('../src/services/oauthService');
-      
+
       try {
         await exchangeAuthorizationCode('');
         expect.fail('Should have thrown error for empty code');
@@ -648,7 +651,7 @@ describe('OAuth Service - User Profile Extraction', () => {
   describe('verifyIDTokenSignature', () => {
     it('should throw error for empty ID token', async () => {
       const { verifyIDTokenSignature } = await import('../src/services/oauthService');
-      
+
       try {
         await verifyIDTokenSignature('');
         expect.fail('Should have thrown error for empty token');
@@ -718,13 +721,9 @@ describe('Service Integration - Authentication Flow', () => {
     const sessions = [];
 
     for (let i = 0; i < 5; i++) {
-      const token = generateSessionToken(
-        `google-${i}`,
-        `user-${i}`,
-        `user${i}@test.com`
-      );
+      const token = generateSessionToken(`google-${i}`, `user-${i}`, `user${i}@test.com`);
       const payload = validateSessionToken(token);
-      
+
       sessions.push({
         token,
         userId: extractUserId(payload),

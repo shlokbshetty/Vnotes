@@ -26,7 +26,7 @@ function PricingCard({
   onCtaClick,
 }: PricingCardProps) {
   const isCustomPrice = typeof price === 'string' || isNaN(price);
-  
+
   return (
     <article
       data-testid={`pricing-card-${id}`}
@@ -42,13 +42,15 @@ function PricingCard({
       )}
 
       <div className="mb-6">
-        <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded border font-label-mono ${
-          isPopular 
-            ? 'bg-tertiary/10 text-tertiary border-tertiary/20' 
-            : id === 'enterprise' 
-              ? 'bg-secondary/10 text-secondary border-secondary/20' 
-              : 'bg-primary/10 text-primary border-primary/20'
-        }`}>
+        <span
+          className={`text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded border font-label-mono ${
+            isPopular
+              ? 'bg-tertiary/10 text-tertiary border-tertiary/20'
+              : id === 'enterprise'
+                ? 'bg-secondary/10 text-secondary border-secondary/20'
+                : 'bg-primary/10 text-primary border-primary/20'
+          }`}
+        >
           {isPopular ? 'PRO' : id === 'enterprise' ? 'SCALE' : 'BASIC'}
         </span>
         <h3 className="text-headline-md font-headline-md font-bold mt-4 text-on-surface">{name}</h3>
@@ -58,15 +60,13 @@ function PricingCard({
         <span className="text-headline-lg font-headline-lg font-bold text-on-surface">
           {isCustomPrice ? 'Custom' : `$${price}`}
         </span>
-        {!isCustomPrice && (
-          <span className="text-on-surface-variant text-body-md">/mo</span>
-        )}
-        {isCustomPrice && (
-          <span className="text-on-surface-variant text-body-md">/contact</span>
-        )}
+        {!isCustomPrice && <span className="text-on-surface-variant text-body-md">/mo</span>}
+        {isCustomPrice && <span className="text-on-surface-variant text-body-md">/contact</span>}
       </div>
 
-      <p className="mb-6 text-body-md text-on-surface-variant leading-relaxed h-12 overflow-hidden">{description}</p>
+      <p className="mb-6 text-body-md text-on-surface-variant leading-relaxed h-12 overflow-hidden">
+        {description}
+      </p>
 
       <ul className="space-y-4 mb-10 flex-1" data-testid="pricing-features">
         {features.map((feature) => (
@@ -74,7 +74,10 @@ function PricingCard({
             key={feature}
             className="flex items-center gap-3 text-body-md text-on-surface-variant"
           >
-            <span className="material-symbols-outlined text-primary text-sm select-none" aria-hidden="true">
+            <span
+              className="material-symbols-outlined text-primary text-sm select-none"
+              aria-hidden="true"
+            >
               check_circle
             </span>
             <span>{feature}</span>
@@ -86,8 +89,8 @@ function PricingCard({
         type="button"
         onClick={() => onCtaClick?.(id)}
         className={`w-full py-3 font-bold rounded-lg transition-all duration-200 ${
-          isPopular 
-            ? 'bg-primary text-on-primary hover:opacity-90 active:scale-[0.98]' 
+          isPopular
+            ? 'bg-primary text-on-primary hover:opacity-90 active:scale-[0.98]'
             : 'glass-border text-primary hover:bg-primary/5 active:scale-[0.98]'
         }`}
       >

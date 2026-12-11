@@ -11,22 +11,22 @@ interface WorkspaceProps {
 
 /**
  * Workspace Layout Container
- * 
+ *
  * 3-panel grid structure:
  * [Sidebar 240px | resize] [List Panel 300px | resize] [Main Panel flex]
- * 
+ *
  * Features:
  * - Resizable sidebar and list panel with drag handles
  * - Collapsible sidebar with toggle button
  * - Persist panel widths to localStorage
  * - Smooth transitions and animations
  */
-const Workspace: React.FC<WorkspaceProps> = ({ 
-  sidebar, 
-  listPanel, 
+const Workspace: React.FC<WorkspaceProps> = ({
+  sidebar,
+  listPanel,
   mainPanel,
   hideSidebar = false,
-  onPanelWidthChange 
+  onPanelWidthChange,
 }) => {
   // State for panel widths initialized from localStorage
   const [sidebarWidth, setSidebarWidth] = useState(() => {
@@ -65,7 +65,7 @@ const Workspace: React.FC<WorkspaceProps> = ({
     localStorage.setItem('workspace-sidebar-width', String(sidebarWidth));
     localStorage.setItem('workspace-list-panel-width', String(listPanelWidth));
     localStorage.setItem('workspace-sidebar-collapsed', JSON.stringify(isSidebarCollapsed));
-    
+
     if (onPanelWidthChange) {
       onPanelWidthChange(sidebarWidth, listPanelWidth);
     }
@@ -93,10 +93,7 @@ const Workspace: React.FC<WorkspaceProps> = ({
 
       if (isResizing === 'sidebar') {
         // Calculate new sidebar width based on mouse position
-        const newWidth = Math.max(
-          MIN_SIDEBAR_WIDTH,
-          Math.min(MAX_SIDEBAR_WIDTH, newX)
-        );
+        const newWidth = Math.max(MIN_SIDEBAR_WIDTH, Math.min(MAX_SIDEBAR_WIDTH, newX));
         setSidebarWidth(newWidth);
       } else if (isResizing === 'listPanel') {
         // Calculate new list panel width based on mouse position
@@ -132,21 +129,18 @@ const Workspace: React.FC<WorkspaceProps> = ({
   const effectiveSidebarWidth = hideSidebar ? 0 : isSidebarCollapsed ? 0 : sidebarWidth;
   const showWorkspaceSidebar = !hideSidebar && sidebar != null;
 
-  const gridTemplateColumns = showWorkspaceSidebar && !isSidebarCollapsed
-    ? `${effectiveSidebarWidth}px 8px ${listPanelWidth}px 8px 1fr`
-    : isSidebarCollapsed && showWorkspaceSidebar
-      ? `32px ${listPanelWidth}px 8px 1fr`
-      : `${listPanelWidth}px 8px 1fr`;
+  const gridTemplateColumns =
+    showWorkspaceSidebar && !isSidebarCollapsed
+      ? `${effectiveSidebarWidth}px 8px ${listPanelWidth}px 8px 1fr`
+      : isSidebarCollapsed && showWorkspaceSidebar
+        ? `32px ${listPanelWidth}px 8px 1fr`
+        : `${listPanelWidth}px 8px 1fr`;
 
   return (
-    <div 
-      className="workspace-container"
-      ref={containerRef}
-      style={{ gridTemplateColumns }}
-    >
+    <div className="workspace-container" ref={containerRef} style={{ gridTemplateColumns }}>
       {/* Left Sidebar - Resizable and Collapsible */}
       {showWorkspaceSidebar && !isSidebarCollapsed && (
-        <aside 
+        <aside
           className="workspace-sidebar"
           ref={sidebarRef}
           style={{ width: `${sidebarWidth}px` }}
@@ -191,7 +185,7 @@ const Workspace: React.FC<WorkspaceProps> = ({
       )}
 
       {/* Middle List Panel - Resizable */}
-      <section 
+      <section
         className="workspace-list-panel"
         ref={listPanelRef}
         style={{ width: `${listPanelWidth}px` }}
@@ -211,9 +205,7 @@ const Workspace: React.FC<WorkspaceProps> = ({
       />
 
       {/* Main Editor Panel - flex to fill remaining space */}
-      <main className="workspace-main-panel">
-        {mainPanel}
-      </main>
+      <main className="workspace-main-panel">{mainPanel}</main>
     </div>
   );
 };

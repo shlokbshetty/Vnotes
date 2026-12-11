@@ -42,7 +42,7 @@ export const useRecording = () => {
 
       // Start timer
       timerIntervalRef.current = setInterval(() => {
-        setTime(prev => prev + 1);
+        setTime((prev) => prev + 1);
       }, 1000);
     } catch (err) {
       const message = 'Could not access microphone. Please check permissions.';
@@ -63,9 +63,9 @@ export const useRecording = () => {
 
       // Get audio blob
       const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/wav' });
-      
+
       // Stop all tracks to release microphone
-      mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop());
+      mediaRecorderRef.current.stream.getTracks().forEach((track) => track.stop());
 
       return audioBlob;
     }
@@ -122,6 +122,6 @@ export const useRecording = () => {
     stopRecording,
     uploadRecording,
     resetRecording,
-    setError
+    setError,
   };
 };

@@ -33,7 +33,7 @@ class SummaryService {
         return {
           summary: '',
           keyPoints: [],
-          actionItems: []
+          actionItems: [],
         };
       }
 
@@ -54,7 +54,7 @@ class SummaryService {
       return {
         summary: '',
         keyPoints: [],
-        actionItems: []
+        actionItems: [],
       };
     }
   }
@@ -66,59 +66,60 @@ class SummaryService {
     // Placeholder for ElevenLabs integration
     // In production, call ElevenLabs API
     logger.info('Attempting ElevenLabs summary generation');
-    
+
     // For now, use fallback
     return this.generateFallbackSummary(transcription);
   }
 
   private generateFallbackSummary(transcription: string): SummaryResult {
     try {
-      const sentences = transcription.split(/[.!?]+/).filter(s => s.trim().length > 0);
-      
+      const sentences = transcription.split(/[.!?]+/).filter((s) => s.trim().length > 0);
+
       if (sentences.length === 0) {
         return {
           summary: '',
           keyPoints: [],
-          actionItems: []
+          actionItems: [],
         };
       }
 
       // Create summary from first few sentences
       const summaryLength = Math.min(3, Math.ceil(sentences.length / 3));
-      const summary = sentences
-        .slice(0, summaryLength)
-        .map(s => s.trim())
-        .join('. ') + '.';
+      const summary =
+        sentences
+          .slice(0, summaryLength)
+          .map((s) => s.trim())
+          .join('. ') + '.';
 
       // Extract key points (sentences with important keywords)
       const keyPoints = sentences
-        .filter(s => KEYWORD_PATTERNS.some(pattern => pattern.test(s)))
+        .filter((s) => KEYWORD_PATTERNS.some((pattern) => pattern.test(s)))
         .slice(0, 3)
-        .map(s => s.trim());
+        .map((s) => s.trim());
 
       // Extract action items (sentences with action verbs)
       const actionItems = sentences
-        .filter(s => ACTION_PATTERNS.some(pattern => pattern.test(s)))
+        .filter((s) => ACTION_PATTERNS.some((pattern) => pattern.test(s)))
         .slice(0, 3)
-        .map(s => s.trim());
+        .map((s) => s.trim());
 
       logger.info('Fallback summary generated', {
         summaryLength: summary.length,
         keyPointsCount: keyPoints.length,
-        actionItemsCount: actionItems.length
+        actionItemsCount: actionItems.length,
       });
 
       return {
         summary,
         keyPoints,
-        actionItems
+        actionItems,
       };
     } catch (error) {
       logger.error('Fallback summary generation failed', error);
       return {
         summary: '',
         keyPoints: [],
-        actionItems: []
+        actionItems: [],
       };
     }
   }

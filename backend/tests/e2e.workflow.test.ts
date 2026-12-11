@@ -84,10 +84,9 @@ describe('Backend E2E Workflow Tests', () => {
     const recordingId = uploadRes.data.data.id as string;
     createdIds.push(recordingId);
 
-    const searchRes = await axios.get(
-      `${baseUrl}/api/recordings?q=${encodeURIComponent(suffix)}`,
-      { headers: { Authorization: `Bearer ${ownerToken}` } }
-    );
+    const searchRes = await axios.get(`${baseUrl}/api/recordings?q=${encodeURIComponent(suffix)}`, {
+      headers: { Authorization: `Bearer ${ownerToken}` },
+    });
     expect(searchRes.status).toBe(200);
     expect(searchRes.data.data).toHaveLength(1);
 

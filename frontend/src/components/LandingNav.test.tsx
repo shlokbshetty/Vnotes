@@ -58,7 +58,10 @@ describe('LandingNav', () => {
 
   it('shows Open workspace link when authenticated', () => {
     renderLandingNav(true);
-    expect(screen.getByRole('link', { name: 'Open workspace' })).toHaveAttribute('href', '/library');
+    expect(screen.getByRole('link', { name: 'Open workspace' })).toHaveAttribute(
+      'href',
+      '/library'
+    );
     expect(screen.queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument();
   });
 

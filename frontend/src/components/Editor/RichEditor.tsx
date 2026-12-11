@@ -12,7 +12,7 @@ interface RichEditorProps {
 
 /**
  * Rich Text Editor Component
- * 
+ *
  * Features:
  * - Plain text and markdown support
  * - Soft focus highlight animation

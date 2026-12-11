@@ -1,10 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  ApiError,
-  getErrorMessage,
-  getUserFriendlyMessage,
-  logError,
-} from './errorHandler';
+import { ApiError, getErrorMessage, getUserFriendlyMessage, logError } from './errorHandler';
 
 describe('errorHandler utilities', () => {
   it('extracts error messages from ApiError, Error, string, and unknown objects', () => {
@@ -20,9 +15,7 @@ describe('errorHandler utilities', () => {
     expect(getUserFriendlyMessage(new Error('Upload failed'))).toBe(
       'Failed to save recording. Please try again.'
     );
-    expect(getUserFriendlyMessage('Recording not found')).toBe(
-      'This recording no longer exists.'
-    );
+    expect(getUserFriendlyMessage('Recording not found')).toBe('This recording no longer exists.');
     expect(getUserFriendlyMessage('Custom unexpected note error')).toBe(
       'Custom unexpected note error'
     );

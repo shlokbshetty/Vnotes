@@ -1,6 +1,6 @@
 /**
  * Property 6: Session Token Revocation on Logout
- * 
+ *
  * Property Test for Task 18
  * Validates core correctness: Session tokens are properly revoked on logout
  * and cannot be reused for API calls after revocation
@@ -22,7 +22,7 @@ describe('Property 6: Session Token Revocation on Logout', () => {
 
   /**
    * Property: Session Token Revocation Prevents Reuse
-   * 
+   *
    * For ANY valid session token:
    * 1. Token can be validated before logout
    * 2. After logout (revocation), token cannot be used for API calls
@@ -37,11 +37,7 @@ describe('Property 6: Session Token Revocation on Logout', () => {
         fc.emailAddress(), // email
         (googleId, userId, email) => {
           // STEP 1: Create a valid session token
-          const originalToken = authService.generateSessionToken(
-            googleId,
-            userId,
-            email
-          );
+          const originalToken = authService.generateSessionToken(googleId, userId, email);
 
           // Assert 1: Token is a non-empty string
           expect(typeof originalToken).toBe('string');
@@ -60,7 +56,7 @@ describe('Property 6: Session Token Revocation on Logout', () => {
           // STEP 2: Simulate logout (token revocation)
           // Mock the revocation - set up session store to mark token as revoked
           const tokenJti = 'jti_' + Math.random().toString(36).substring(7); // Simulated JTI
-          
+
           // Mock revokeSession to succeed
           vi.mocked(sessionStore.revokeSession).mockImplementation(() => {
             // Simulate successful revocation
@@ -68,15 +64,13 @@ describe('Property 6: Session Token Revocation on Logout', () => {
           });
 
           // Mock isSessionRevoked to return true after revocation
-          vi.mocked(sessionStore.isSessionRevoked).mockImplementation(
-            (tokenId: string) => {
-              // If this is our revoked token, return true
-              if (tokenId === tokenJti) {
-                return true;
-              }
-              return false;
+          vi.mocked(sessionStore.isSessionRevoked).mockImplementation((tokenId: string) => {
+            // If this is our revoked token, return true
+            if (tokenId === tokenJti) {
+              return true;
             }
-          );
+            return false;
+          });
 
           // Perform revocation
           expect(() => {
@@ -102,18 +96,14 @@ describe('Property 6: Session Token Revocation on Logout', () => {
           // Mock revocation returns to false for new token
           const newUserId = userId + '_v2';
           const newGoogleId = googleId + '_v2';
-          
+
           vi.mocked(sessionStore.isSessionRevoked).mockImplementation(() => {
             // All new tokens are not revoked
             return false;
           });
 
           // Create new token from new login
-          const newToken = authService.generateSessionToken(
-            newGoogleId,
-            newUserId,
-            email
-          );
+          const newToken = authService.generateSessionToken(newGoogleId, newUserId, email);
 
           // Assert 5: New token is different from revoked token
           expect(newToken).not.toBe(originalToken);
@@ -148,7 +138,7 @@ describe('Property 6: Session Token Revocation on Logout', () => {
 
   /**
    * Property: Logout Operation Completeness
-   * 
+   *
    * For ANY session token revocation scenario:
    * 1. Revocation operation completes without errors
    * 2. Revocation is idempotent (revoking same token twice succeeds)
@@ -170,26 +160,18 @@ describe('Property 6: Session Token Revocation on Logout', () => {
           // Track revoked tokens
           const revokedTokens = new Map<string, number>();
 
-          vi.mocked(sessionStore.revokeSession).mockImplementation(
-            (tokenId: string) => {
-              revokedTokens.set(tokenId, Date.now());
-            }
-          );
+          vi.mocked(sessionStore.revokeSession).mockImplementation((tokenId: string) => {
+            revokedTokens.set(tokenId, Date.now());
+          });
 
-          vi.mocked(sessionStore.isSessionRevoked).mockImplementation(
-            (tokenId: string) => {
-              return revokedTokens.has(tokenId);
-            }
-          );
+          vi.mocked(sessionStore.isSessionRevoked).mockImplementation((tokenId: string) => {
+            return revokedTokens.has(tokenId);
+          });
 
           // Create tokens for multiple users
           const tokenIds = usersData.map((user, idx) => ({
             tokenId: `token_${idx}`,
-            token: authService.generateSessionToken(
-              user[0],
-              user[1],
-              user[2]
-            ),
+            token: authService.generateSessionToken(user[0], user[1], user[2]),
           }));
 
           // Revoke all tokens
@@ -241,7 +223,7 @@ describe('Property 6: Session Token Revocation on Logout', () => {
 
   /**
    * Property: Revocation Prevents Unauthorized Access
-   * 
+   *
    * For ANY API endpoint requiring authentication:
    * 1. Valid (non-revoked) token allows access
    * 2. Revoked token returns 401 Unauthorized
@@ -261,26 +243,18 @@ describe('Property 6: Session Token Revocation on Logout', () => {
         (callsData) => {
           const revokedTokens = new Set<string>();
 
-          vi.mocked(sessionStore.isSessionRevoked).mockImplementation(
-            (tokenId: string) => {
-              return revokedTokens.has(tokenId);
-            }
-          );
+          vi.mocked(sessionStore.isSessionRevoked).mockImplementation((tokenId: string) => {
+            return revokedTokens.has(tokenId);
+          });
 
-          vi.mocked(sessionStore.revokeSession).mockImplementation(
-            (tokenId: string) => {
-              revokedTokens.add(tokenId);
-            }
-          );
+          vi.mocked(sessionStore.revokeSession).mockImplementation((tokenId: string) => {
+            revokedTokens.add(tokenId);
+          });
 
           // Simulate API calls and revocations
           callsData.forEach((callData, idx) => {
             const tokenId = `api_token_${idx}`;
-            const token = authService.generateSessionToken(
-              callData[0],
-              callData[1],
-              callData[2]
-            );
+            const token = authService.generateSessionToken(callData[0], callData[1], callData[2]);
 
             // Before revocation: token is valid
             let isRevoked = sessionStore.isSessionRevoked(tokenId);

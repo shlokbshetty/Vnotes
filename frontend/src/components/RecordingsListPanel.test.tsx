@@ -29,9 +29,7 @@ const sampleRecordings: Recording[] = [
 describe('RecordingsListPanel', () => {
   it('renders loading and error states cleanly', () => {
     const onRetry = vi.fn();
-    const { rerender } = render(
-      <RecordingsListPanel recordings={[]} onSelect={vi.fn()} loading />
-    );
+    const { rerender } = render(<RecordingsListPanel recordings={[]} onSelect={vi.fn()} loading />);
     expect(screen.getByText(/Loading recordings/i)).toBeInTheDocument();
 
     rerender(
@@ -49,13 +47,7 @@ describe('RecordingsListPanel', () => {
 
   it('filters recordings by search query and triggers onSelect', () => {
     const onSelect = vi.fn();
-    render(
-      <RecordingsListPanel
-        recordings={sampleRecordings}
-        activeId="r1"
-        onSelect={onSelect}
-      />
-    );
+    render(<RecordingsListPanel recordings={sampleRecordings} activeId="r1" onSelect={onSelect} />);
 
     expect(screen.getByTestId('recording-list-item-r1')).toBeInTheDocument();
     expect(screen.getByTestId('recording-list-item-r2')).toBeInTheDocument();

@@ -27,17 +27,17 @@
   justify-content: space-between;
   align-items: center;
   font-size: 12px;
-  color: #9CA3AF;
+  color: #9ca3af;
   line-height: 1.4;
 }
 
 .timeline-current-time {
   font-weight: 600;
-  color: #E5E5E5;
+  color: #e5e5e5;
 }
 
 .timeline-duration {
-  color: #6B7280;
+  color: #6b7280;
 }
 
 /* PROGRESS CONTAINER - Waveform Area */
@@ -53,7 +53,7 @@
 }
 
 .timeline-progress-container:hover {
-  background-color: #1F2937;
+  background-color: #1f2937;
 }
 
 .timeline-progress-container:active {
@@ -61,7 +61,7 @@
 }
 
 .timeline-progress-container:focus-visible {
-  outline: 2px solid #3B82F6;
+  outline: 2px solid #3b82f6;
   outline-offset: -2px;
 }
 
@@ -80,14 +80,10 @@
   top: 0;
   left: 0;
   height: 100%;
-  background: linear-gradient(
-    90deg,
-    rgba(59, 130, 246, 0.3) 0%,
-    rgba(59, 130, 246, 0.5) 100%
-  );
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.3) 0%, rgba(59, 130, 246, 0.5) 100%);
   pointer-events: none;
   transition: width 100ms linear;
-  border-right: 2px solid #3B82F6;
+  border-right: 2px solid #3b82f6;
 }
 
 .timeline-progress-bar.dragging {
@@ -115,13 +111,13 @@
   display: block;
   width: 1px;
   height: 8px;
-  background-color: #6B7280;
+  background-color: #6b7280;
   margin-bottom: 2px;
 }
 
 .timeline-marker-label {
   font-size: 10px;
-  color: #6B7280;
+  color: #6b7280;
   white-space: nowrap;
   line-height: 1.2;
 }

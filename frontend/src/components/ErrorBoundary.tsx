@@ -47,12 +47,8 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
             <p className="font-mono text-xs uppercase tracking-widest text-[var(--accent-ink)] mb-3">
               Something went wrong
             </p>
-            <h1 className="text-2xl font-display font-bold mb-3">
-              We hit an unexpected issue
-            </h1>
-            <p className="text-sm text-[var(--ink-secondary)] mb-6">
-              {this.state.errorMessage}
-            </p>
+            <h1 className="text-2xl font-display font-bold mb-3">We hit an unexpected issue</h1>
+            <p className="text-sm text-[var(--ink-secondary)] mb-6">{this.state.errorMessage}</p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"

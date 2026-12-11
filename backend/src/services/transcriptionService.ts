@@ -57,22 +57,24 @@ class TranscriptionService {
       );
 
       logger.info('Transcription completed successfully', {
-        textLength: response.data.text?.length || 0
+        textLength: response.data.text?.length || 0,
       });
 
       return {
         text: response.data.text || '',
-        confidence: response.data.confidence
+        confidence: response.data.confidence,
       };
     } catch (error: unknown) {
       const status = axios.isAxiosError(error) ? error.response?.status : undefined;
       const errorDetail = axios.isAxiosError(error)
         ? (error.response?.data?.detail?.message ?? error.message)
-        : (error instanceof Error ? error.message : String(error));
+        : error instanceof Error
+          ? error.message
+          : String(error);
 
       logger.error('ElevenLabs transcription failed', {
         error: errorDetail,
-        status
+        status,
       });
 
       // Fallback to simple transcription
@@ -92,7 +94,7 @@ class TranscriptionService {
       const fileSizeMB = (fileSize / 1024 / 1024).toFixed(2);
 
       let placeholderText = `[Transcription pending for ${fileName} (${fileSizeMB}MB)]\n\n`;
-      
+
       if (errorReason) {
         placeholderText += `Reason: ${errorReason}\n\n`;
       }
@@ -108,13 +110,13 @@ class TranscriptionService {
 
       return {
         text: placeholderText,
-        confidence: 0
+        confidence: 0,
       };
     } catch (error) {
       logger.error('Fallback transcription failed', error);
       return {
         text: '[Transcription unavailable]',
-        confidence: 0
+        confidence: 0,
       };
     }
   }
@@ -131,9 +133,9 @@ class TranscriptionService {
 
       const response = await axios.get(`${this.ELEVENLABS_BASE_URL}/user`, {
         headers: {
-          'xi-api-key': this.ELEVENLABS_API_KEY
+          'xi-api-key': this.ELEVENLABS_API_KEY,
         },
-        timeout: 10000
+        timeout: 10000,
       });
 
       logger.info('ElevenLabs API connectivity test passed');
@@ -143,7 +145,7 @@ class TranscriptionService {
       const status = axios.isAxiosError(error) ? error.response?.status : undefined;
       logger.error('ElevenLabs API connectivity test failed', {
         error: message,
-        status
+        status,
       });
       return false;
     }

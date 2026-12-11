@@ -55,11 +55,7 @@ function WaveformPlayer({ duration, currentTime, onSeek }: WaveformPlayerProps) 
               onClick={() => handleBarClick(index)}
               className={`
                 min-w-0 flex-1 rounded-sm transition-all duration-200
-                ${
-                  isPastPlayhead
-                    ? 'bg-primary-accent opacity-100'
-                    : 'bg-neutral-500 opacity-50'
-                }
+                ${isPastPlayhead ? 'bg-primary-accent opacity-100' : 'bg-neutral-500 opacity-50'}
               `}
               style={{ height: `${height}%` }}
             />

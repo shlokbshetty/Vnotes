@@ -161,7 +161,7 @@ describe('Tailwind Color Tokens - Obsidian Echo Design System', () => {
   describe('Color Value Validation', () => {
     it('all surface colors should be valid hex values', () => {
       const hexRegex = /^#[0-9A-Fa-f]{6}$/;
-      
+
       // Check surface colors
       (Object.values(colors.surface) as string[]).forEach((value: string) => {
         expect(value).toMatch(hexRegex);

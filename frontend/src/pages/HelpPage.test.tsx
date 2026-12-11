@@ -26,7 +26,9 @@ describe('HelpPage', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('heading', { level: 1, name: /How to use VNotes/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: /How to use VNotes/i })
+    ).toBeInTheDocument();
     expect(screen.getByText('Start Recording')).toBeInTheDocument();
     expect(screen.getByText('Stop to Save')).toBeInTheDocument();
 

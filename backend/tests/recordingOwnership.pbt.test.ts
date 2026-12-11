@@ -40,18 +40,14 @@ let inMemoryRecordings: Recording[] = [];
 vi.mock('fs', () => ({
   default: {
     existsSync: vi.fn((_path: string) => true),
-    readFileSync: vi.fn((_path: string, _encoding: string) =>
-      JSON.stringify(inMemoryRecordings)
-    ),
+    readFileSync: vi.fn((_path: string, _encoding: string) => JSON.stringify(inMemoryRecordings)),
     writeFileSync: vi.fn((_path: string, data: string) => {
       inMemoryRecordings = JSON.parse(data);
     }),
     unlinkSync: vi.fn(),
   },
   existsSync: vi.fn((_path: string) => true),
-  readFileSync: vi.fn((_path: string, _encoding: string) =>
-    JSON.stringify(inMemoryRecordings)
-  ),
+  readFileSync: vi.fn((_path: string, _encoding: string) => JSON.stringify(inMemoryRecordings)),
   writeFileSync: vi.fn((_path: string, data: string) => {
     inMemoryRecordings = JSON.parse(data);
   }),
@@ -92,25 +88,22 @@ function makeRecording(userId: string, overrides: Partial<Recording> = {}): Reco
 const userIdArb = fc.string({ minLength: 3, maxLength: 20 });
 
 const recordingDataArb = fc.record({
-  originalName: fc.string({ minLength: 1, maxLength: 40 }).filter(s => s.trim().length > 0),
+  originalName: fc.string({ minLength: 1, maxLength: 40 }).filter((s) => s.trim().length > 0),
   size: fc.integer({ min: 1, max: 10_000_000 }),
 });
 
 // Two distinct user IDs
-const twoDistinctUsersArb = fc
-  .tuple(userIdArb, userIdArb)
-  .filter(([a, b]) => a !== b);
+const twoDistinctUsersArb = fc.tuple(userIdArb, userIdArb).filter(([a, b]) => a !== b);
 
 // A non-empty list of (userId, recordingData) pairs
-const multiUserRecordingsArb = fc.array(
-  fc.tuple(userIdArb, recordingDataArb),
-  { minLength: 1, maxLength: 10 }
-);
+const multiUserRecordingsArb = fc.array(fc.tuple(userIdArb, recordingDataArb), {
+  minLength: 1,
+  maxLength: 10,
+});
 
 // ─── Tests ───────────────────────────────────────────────────────────────────
 
 describe('Property 4: Recording Ownership Enforcement', () => {
-
   beforeEach(() => {
     resetStore([]);
   });

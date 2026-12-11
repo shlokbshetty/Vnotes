@@ -1,6 +1,6 @@
 /**
  * ThemeToggle Component
- * 
+ *
  * A button component that toggles between light and dark theme modes.
  * Uses the useTheme hook to access and manage theme state.
  */
@@ -18,12 +18,7 @@ export default function ThemeToggle() {
     >
       {theme === 'dark' ? (
         /* Sun icon for light mode */
-        <svg
-          className="w-5 h-5"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -33,12 +28,7 @@ export default function ThemeToggle() {
         </svg>
       ) : (
         /* Moon icon for dark mode */
-        <svg
-          className="w-5 h-5"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
             strokeLinecap="round"
             strokeLinejoin="round"

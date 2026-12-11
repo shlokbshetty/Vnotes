@@ -32,13 +32,10 @@ import { GoogleIDTokenClaims } from '../src/types/auth';
  * supply it here so we can assert the round-trip.
  */
 const validClaimsArb: fc.Arbitrary<GoogleIDTokenClaims> = fc.record({
-  sub: fc.string({ minLength: 8, maxLength: 40 }).filter(s => s.trim().length > 0),
+  sub: fc.string({ minLength: 8, maxLength: 40 }).filter((s) => s.trim().length > 0),
   email: fc.emailAddress(),
   name: fc.string({ minLength: 1, maxLength: 60 }),
-  picture: fc.oneof(
-    fc.constant(undefined),
-    fc.webUrl()
-  ),
+  picture: fc.oneof(fc.constant(undefined), fc.webUrl()),
   email_verified: fc.oneof(fc.constant(true), fc.constant(false), fc.constant(undefined)),
   iss: fc.constant('https://accounts.google.com'),
   aud: fc.string({ minLength: 5, maxLength: 50 }),
@@ -49,16 +46,18 @@ const validClaimsArb: fc.Arbitrary<GoogleIDTokenClaims> = fc.record({
 /**
  * Claims where `sub` is empty — must be rejected.
  */
-const missingSubClaimsArb: fc.Arbitrary<GoogleIDTokenClaims> = validClaimsArb.map(
-  claims => ({ ...claims, sub: '' })
-);
+const missingSubClaimsArb: fc.Arbitrary<GoogleIDTokenClaims> = validClaimsArb.map((claims) => ({
+  ...claims,
+  sub: '',
+}));
 
 /**
  * Claims where `email` is empty — must be rejected.
  */
-const missingEmailClaimsArb: fc.Arbitrary<GoogleIDTokenClaims> = validClaimsArb.map(
-  claims => ({ ...claims, email: '' })
-);
+const missingEmailClaimsArb: fc.Arbitrary<GoogleIDTokenClaims> = validClaimsArb.map((claims) => ({
+  ...claims,
+  email: '',
+}));
 
 /**
  * String values that are obviously not valid JWTs: they may have < 3 parts,
@@ -66,11 +65,10 @@ const missingEmailClaimsArb: fc.Arbitrary<GoogleIDTokenClaims> = validClaimsArb.
  */
 const invalidTokenStringArb: fc.Arbitrary<string> = fc.oneof(
   fc.constant(''),
-  fc.string({ minLength: 1, maxLength: 20 }).filter(s => !s.includes('.')),
-  fc.tuple(
-    fc.string({ minLength: 1, maxLength: 10 }),
-    fc.string({ minLength: 1, maxLength: 10 })
-  ).map(([a, b]) => `${a}.${b}`), // Only two parts (not a valid JWT)
+  fc.string({ minLength: 1, maxLength: 20 }).filter((s) => !s.includes('.')),
+  fc
+    .tuple(fc.string({ minLength: 1, maxLength: 10 }), fc.string({ minLength: 1, maxLength: 10 }))
+    .map(([a, b]) => `${a}.${b}`), // Only two parts (not a valid JWT)
   fc.constantFrom(
     'not.a.jwt',
     'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.invalid.tampered',
@@ -84,7 +82,6 @@ const invalidTokenStringArb: fc.Arbitrary<string> = fc.oneof(
 // ---------------------------------------------------------------------------
 
 describe('Property 3: ID Token Signature Verification', () => {
-
   /**
    * 3.1 Empty token is always rejected
    *
@@ -112,7 +109,7 @@ describe('Property 3: ID Token Signature Verification', () => {
     it('should reject any clearly invalid token string', async () => {
       await fc.assert(
         fc.asyncProperty(
-          invalidTokenStringArb.filter(s => s.length > 0),
+          invalidTokenStringArb.filter((s) => s.length > 0),
           async (invalidToken) => {
             let threw = false;
             try {
@@ -276,7 +273,7 @@ describe('Property 3: ID Token Signature Verification', () => {
     it('should use the email prefix as the name when name is empty', () => {
       fc.assert(
         fc.property(
-          validClaimsArb.map(c => ({ ...c, name: '' })),
+          validClaimsArb.map((c) => ({ ...c, name: '' })),
           (claims) => {
             const profile = extractUserProfileFromIDToken(claims);
             const expectedName = claims.email.split('@')[0];

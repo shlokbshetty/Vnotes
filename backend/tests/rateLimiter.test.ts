@@ -1,7 +1,7 @@
 /**
  * Rate Limiter Tests
  * Validates rate limiting middleware for auth endpoints
- * 
+ *
  * Requirements: 10.10, 13.8
  */
 
@@ -15,7 +15,7 @@ describe('Rate Limiter Middleware', () => {
 
   beforeEach(() => {
     const ips = ['::ffff:127.0.0.1', '127.0.0.1', '::1'];
-    ips.forEach(ip => {
+    ips.forEach((ip) => {
       (oauthLimiter as any).resetKey?.(ip);
       (logoutLimiter as any).resetKey?.(ip);
     });
@@ -55,9 +55,7 @@ describe('Rate Limiter Middleware', () => {
       }
 
       // 6th request should be rate limited
-      const response = await request(app)
-        .post('/auth/oauth')
-        .send({ code: 'test_code_exceed' });
+      const response = await request(app).post('/auth/oauth').send({ code: 'test_code_exceed' });
 
       expect(response.status).toBe(429);
       expect(response.body.success).toBe(false);
@@ -74,9 +72,7 @@ describe('Rate Limiter Middleware', () => {
       }
 
       // Check last response (rate limited)
-      const response = await request(app)
-        .post('/auth/oauth')
-        .send({ code: 'test_code_check' });
+      const response = await request(app).post('/auth/oauth').send({ code: 'test_code_check' });
 
       expect(response.status).toBe(429);
       expect(response.body.retryAfter).toBeDefined();
@@ -85,9 +81,7 @@ describe('Rate Limiter Middleware', () => {
     });
 
     it('should include RateLimit headers in response', async () => {
-      const response = await request(app)
-        .post('/auth/oauth')
-        .send({ code: 'test_code' });
+      const response = await request(app).post('/auth/oauth').send({ code: 'test_code' });
 
       expect(response.status).toBe(200);
       // Check for rate limit headers
@@ -100,9 +94,7 @@ describe('Rate Limiter Middleware', () => {
   describe('Logout Rate Limiter', () => {
     it('should allow requests within limit (10 per hour)', async () => {
       for (let i = 0; i < 10; i++) {
-        const response = await request(app)
-          .post('/auth/logout')
-          .send();
+        const response = await request(app).post('/auth/logout').send();
 
         expect(response.status).toBe(200);
         expect(response.body.success).toBe(true);
@@ -112,15 +104,11 @@ describe('Rate Limiter Middleware', () => {
     it('should return 429 when rate limit exceeded', async () => {
       // Make 10 requests (at limit)
       for (let i = 0; i < 10; i++) {
-        await request(app)
-          .post('/auth/logout')
-          .send();
+        await request(app).post('/auth/logout').send();
       }
 
       // 11th request should be rate limited
-      const response = await request(app)
-        .post('/auth/logout')
-        .send();
+      const response = await request(app).post('/auth/logout').send();
 
       expect(response.status).toBe(429);
       expect(response.body.success).toBe(false);
@@ -131,15 +119,11 @@ describe('Rate Limiter Middleware', () => {
     it('should include retryAfter in rate limit response', async () => {
       // Exceed rate limit
       for (let i = 0; i < 11; i++) {
-        await request(app)
-          .post('/auth/logout')
-          .send();
+        await request(app).post('/auth/logout').send();
       }
 
       // Check last response (rate limited)
-      const response = await request(app)
-        .post('/auth/logout')
-        .send();
+      const response = await request(app).post('/auth/logout').send();
 
       expect(response.status).toBe(429);
       expect(response.body.retryAfter).toBeDefined();
@@ -150,14 +134,10 @@ describe('Rate Limiter Middleware', () => {
     it('should return 429 with appropriate message for logout', async () => {
       // Exceed logout limit
       for (let i = 0; i < 11; i++) {
-        await request(app)
-          .post('/auth/logout')
-          .send();
+        await request(app).post('/auth/logout').send();
       }
 
-      const response = await request(app)
-        .post('/auth/logout')
-        .send();
+      const response = await request(app).post('/auth/logout').send();
 
       expect(response.status).toBe(429);
       expect(response.body.message).toContain('logout');
@@ -192,9 +172,7 @@ describe('Rate Limiter Middleware', () => {
       let rateLimitedCount = 0;
 
       for (let i = 0; i < 12; i++) {
-        const response = await request(app)
-          .post('/auth/logout')
-          .send();
+        const response = await request(app).post('/auth/logout').send();
 
         if (response.status === 200) {
           successCount++;

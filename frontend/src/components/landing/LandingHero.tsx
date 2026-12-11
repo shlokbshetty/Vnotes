@@ -75,7 +75,9 @@ export default function LandingHero({ isAuthenticated = false }: LandingHeroProp
             Turn spoken thoughts into structured, searchable notes.
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-            Record directly in your browser or upload existing audio and video files. VNotes captures crisp transcripts, links key moments to exact timestamps, and keeps every recording organized in one quiet workspace.
+            Record directly in your browser or upload existing audio and video files. VNotes
+            captures crisp transcripts, links key moments to exact timestamps, and keeps every
+            recording organized in one quiet workspace.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -95,12 +97,18 @@ export default function LandingHero({ isAuthenticated = false }: LandingHeroProp
 
           <dl className="mt-10 grid grid-cols-1 gap-4 border-t border-[var(--border-hairline)] pt-6 text-xs sm:grid-cols-3">
             <div>
-              <dt className="font-mono uppercase tracking-wider text-[var(--ink-muted)]">Formats</dt>
+              <dt className="font-mono uppercase tracking-wider text-[var(--ink-muted)]">
+                Formats
+              </dt>
               <dd className="mt-1 font-medium text-[var(--ink-primary)]">WAV, MP3, M4A, WebM</dd>
             </div>
             <div>
-              <dt className="font-mono uppercase tracking-wider text-[var(--ink-muted)]">Navigation</dt>
-              <dd className="mt-1 font-medium text-[var(--ink-primary)]">Timestamped key moments</dd>
+              <dt className="font-mono uppercase tracking-wider text-[var(--ink-muted)]">
+                Navigation
+              </dt>
+              <dd className="mt-1 font-medium text-[var(--ink-primary)]">
+                Timestamped key moments
+              </dd>
             </div>
             <div>
               <dt className="font-mono uppercase tracking-wider text-[var(--ink-muted)]">Access</dt>

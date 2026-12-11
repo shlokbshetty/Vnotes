@@ -14,7 +14,10 @@ export default function LandingFooter() {
           </p>
         </div>
 
-        <nav className="flex flex-wrap items-center gap-6 text-xs font-medium text-[var(--ink-secondary)]" aria-label="Footer">
+        <nav
+          className="flex flex-wrap items-center gap-6 text-xs font-medium text-[var(--ink-secondary)]"
+          aria-label="Footer"
+        >
           <Link to="/pricing" className="hover:text-[var(--ink-primary)]">
             Pricing
           </Link>
@@ -29,9 +32,7 @@ export default function LandingFooter() {
           </Link>
         </nav>
 
-        <p className="font-mono text-xs text-[var(--ink-muted)]">
-          &copy; 2026 VNotes
-        </p>
+        <p className="font-mono text-xs text-[var(--ink-muted)]">&copy; 2026 VNotes</p>
       </div>
     </footer>
   );

@@ -72,7 +72,10 @@ describe('LandingPage', () => {
     expect(screen.getByText('Authentication')).toBeInTheDocument();
 
     const footer = screen.getByRole('contentinfo');
-    expect(within(footer).getByRole('link', { name: 'Pricing' })).toHaveAttribute('href', '/pricing');
+    expect(within(footer).getByRole('link', { name: 'Pricing' })).toHaveAttribute(
+      'href',
+      '/pricing'
+    );
     expect(within(footer).getByRole('link', { name: 'Help' })).toHaveAttribute('href', '/help');
   });
 });

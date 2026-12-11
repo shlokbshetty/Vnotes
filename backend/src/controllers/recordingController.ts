@@ -27,7 +27,9 @@ const UPLOADS_DIR = path.resolve(__dirname, '../../', config.UPLOADS_DIR);
 function requireUserId(req: Request, res: Response): string | null {
   if (!req.userId) {
     logger.error('UserId missing from authenticated request');
-    res.status(401).json(createErrorResponse('Authentication context missing', 'MISSING_AUTH_CONTEXT'));
+    res
+      .status(401)
+      .json(createErrorResponse('Authentication context missing', 'MISSING_AUTH_CONTEXT'));
     return null;
   }
   return req.userId;
@@ -105,7 +107,11 @@ export const uploadRecording = (req: Request, res: Response) => {
         );
     }
 
-    logger.info('Recording upload started', { filename: req.file.filename, size: req.file.size, userId });
+    logger.info('Recording upload started', {
+      filename: req.file.filename,
+      size: req.file.size,
+      userId,
+    });
 
     const recording = recordingService.createRecording(
       req.file.filename,
@@ -120,9 +126,16 @@ export const uploadRecording = (req: Request, res: Response) => {
 
     return res.status(201).json(createSuccessResponse(savedRecording));
   } catch (error) {
-    return handleControllerError(res, 'Recording upload error', 'Failed to upload recording', 'UPLOAD_ERROR', error, {
-      userId: req.userId,
-    });
+    return handleControllerError(
+      res,
+      'Recording upload error',
+      'Failed to upload recording',
+      'UPLOAD_ERROR',
+      error,
+      {
+        userId: req.userId,
+      }
+    );
   }
 };
 
@@ -137,9 +150,16 @@ export const getRecordings = (req: Request, res: Response) => {
     const recordings = recordingService.getAllRecordings(searchQuery, userId);
     return res.json(createSuccessResponse(recordings));
   } catch (error) {
-    return handleControllerError(res, 'Failed to query recordings', 'Failed to fetch recordings', 'FETCH_ERROR', error, {
-      userId: req.userId,
-    });
+    return handleControllerError(
+      res,
+      'Failed to query recordings',
+      'Failed to fetch recordings',
+      'FETCH_ERROR',
+      error,
+      {
+        userId: req.userId,
+      }
+    );
   }
 };
 
@@ -156,10 +176,17 @@ export const getRecording = (req: Request, res: Response) => {
 
     return res.json(createSuccessResponse(recording));
   } catch (error) {
-    return handleControllerError(res, 'Failed to query recording', 'Failed to fetch recording', 'FETCH_ERROR', error, {
-      recordingId: getParamId(req),
-      userId: req.userId,
-    });
+    return handleControllerError(
+      res,
+      'Failed to query recording',
+      'Failed to fetch recording',
+      'FETCH_ERROR',
+      error,
+      {
+        recordingId: getParamId(req),
+        userId: req.userId,
+      }
+    );
   }
 };
 
@@ -176,7 +203,9 @@ export const streamRecordingMedia = (req: Request, res: Response) => {
     const filePath = path.join(UPLOADS_DIR, safeFilename);
     if (!fs.existsSync(filePath)) {
       logger.warn('Recording media file missing on disk', { id, safeFilename, userId });
-      return res.status(404).json(createErrorResponse('Recording media not found', 'MEDIA_NOT_FOUND'));
+      return res
+        .status(404)
+        .json(createErrorResponse('Recording media not found', 'MEDIA_NOT_FOUND'));
     }
 
     const stat = fs.statSync(filePath);
@@ -200,7 +229,9 @@ export const streamRecordingMedia = (req: Request, res: Response) => {
 
       if (Number.isNaN(start) || Number.isNaN(end) || start > end || start >= fileSize) {
         res.setHeader('Content-Range', `bytes */${fileSize}`);
-        return res.status(416).json(createErrorResponse('Requested range not satisfiable', 'INVALID_RANGE'));
+        return res
+          .status(416)
+          .json(createErrorResponse('Requested range not satisfiable', 'INVALID_RANGE'));
       }
 
       res.status(206);
@@ -214,10 +245,17 @@ export const streamRecordingMedia = (req: Request, res: Response) => {
     res.setHeader('Content-Length', String(fileSize));
     fs.createReadStream(filePath).pipe(res);
   } catch (error) {
-    return handleControllerError(res, 'Failed to stream recording media', 'Failed to stream media', 'STREAM_ERROR', error, {
-      recordingId: getParamId(req),
-      userId: req.userId,
-    });
+    return handleControllerError(
+      res,
+      'Failed to stream recording media',
+      'Failed to stream media',
+      'STREAM_ERROR',
+      error,
+      {
+        recordingId: getParamId(req),
+        userId: req.userId,
+      }
+    );
   }
 };
 
@@ -235,16 +273,25 @@ export const deleteRecording = (req: Request, res: Response) => {
     const deleted = recordingService.deleteRecording(id, UPLOADS_DIR);
     if (!deleted) {
       logger.warn('Recording deletion failed', { id, userId });
-      return res.status(500).json(createErrorResponse('Failed to delete recording', 'DELETE_ERROR'));
+      return res
+        .status(500)
+        .json(createErrorResponse('Failed to delete recording', 'DELETE_ERROR'));
     }
 
     logger.info('Recording deleted successfully', { id, userId });
     return res.json(createSuccessResponse({ message: 'Recording deleted successfully' }));
   } catch (error) {
-    return handleControllerError(res, 'Recording deletion error', 'Failed to delete recording', 'DELETE_ERROR', error, {
-      recordingId: getParamId(req),
-      userId: req.userId,
-    });
+    return handleControllerError(
+      res,
+      'Recording deletion error',
+      'Failed to delete recording',
+      'DELETE_ERROR',
+      error,
+      {
+        recordingId: getParamId(req),
+        userId: req.userId,
+      }
+    );
   }
 };
 
@@ -272,10 +319,17 @@ export const addKeyMoment = (req: Request, res: Response) => {
 
     return res.json(createSuccessResponse(updated));
   } catch (error) {
-    return handleControllerError(res, 'Failed to add key moment', 'Failed to add key moment', 'ERROR', error, {
-      recordingId: getParamId(req),
-      userId: req.userId,
-    });
+    return handleControllerError(
+      res,
+      'Failed to add key moment',
+      'Failed to add key moment',
+      'ERROR',
+      error,
+      {
+        recordingId: getParamId(req),
+        userId: req.userId,
+      }
+    );
   }
 };
 
@@ -303,10 +357,17 @@ export const removeKeyMoment = (req: Request, res: Response) => {
 
     return res.json(createSuccessResponse(updated));
   } catch (error) {
-    return handleControllerError(res, 'Failed to remove key moment', 'Failed to remove key moment', 'ERROR', error, {
-      recordingId: getParamId(req),
-      userId: req.userId,
-    });
+    return handleControllerError(
+      res,
+      'Failed to remove key moment',
+      'Failed to remove key moment',
+      'ERROR',
+      error,
+      {
+        recordingId: getParamId(req),
+        userId: req.userId,
+      }
+    );
   }
 };
 
@@ -322,7 +383,9 @@ export const generateSummary = async (req: Request, res: Response) => {
     if (!recording) return;
 
     if (!recording.transcription) {
-      return res.status(400).json(createErrorResponse('No transcription available', 'NO_TRANSCRIPTION'));
+      return res
+        .status(400)
+        .json(createErrorResponse('No transcription available', 'NO_TRANSCRIPTION'));
     }
 
     const summaryResult = await summaryService.generateSummary(recording.transcription);
@@ -336,10 +399,17 @@ export const generateSummary = async (req: Request, res: Response) => {
     logger.info('Summary generated successfully', { id, userId });
     return res.json(createSuccessResponse(updated));
   } catch (error) {
-    return handleControllerError(res, 'Failed to generate summary', 'Failed to generate summary', 'ERROR', error, {
-      recordingId: getParamId(req),
-      userId: req.userId,
-    });
+    return handleControllerError(
+      res,
+      'Failed to generate summary',
+      'Failed to generate summary',
+      'ERROR',
+      error,
+      {
+        recordingId: getParamId(req),
+        userId: req.userId,
+      }
+    );
   }
 };
 

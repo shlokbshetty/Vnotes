@@ -23,10 +23,10 @@
   justify-content: center;
   width: 36px;
   height: 36px;
-  background-color: #1F2937;
+  background-color: #1f2937;
   border: 1px solid #374151;
   border-radius: 6px;
-  color: #E5E5E5;
+  color: #e5e5e5;
   cursor: pointer;
   font-size: 18px;
   transition: all 150ms ease-out;
@@ -35,8 +35,8 @@
 }
 
 .playback-button:hover:not(:disabled) {
-  background-color: #27364E;
-  border-color: #4B5563;
+  background-color: #27364e;
+  border-color: #4b5563;
   transform: scale(1.05);
 }
 
@@ -45,7 +45,7 @@
 }
 
 .playback-button:focus-visible {
-  outline: 2px solid #3B82F6;
+  outline: 2px solid #3b82f6;
   outline-offset: 2px;
 }
 
@@ -56,14 +56,14 @@
 
 /* RECORD BUTTON - Red */
 .playback-button-record {
-  background-color: #DC2626;
-  border-color: #991B1B;
-  color: #FFFFFF;
+  background-color: #dc2626;
+  border-color: #991b1b;
+  color: #ffffff;
 }
 
 .playback-button-record:hover:not(:disabled) {
-  background-color: #EF4444;
-  border-color: #DC2626;
+  background-color: #ef4444;
+  border-color: #dc2626;
   box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
 }
 
@@ -73,7 +73,8 @@
 }
 
 @keyframes pulse-record {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
   50% {
@@ -83,46 +84,46 @@
 
 /* PLAY/PAUSE BUTTON - Primary */
 .playback-button-play {
-  background-color: #3B82F6;
-  border-color: #1E40AF;
-  color: #FFFFFF;
+  background-color: #3b82f6;
+  border-color: #1e40af;
+  color: #ffffff;
   font-weight: 600;
 }
 
 .playback-button-play:hover:not(:disabled) {
-  background-color: #2563EB;
-  border-color: #1E40AF;
+  background-color: #2563eb;
+  border-color: #1e40af;
   box-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
 }
 
 .playback-button-play:active:not(:disabled) {
-  background-color: #1E40AF;
+  background-color: #1e40af;
 }
 
 /* STOP BUTTON */
 .playback-button-stop {
-  background-color: #6366F1;
-  border-color: #4338CA;
-  color: #FFFFFF;
+  background-color: #6366f1;
+  border-color: #4338ca;
+  color: #ffffff;
 }
 
 .playback-button-stop:hover:not(:disabled) {
-  background-color: #4F46E5;
-  border-color: #4338CA;
+  background-color: #4f46e5;
+  border-color: #4338ca;
   box-shadow: 0 0 12px rgba(99, 102, 241, 0.4);
 }
 
 /* SPLIT/MARK BUTTON */
 .playback-button-split {
   background-color: #374151;
-  border-color: #4B5563;
-  color: #9CA3AF;
+  border-color: #4b5563;
+  color: #9ca3af;
 }
 
 .playback-button-split:hover:not(:disabled) {
-  background-color: #4B5563;
-  border-color: #6B7280;
-  color: #E5E5E5;
+  background-color: #4b5563;
+  border-color: #6b7280;
+  color: #e5e5e5;
 }
 
 .playback-button-split:disabled {

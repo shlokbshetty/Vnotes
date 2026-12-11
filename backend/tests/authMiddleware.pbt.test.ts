@@ -1,10 +1,10 @@
 /**
  * Property-Based Tests for Authentication Middleware
- * 
+ *
  * **Validates: Requirements 7.1, 7.2**
- * 
+ *
  * Tests Property 5: Protected Endpoint Authorization
- * 
+ *
  * FOR ANY request to a protected endpoint:
  * - Requests WITHOUT Authorization header SHALL return 401
  * - Requests WITH invalid tokens SHALL return 401
@@ -36,11 +36,11 @@ function createMockRequest(overrides: any = {}): Request {
 
 function createMockResponse(): Response {
   const res: any = {
-    status: function(code: number) {
+    status: function (code: number) {
       this.statusCode = code;
       return this;
     },
-    json: function(data: any) {
+    json: function (data: any) {
       this.jsonData = data;
       return this;
     },
@@ -64,19 +64,21 @@ function createMockNext() {
  */
 
 // Generate valid bearer token formats
-const validBearerTokenArb = fc.tuple(
-  fc.string({ minLength: 3, maxLength: 10 }),
-  fc.string({ minLength: 3, maxLength: 10 }),
-  fc.emailAddress()
-).map(([googleId, userId, email]) => {
-  const token = authService.generateSessionToken(googleId, userId, email);
-  return { token, googleId, userId, email };
-});
+const validBearerTokenArb = fc
+  .tuple(
+    fc.string({ minLength: 3, maxLength: 10 }),
+    fc.string({ minLength: 3, maxLength: 10 }),
+    fc.emailAddress()
+  )
+  .map(([googleId, userId, email]) => {
+    const token = authService.generateSessionToken(googleId, userId, email);
+    return { token, googleId, userId, email };
+  });
 
 // Generate invalid token strings (malformed JWTs)
 const invalidTokenArb = fc.oneof(
-  fc.string({ minLength: 1, maxLength: 10 }).filter(s => !s.includes('.')), // No dots
-  fc.string({ minLength: 1, maxLength: 30 }).filter(s => (s.match(/\./g) || []).length < 2), // Less than 3 parts
+  fc.string({ minLength: 1, maxLength: 10 }).filter((s) => !s.includes('.')), // No dots
+  fc.string({ minLength: 1, maxLength: 30 }).filter((s) => (s.match(/\./g) || []).length < 2), // Less than 3 parts
   fc.constantFrom(
     'invalid',
     'not.a.jwt',
@@ -101,36 +103,36 @@ const malformedAuthHeaderArb = fc.oneof(
 );
 
 // Generate valid authorization header values (Bearer format)
-const validAuthHeaderArb = fc.tuple(
-  fc.string({ minLength: 3, maxLength: 10 }),
-  fc.string({ minLength: 3, maxLength: 10 }),
-  fc.emailAddress()
-).map(([googleId, userId, email]) => {
-  const token = authService.generateSessionToken(googleId, userId, email);
-  return `Bearer ${token}`;
-});
+const validAuthHeaderArb = fc
+  .tuple(
+    fc.string({ minLength: 3, maxLength: 10 }),
+    fc.string({ minLength: 3, maxLength: 10 }),
+    fc.emailAddress()
+  )
+  .map(([googleId, userId, email]) => {
+    const token = authService.generateSessionToken(googleId, userId, email);
+    return `Bearer ${token}`;
+  });
 
 // Case variations of Bearer
-const bearerCaseVariationsArb = fc.tuple(
-  fc.string({ minLength: 3, maxLength: 10 }),
-  fc.string({ minLength: 3, maxLength: 10 }),
-  fc.emailAddress()
-).map(([googleId, userId, email]) => {
-  const token = authService.generateSessionToken(googleId, userId, email);
-  // Return different case variations
-  return {
-    token,
-    headers: [
-      `Bearer ${token}`,
-      `bearer ${token}`,
-    ]
-  };
-});
-
+const bearerCaseVariationsArb = fc
+  .tuple(
+    fc.string({ minLength: 3, maxLength: 10 }),
+    fc.string({ minLength: 3, maxLength: 10 }),
+    fc.emailAddress()
+  )
+  .map(([googleId, userId, email]) => {
+    const token = authService.generateSessionToken(googleId, userId, email);
+    // Return different case variations
+    return {
+      token,
+      headers: [`Bearer ${token}`, `bearer ${token}`],
+    };
+  });
 
 /**
  * PROPERTY TEST 1: No Authorization Header Always Returns 401
- * 
+ *
  * FOR ANY request without Authorization header,
  * the middleware SHALL return 401 Unauthorized
  */
@@ -170,7 +172,7 @@ describe('Property 5: Protected Endpoint Authorization', () => {
 
   /**
    * PROPERTY TEST 2: Invalid Tokens Always Return 401
-   * 
+   *
    * FOR ANY request with an invalid token (wrong signature, expired, etc.),
    * the middleware SHALL return 401 Unauthorized
    */
@@ -200,7 +202,7 @@ describe('Property 5: Protected Endpoint Authorization', () => {
 
   /**
    * PROPERTY TEST 3: Valid Tokens Always Allow Passage
-   * 
+   *
    * FOR ANY request with a valid session token,
    * the middleware SHALL attach user context and call next()
    */
@@ -231,7 +233,7 @@ describe('Property 5: Protected Endpoint Authorization', () => {
 
   /**
    * PROPERTY TEST 4: Malformed Bearer Tokens Return 400
-   * 
+   *
    * FOR ANY malformed Authorization header (wrong prefix, too many parts, etc.),
    * the middleware SHALL return 400 Bad Request (or 401 for completely empty/undefined)
    */
@@ -267,7 +269,7 @@ describe('Property 5: Protected Endpoint Authorization', () => {
 
   /**
    * PROPERTY TEST 5: Case-Insensitive Bearer Prefix
-   * 
+   *
    * FOR ANY Bearer token with case variations (Bearer, bearer),
    * the middleware SHALL accept and process the token
    */
@@ -302,7 +304,7 @@ describe('Property 5: Protected Endpoint Authorization', () => {
 
   /**
    * PROPERTY TEST 6: Revoked Tokens Return 401
-   * 
+   *
    * FOR ANY revoked session token,
    * the middleware SHALL return 401 Unauthorized
    */
@@ -341,7 +343,7 @@ describe('Property 5: Protected Endpoint Authorization', () => {
 
   /**
    * PROPERTY TEST 7: Error Response Contains Timestamp
-   * 
+   *
    * FOR ANY error response from the middleware,
    * the response SHALL include an ISO 8601 timestamp field
    */
@@ -383,13 +385,13 @@ describe('Property 5: Protected Endpoint Authorization', () => {
 
   /**
    * PROPERTY TEST 8: HTTP Status Code Correctness
-   * 
+   *
    * FOR ANY request to a protected endpoint:
    * - Valid token => No error response (next() called)
    * - Missing header => Always 401
    * - Malformed header => Always 400
    * - Invalid token => Always 401
-   * 
+   *
    * Never return 200 for missing/invalid auth
    */
   describe('5.8 HTTP Status Codes Are Correct', () => {
@@ -445,7 +447,7 @@ describe('Property 5: Protected Endpoint Authorization', () => {
 
   /**
    * PROPERTY TEST 9: User Context Not Leaked on Error
-   * 
+   *
    * FOR ANY request that results in an error response,
    * the request object SHALL NOT have user context attached
    */
@@ -453,14 +455,9 @@ describe('Property 5: Protected Endpoint Authorization', () => {
     it('should not leak user context in error scenarios', () => {
       fc.assert(
         fc.property(
-          fc.oneof(
-            fc.constant({ type: 'missing' }),
-            fc.constant({ type: 'malformed' })
-          ),
+          fc.oneof(fc.constant({ type: 'missing' }), fc.constant({ type: 'malformed' })),
           (scenario) => {
-            const headers = scenario.type === 'malformed' 
-              ? { authorization: 'InvalidFormat' }
-              : {};
+            const headers = scenario.type === 'malformed' ? { authorization: 'InvalidFormat' } : {};
 
             const req = createMockRequest({ headers });
             const res = createMockResponse();
@@ -486,7 +483,7 @@ describe('Property 5: Protected Endpoint Authorization', () => {
 
   /**
    * PROPERTY TEST 10: Authorization Header Correctness
-   * 
+   *
    * FOR ANY valid Bearer token, the middleware SHALL correctly process it
    * and attach all required user context fields
    */

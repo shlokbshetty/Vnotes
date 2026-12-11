@@ -101,7 +101,9 @@ const LibraryPage = () => {
             </div>
           ) : (
             <div className="flex h-full flex-col items-center justify-center text-on-surface-variant font-label-mono p-8 select-none bg-background">
-              <span className="material-symbols-outlined text-4xl mb-3 text-primary opacity-60">graphic_eq</span>
+              <span className="material-symbols-outlined text-4xl mb-3 text-primary opacity-60">
+                graphic_eq
+              </span>
               <span>Select a note from the list to view</span>
             </div>
           )

@@ -92,7 +92,10 @@ const SettingsPage = () => {
           <div className="card card-elevated p-lg space-y-lg mb-xl">
             {/* User Name */}
             <div>
-              <label htmlFor="userName" className="block font-semibold text-sm text-neutral-200 mb-sm">
+              <label
+                htmlFor="userName"
+                className="block font-semibold text-sm text-neutral-200 mb-sm"
+              >
                 User Name
               </label>
               <input
@@ -180,15 +183,21 @@ const SettingsPage = () => {
             </h2>
             <ul className="space-y-sm text-neutral-400 text-sm">
               <li className="flex gap-md">
-                <span aria-hidden="true" className="text-accent-400 flex-shrink-0">&bull;</span>
+                <span aria-hidden="true" className="text-accent-400 flex-shrink-0">
+                  &bull;
+                </span>
                 <span>Your settings are saved locally in your browser</span>
               </li>
               <li className="flex gap-md">
-                <span aria-hidden="true" className="text-accent-400 flex-shrink-0">&bull;</span>
+                <span aria-hidden="true" className="text-accent-400 flex-shrink-0">
+                  &bull;
+                </span>
                 <span>Logging out will clear all your data from this device</span>
               </li>
               <li className="flex gap-md">
-                <span aria-hidden="true" className="text-accent-400 flex-shrink-0">&bull;</span>
+                <span aria-hidden="true" className="text-accent-400 flex-shrink-0">
+                  &bull;
+                </span>
                 <span>Settings are not synced across devices</span>
               </li>
             </ul>

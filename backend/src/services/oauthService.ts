@@ -1,12 +1,12 @@
 /**
  * OAuth Service
- * 
+ *
  * Handles Google OAuth 2.0 token exchange and ID token verification.
  * - Exchanges authorization codes for tokens
  * - Verifies ID token signatures
  * - Extracts user profile data from tokens
  * - Handles OAuth errors
- * 
+ *
  * Requirements: 1.2, 1.3, 2.1, 2.2
  */
 
@@ -54,14 +54,14 @@ export interface VerifiedIDToken {
 
 /**
  * Exchange an authorization code for tokens from Google
- * 
+ *
  * This implements the authorization code flow where:
  * 1. User authenticates with Google and grants permission
  * 2. Google redirects with an authorization code
  * 3. Backend exchanges code for tokens via Google's token endpoint
- * 
+ *
  * Requirements: 1.2, 1.3, 2.1, 2.2
- * 
+ *
  * @param authorizationCode - The authorization code from Google
  * @returns Token exchange response with access_token and id_token
  * @throws Error if token exchange fails
@@ -109,9 +109,7 @@ export async function exchangeAuthorizationCode(
       access_token: tokens.access_token,
       id_token: tokens.id_token,
       token_type: tokens.token_type || 'Bearer',
-      expires_in: tokens.expiry_date
-        ? Math.floor((tokens.expiry_date - Date.now()) / 1000)
-        : 3600,
+      expires_in: tokens.expiry_date ? Math.floor((tokens.expiry_date - Date.now()) / 1000) : 3600,
       scope: tokens.scope,
     };
   } catch (error) {
@@ -129,10 +127,14 @@ export async function exchangeAuthorizationCode(
       // Categorize the error for better error responses
       if (errorMessage.includes('invalid_grant')) {
         // Authorization code is invalid, expired, or already used
-        throw new Error('invalid_grant: Authorization code is invalid or expired', { cause: error });
+        throw new Error('invalid_grant: Authorization code is invalid or expired', {
+          cause: error,
+        });
       } else if (errorMessage.includes('invalid_client')) {
         // OAuth client credentials are invalid
-        logger.error('OAuth client credentials are invalid - check GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET');
+        logger.error(
+          'OAuth client credentials are invalid - check GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET'
+        );
         throw new Error('OAuth configuration error', { cause: error });
       } else if (errorMessage.includes('redirect_uri_mismatch')) {
         // Redirect URI doesn't match configured URI
@@ -154,15 +156,15 @@ export async function exchangeAuthorizationCode(
 
 /**
  * Verify an ID token's signature using Google's public keys
- * 
+ *
  * This validates that:
  * 1. The token was signed by Google (signature verification)
  * 2. The token hasn't been modified (integrity check)
  * 3. The token hasn't expired
  * 4. The token was issued for our application (audience check)
- * 
+ *
  * Requirements: 1.4, 1.5, 1.6
- * 
+ *
  * @param idToken - The ID token to verify
  * @returns Verified token with decoded claims
  * @throws Error if verification fails
@@ -261,15 +263,15 @@ export async function verifyIDTokenSignature(idToken: string): Promise<VerifiedI
 
 /**
  * Extract user profile data from a verified ID token
- * 
+ *
  * Pulls out the user information we need for profile creation:
  * - Google subject ID (unique identifier)
  * - Email address
  * - Full name
  * - Profile picture URL
- * 
+ *
  * Requirements: 1.5
- * 
+ *
  * @param idTokenClaims - The verified ID token claims
  * @returns User profile data extracted from claims
  */
@@ -294,14 +296,14 @@ export function extractUserProfileFromIDToken(idTokenClaims: GoogleIDTokenClaims
 
 /**
  * Complete OAuth token exchange and verification flow
- * 
+ *
  * This is a convenience function that:
  * 1. Exchanges the authorization code for tokens
  * 2. Verifies the ID token signature
  * 3. Extracts user profile data
- * 
+ *
  * This is the main entry point for the OAuth callback handler.
- * 
+ *
  * @param authorizationCode - The authorization code from Google
  * @returns User profile data and tokens
  * @throws Error if any step fails

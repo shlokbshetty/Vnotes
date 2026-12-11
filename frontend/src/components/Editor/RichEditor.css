@@ -42,9 +42,10 @@
   background-color: transparent;
   border: none;
   outline: none;
-  color: #E5E5E5;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
-    'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  color: #e5e5e5;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell',
+    'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
   font-size: 15px;
   line-height: 1.8;
   letter-spacing: 0.3px;
@@ -54,24 +55,26 @@
   word-break: break-word;
   white-space: pre-wrap;
   overflow-wrap: break-word;
-  
+
   /* Remove default browser styling */
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
-  
+
   /* Smooth transitions */
-  transition: color 150ms ease-out, text-shadow 150ms ease-out;
+  transition:
+    color 150ms ease-out,
+    text-shadow 150ms ease-out;
 }
 
 .rich-editor-textarea::placeholder {
-  color: #6B7280;
+  color: #6b7280;
   opacity: 1;
   transition: color 150ms ease-out;
 }
 
 .rich-editor-textarea:focus::placeholder {
-  color: #4B5563;
+  color: #4b5563;
 }
 
 .rich-editor-textarea:focus {
@@ -123,7 +126,7 @@
 }
 
 .rich-editor-container::-webkit-scrollbar-thumb:hover {
-  background: #4B5563;
+  background: #4b5563;
 }
 
 .rich-editor-container {
@@ -134,7 +137,7 @@
 /* Selection styling */
 .rich-editor-textarea::selection {
   background-color: rgba(59, 130, 246, 0.3);
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 /* Ensure proper flex behavior */
