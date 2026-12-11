@@ -9,6 +9,7 @@ import path from 'path';
 import FormData from 'form-data';
 import { logger } from '../utils/logger';
 import { config } from '../config/env';
+import { withRetry } from '../utils/retry';
 
 interface TranscriptionResult {
   text: string;
@@ -36,23 +37,23 @@ class TranscriptionService {
         throw new Error(`Audio file not found: ${filePath}`);
       }
 
-      // Create form data with audio file
-      const formData = new FormData();
-      const fileStream = fs.createReadStream(filePath);
-      formData.append('file', fileStream); // Changed from 'audio' to 'file'
-      formData.append('model_id', 'scribe_v2'); // ElevenLabs speech-to-text model
+      // Call ElevenLabs speech-to-text API with bounded retry for 429/5xx/network failures
+      const response = await withRetry(
+        async () => {
+          const formData = new FormData();
+          const fileStream = fs.createReadStream(filePath);
+          formData.append('file', fileStream);
+          formData.append('model_id', 'scribe_v2');
 
-      // Call ElevenLabs speech-to-text API
-      const response = await axios.post(
-        `${this.ELEVENLABS_BASE_URL}/speech-to-text`,
-        formData,
-        {
-          headers: {
-            ...formData.getHeaders(),
-            'xi-api-key': this.ELEVENLABS_API_KEY
-          },
-          timeout: 120000 // 2 minute timeout for large files
-        }
+          return axios.post(`${this.ELEVENLABS_BASE_URL}/speech-to-text`, formData, {
+            headers: {
+              ...formData.getHeaders(),
+              'xi-api-key': this.ELEVENLABS_API_KEY,
+            },
+            timeout: 120000, // 2 minute timeout for large files
+          });
+        },
+        { retries: 2 }
       );
 
       logger.info('Transcription completed successfully', {

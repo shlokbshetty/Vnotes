@@ -4,6 +4,7 @@ import { ThemeProvider } from './contexts/ThemeContext';
 import { useAuth } from './contexts/authContextStore';
 import ProtectedRoute from './components/ProtectedRoute';
 import RouteFallback from './components/RouteFallback';
+import ErrorBoundary from './components/ErrorBoundary';
 import './index.css';
 import './styles/theme.css';
 import './styles/motion.css';
@@ -49,11 +50,13 @@ export function AppRoutes() {
 
 function App() {
   return (
-    <ThemeProvider>
-      <Router>
-        <AppRoutes />
-      </Router>
-    </ThemeProvider>
+    <ErrorBoundary>
+      <ThemeProvider>
+        <Router>
+          <AppRoutes />
+        </Router>
+      </ThemeProvider>
+    </ErrorBoundary>
   );
 }
 

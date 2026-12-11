@@ -128,4 +128,33 @@ describe('ApiService', () => {
       expect.objectContaining({ method: 'POST' })
     );
   });
+
+  it('retries transient 503 responses on GET requests and surfaces upload error messages', async () => {
+    vi.mocked(globalThis.fetch)
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 503,
+        statusText: 'Service Unavailable',
+        json: async () => ({ message: 'Unavailable' }),
+      } as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ success: true, data: { id: 'r-retry' } }),
+      } as Response);
+
+    const rec = await apiService.getRecording('r-retry');
+    expect(rec).toEqual({ id: 'r-retry' });
+    expect(globalThis.fetch).toHaveBeenCalledTimes(2);
+
+    const badFile = new File(['text'], 'bad.wav', { type: 'audio/wav' });
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce({
+      ok: false,
+      status: 400,
+      statusText: 'Bad Request',
+      json: async () => ({ message: 'Invalid media signature' }),
+    } as Response);
+
+    await expect(apiService.uploadRecording(badFile)).rejects.toThrow('Invalid media signature');
+  });
 });

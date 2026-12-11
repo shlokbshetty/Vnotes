@@ -13,6 +13,25 @@
 import { getGoogleAuthClient } from '../config/oauth';
 import { GoogleIDTokenClaims } from '../types/auth';
 import { logger } from '../utils/logger';
+import { isTransientError, withRetry, withTimeout } from '../utils/retry';
+
+const OAUTH_TIMEOUT_MS = 15_000;
+
+function isRetryableOAuthError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message.toLowerCase() : '';
+  if (
+    message.includes('invalid_grant') ||
+    message.includes('invalid_client') ||
+    message.includes('redirect_uri_mismatch') ||
+    message.includes('invalid signature') ||
+    message.includes('token expired') ||
+    message.includes('invalid audience') ||
+    message.includes('invalid issuer')
+  ) {
+    return false;
+  }
+  return isTransientError(error);
+}
 
 /**
  * Token Exchange Response from Google
@@ -61,9 +80,16 @@ export async function exchangeAuthorizationCode(
     // Get the Google OAuth client
     const client = getGoogleAuthClient();
 
-    // Exchange the authorization code for tokens
-    // getToken() calls Google's token endpoint with the authorization code
-    const { tokens } = await client.getToken(authorizationCode);
+    // Exchange the authorization code for tokens with timeout and transient retry
+    const { tokens } = await withRetry(
+      () =>
+        withTimeout(
+          client.getToken(authorizationCode),
+          OAUTH_TIMEOUT_MS,
+          'Google OAuth token exchange'
+        ),
+      { retries: 2, shouldRetry: isRetryableOAuthError }
+    );
 
     // Validate that we received the expected tokens
     if (!tokens.id_token) {
@@ -153,16 +179,19 @@ export async function verifyIDTokenSignature(idToken: string): Promise<VerifiedI
     // Get the Google OAuth client
     const client = getGoogleAuthClient();
 
-    // Verify the token signature using Google's public keys
-    // getPayload() automatically:
-    // - Fetches Google's public JWKS keys
-    // - Verifies the signature
-    // - Validates expiration
-    // - Validates issuer
-    const ticket = await client.verifyIdToken({
-      idToken,
-      audience: process.env.GOOGLE_OAUTH_CLIENT_ID,
-    });
+    // Verify token signature with timeout and transient retry for JWKS fetches
+    const ticket = await withRetry(
+      () =>
+        withTimeout(
+          client.verifyIdToken({
+            idToken,
+            audience: process.env.GOOGLE_OAUTH_CLIENT_ID,
+          }),
+          OAUTH_TIMEOUT_MS,
+          'Google ID token verification'
+        ),
+      { retries: 2, shouldRetry: isRetryableOAuthError }
+    );
 
     // Extract the claims from the verified token
     const payload = ticket.getPayload();
