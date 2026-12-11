@@ -1,11 +1,13 @@
 # VNotes — Intelligent Voice & Video Knowledge Hub
 
+[![CI](https://github.com/shlokbshetty/Vnotes/actions/workflows/ci.yml/badge.svg)](https://github.com/shlokbshetty/Vnotes/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/shlokbshetty/Vnotes/actions/workflows/codeql.yml/badge.svg)](https://github.com/shlokbshetty/Vnotes/actions/workflows/codeql.yml)
 [![Version](https://img.shields.io/badge/version-1.1.0-6366f1.svg)](docs/CHANGELOG.md)
-[![Node](https://img.shields.io/badge/Node.js-18%2B-339933.svg?logo=node.js)](backend/package.json)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.3-3178c6.svg?logo=typescript)](backend/tsconfig.json)
-[![React](https://img.shields.io/badge/React-18.2-61dafb.svg?logo=react)](frontend/package.json)
-[![Express](https://img.shields.io/badge/Express-4.18-000000.svg?logo=express)](backend/package.json)
-[![Tests](https://img.shields.io/badge/Tests-Vitest%20%2B%20fast--check-10b981.svg)](docs/DEVELOPMENT.md)
+[![Node](https://img.shields.io/badge/Node.js-20%2B-339933.svg?logo=node.js)](backend/package.json)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6.svg?logo=typescript)](backend/tsconfig.json)
+[![React](https://img.shields.io/badge/React-19-61dafb.svg?logo=react)](frontend/package.json)
+[![Express](https://img.shields.io/badge/Express-5-000000.svg?logo=express)](backend/package.json)
+[![Tests](https://img.shields.io/badge/Tests-Vitest%20%2B%20Playwright-10b981.svg)](docs/DEVELOPMENT.md)
 
 **VNotes** is a full-stack voice and video intelligence platform that captures browser-based audio/video recordings or multi-format media uploads (up to 500 MB), generates high-accuracy speech-to-text transcriptions via the **ElevenLabs Scribe v2 API**, and synthesizes structured executive summaries, key takeaways, action items, and timestamped key moments. Secured by **Google OAuth 2.0** (OIDC ID token verification against Google JWKS), stateless **HS256 JWT sessions** with instant JTI/token revocation, and strict per-user tenant isolation, VNotes transforms unstructured spoken meetings and voice notes into searchable, actionable knowledge.
 
