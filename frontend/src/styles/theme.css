@@ -1,11 +1,9 @@
 /* ========================================
-   Obsidian Echo Design System - Theme Variables
+   VNotes Editorial Studio — Unified Theme Variables
    ======================================== */
 
 /**
- * Dark Mode Theme
- * Premium pitch-black background with carefully layered surface levels
- * and accent colors for primary, secondary, and success states
+ * Dark Mode Theme (Obsidian Echo)
  */
 :root[data-theme='dark'],
 :root.dark {
@@ -15,110 +13,139 @@
   --color-success-accent: 109 220 158; /* #6DDC9E - Mint Green */
 
   /* Divider Colors - for glass-edge effect */
-  --color-divider-dark: 255 255 255; /* White dividers in dark mode */
-  --color-divider-light: 0 0 0; /* Black dividers in light mode */
+  --color-divider-dark: 255 255 255;
+  --color-divider-light: 0 0 0;
 
-  /* On-Surface Colors (Text) */
-  --color-on-surface: 229 226 225; /* Light text on dark background */
+  /* On-Surface & Container RGB Tokens */
+  --color-on-surface: 229 226 225;
+  --color-surface-container: 32 31 31;
+  --color-surface-container-high: 42 42 42;
+  --color-surface-container-highest: 53 53 52;
+  --color-base-surface: 10 10 12;
 
-  /* Surface Container Colors */
-  --color-surface-container: 32 31 31; /* #201F1F - Cards/Panels */
-  --color-surface-container-high: 42 42 42; /* #2a2a2a - Active Elements */
-  --color-surface-container-highest: 53 53 52; /* #353534 - Hover */
-
-  /* Base Surface Color */
-  --color-base-surface: 10 10 12; /* #0A0A0C - Base pitch-black */
-
-  /* Semantic Landing & Editorial Tokens (WCAG AA+) */
+  /* Unified Semantic Surface, Ink, Border, Radius & Shadow Tokens */
   --surface-page: #111111;
   --surface-elevated: #1c1b1b;
   --surface-subtle: #201f1f;
+  --surface-hover: #2a2a2a;
+  --surface-overlay: rgba(10, 10, 12, 0.72);
   --ink-primary: #e5e2e1;
   --ink-secondary: #c4c5d6;
   --ink-muted: #b5b7c8;
   --border-hairline: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.22);
   --accent-ink: #b7c4ff;
   --accent-surface: #3e63dd;
   --accent-on-surface: #eeeeff;
+
+  /* Semantic Status Badges */
+  --status-success-bg: rgba(16, 185, 129, 0.14);
+  --status-success-fg: #6ddc9e;
+  --status-warning-bg: rgba(245, 158, 11, 0.14);
+  --status-warning-fg: #fbbf24;
+  --status-error-bg: rgba(239, 68, 68, 0.14);
+  --status-error-fg: #fca5a5;
+  --status-info-bg: rgba(62, 99, 221, 0.16);
+  --status-info-fg: #b7c4ff;
+
+  /* Elevation & Radii */
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.24);
+  --shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.55);
 }
 
 /**
  * Light Mode Theme
- * Off-white base with lighter surface levels and adjusted accent colors
  */
 :root[data-theme='light'],
 :root.light {
-  /* Primary Accent Colors - RGB format for alpha-value support */
-  --color-primary-accent: 183 196 255; /* #B7C4FF - Electric Blue (same as dark) */
-  --color-secondary-accent: 255 186 176; /* #FFBAB0 - Pulse Red (same as dark) */
-  --color-success-accent: 109 220 158; /* #6DDC9E - Mint Green (same as dark) */
-
-  /* Divider Colors - for glass-edge effect */
-  --color-divider-dark: 255 255 255; /* White dividers in dark mode */
-  --color-divider-light: 0 0 0; /* Black dividers in light mode */
-
-  /* On-Surface Colors (Text) */
-  --color-on-surface: 33 33 33; /* Dark text on light background */
-
-  /* Surface Container Colors */
-  --color-surface-container: 232 232 230; /* #E8E8E6 - Cards/Panels */
-  --color-surface-container-high: 224 224 222; /* #E0E0DE - Active Elements */
-  --color-surface-container-highest: 216 216 214; /* #D8D8D6 - Hover */
-
-  /* Base Surface Color */
-  --color-base-surface: 245 245 244; /* #F5F5F4 - Off-white */
-
-  /* Semantic Landing & Editorial Tokens (WCAG AA+) */
-  --surface-page: #f5f5f4;
-  --surface-elevated: #ffffff;
-  --surface-subtle: #eeeeec;
-  --ink-primary: #171717;
-  --ink-secondary: #3f3f46;
-  --ink-muted: #525252;
-  --border-hairline: rgba(23, 23, 23, 0.12);
-  --accent-ink: #1d4ed8;
-  --accent-surface: #1d4ed8;
-  --accent-on-surface: #ffffff;
-}
-
-/* Fallback for browsers that don't support data-theme */
-:root {
-  /* Primary Accent Colors */
   --color-primary-accent: 183 196 255;
   --color-secondary-accent: 255 186 176;
   --color-success-accent: 109 220 158;
 
-  /* Divider Colors */
   --color-divider-dark: 255 255 255;
   --color-divider-light: 0 0 0;
 
-  /* On-Surface Colors */
-  --color-on-surface: 229 226 225;
+  --color-on-surface: 33 33 33;
+  --color-surface-container: 232 232 230;
+  --color-surface-container-high: 224 224 222;
+  --color-surface-container-highest: 216 216 214;
+  --color-base-surface: 245 245 244;
 
-  /* Surface Container Colors */
+  --surface-page: #f5f5f4;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #eeeeec;
+  --surface-hover: #e4e4e2;
+  --surface-overlay: rgba(23, 23, 23, 0.45);
+  --ink-primary: #171717;
+  --ink-secondary: #3f3f46;
+  --ink-muted: #52525b;
+  --border-hairline: rgba(23, 23, 23, 0.12);
+  --border-strong: rgba(23, 23, 23, 0.22);
+  --accent-ink: #1d4ed8;
+  --accent-surface: #1d4ed8;
+  --accent-on-surface: #ffffff;
+
+  --status-success-bg: rgba(16, 185, 129, 0.12);
+  --status-success-fg: #047857;
+  --status-warning-bg: rgba(245, 158, 11, 0.14);
+  --status-warning-fg: #b45309;
+  --status-error-bg: rgba(239, 68, 68, 0.12);
+  --status-error-fg: #b91c1c;
+  --status-info-bg: rgba(29, 78, 216, 0.1);
+  --status-info-fg: #1d4ed8;
+
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --shadow-card: 0 1px 4px rgba(15, 23, 42, 0.06);
+  --shadow-modal: 0 20px 45px rgba(15, 23, 42, 0.2);
+}
+
+/* Fallback before data-theme attribute initializes */
+:root {
+  --color-primary-accent: 183 196 255;
+  --color-secondary-accent: 255 186 176;
+  --color-success-accent: 109 220 158;
+  --color-divider-dark: 255 255 255;
+  --color-divider-light: 0 0 0;
+  --color-on-surface: 229 226 225;
   --color-surface-container: 32 31 31;
   --color-surface-container-high: 42 42 42;
   --color-surface-container-highest: 53 53 52;
-
-  /* Base Surface Color */
   --color-base-surface: 10 10 12;
 
-  /* Semantic Landing & Editorial Tokens fallback */
   --surface-page: #111111;
   --surface-elevated: #1c1b1b;
   --surface-subtle: #201f1f;
+  --surface-hover: #2a2a2a;
+  --surface-overlay: rgba(10, 10, 12, 0.72);
   --ink-primary: #e5e2e1;
   --ink-secondary: #c4c5d6;
   --ink-muted: #b5b7c8;
   --border-hairline: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.22);
   --accent-ink: #b7c4ff;
   --accent-surface: #3e63dd;
   --accent-on-surface: #eeeeff;
-}
 
-/* ========================================
-   Typography System Integration
-   ======================================== */
+  --status-success-bg: rgba(16, 185, 129, 0.14);
+  --status-success-fg: #6ddc9e;
+  --status-warning-bg: rgba(245, 158, 11, 0.14);
+  --status-warning-fg: #fbbf24;
+  --status-error-bg: rgba(239, 68, 68, 0.14);
+  --status-error-fg: #fca5a5;
+  --status-info-bg: rgba(62, 99, 221, 0.16);
+  --status-info-fg: #b7c4ff;
+
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.24);
+  --shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
 
 /* Glass-Edge Divider Styles */
 .dark .glass-edge-divider {
@@ -130,11 +157,7 @@
   border-color: rgba(0, 0, 0, 0.12);
 }
 
-/* ========================================
-   Animation & Motion Utilities
-   ======================================== */
-
-/* Smooth opacity transitions for waveform updates */
+/* Smooth opacity transitions */
 .transition-colors-smooth {
   transition:
     color 200ms ease-in-out,
@@ -154,4 +177,20 @@
 
 .animate-playhead-pulse {
   animation: playhead-pulse 2s infinite;
+}
+
+/* Semantic Skeleton Shimmer */
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.skeleton-shimmer {
+  background-color: var(--surface-subtle);
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
 }
