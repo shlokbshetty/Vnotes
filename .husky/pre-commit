@@ -1,0 +1,2 @@
+npx lint-staged
+npm --prefix backend run test -- tests/env.unit.test.ts tests/retry.unit.test.ts tests/fileUtils.unit.test.ts
