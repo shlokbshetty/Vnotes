@@ -14,28 +14,27 @@ interface Settings {
 
 const SettingsPage = () => {
   const navigate = useNavigate();
-  const [settings, setSettings] = useState<Settings>({
-    userName: '',
-    email: '',
+  const [settings, setSettings] = useState<Settings>(() => {
+    const savedSettings = localStorage.getItem('vnotes_settings');
+    if (!savedSettings) {
+      return { userName: '', email: '' };
+    }
+    try {
+      const parsed = JSON.parse(savedSettings) as Partial<Settings>;
+      return {
+        userName: parsed.userName ?? '',
+        email: parsed.email ?? '',
+      };
+    } catch (error) {
+      console.error('Error parsing settings:', error);
+      return { userName: '', email: '' };
+    }
   });
   const [isSaved, setIsSaved] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const savedSettings = localStorage.getItem('vnotes_settings');
-    if (savedSettings) {
-      try {
-        const parsed = JSON.parse(savedSettings) as Partial<Settings>;
-        setSettings({
-          userName: parsed.userName ?? '',
-          email: parsed.email ?? '',
-        });
-      } catch (error) {
-        console.error('Error parsing settings:', error);
-      }
-    }
-
     return () => {
       if (saveTimerRef.current) {
         clearTimeout(saveTimerRef.current);

@@ -15,7 +15,11 @@ interface TranscriptPanelProps {
 const TranscriptPanel = ({ recording }: TranscriptPanelProps) => {
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [transcriptionError, setTranscriptionError] = useState<string | null>(null);
-  const [currentRecording, setCurrentRecording] = useState<Recording | null>(recording || null);
+  const [transcribedResult, setTranscribedResult] = useState<Recording | null>(null);
+  const currentRecording =
+    transcribedResult && recording && transcribedResult.id === recording.id
+      ? transcribedResult
+      : recording || null;
 
   const handleTranscribe = useCallback(async (target?: Recording | null) => {
     const rec = target !== undefined ? target : currentRecording;
@@ -25,7 +29,7 @@ const TranscriptPanel = ({ recording }: TranscriptPanelProps) => {
       setIsTranscribing(true);
       setTranscriptionError(null);
       const updated = await apiService.transcribeRecording(rec.id);
-      setCurrentRecording(updated);
+      setTranscribedResult(updated);
     } catch (error: unknown) {
       setTranscriptionError(getErrorMessage(error) || 'Failed to transcribe recording');
     } finally {
@@ -34,14 +38,24 @@ const TranscriptPanel = ({ recording }: TranscriptPanelProps) => {
   }, [currentRecording]);
 
   useEffect(() => {
-    setCurrentRecording(recording || null);
-    setTranscriptionError(null);
-    
-    if (recording && !recording.transcription) {
-      handleTranscribe(recording);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [recording?.id, recording?.transcription]);
+    if (!recording || recording.transcription) return;
+    let cancelled = false;
+    apiService
+      .transcribeRecording(recording.id)
+      .then((updated) => {
+        if (!cancelled) {
+          setTranscribedResult(updated);
+        }
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setTranscriptionError(getErrorMessage(error) || 'Failed to transcribe recording');
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [recording]);
 
   const hasTranscription = currentRecording?.transcription && currentRecording.transcription.trim().length > 0;
   const hasSummary = currentRecording?.summary && currentRecording.summary.trim().length > 0;

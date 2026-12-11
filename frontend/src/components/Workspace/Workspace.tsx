@@ -28,10 +28,26 @@ const Workspace: React.FC<WorkspaceProps> = ({
   hideSidebar = false,
   onPanelWidthChange 
 }) => {
-  // State for panel widths
-  const [sidebarWidth, setSidebarWidth] = useState(240);
-  const [listPanelWidth, setListPanelWidth] = useState(300);
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  // State for panel widths initialized from localStorage
+  const [sidebarWidth, setSidebarWidth] = useState(() => {
+    const saved = localStorage.getItem('workspace-sidebar-width');
+    const parsed = saved ? parseInt(saved, 10) : NaN;
+    return Number.isFinite(parsed) ? parsed : 240;
+  });
+  const [listPanelWidth, setListPanelWidth] = useState(() => {
+    const saved = localStorage.getItem('workspace-list-panel-width');
+    const parsed = saved ? parseInt(saved, 10) : NaN;
+    return Number.isFinite(parsed) ? parsed : 300;
+  });
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
+    const saved = localStorage.getItem('workspace-sidebar-collapsed');
+    if (!saved) return false;
+    try {
+      return Boolean(JSON.parse(saved));
+    } catch {
+      return false;
+    }
+  });
   const [isResizing, setIsResizing] = useState<'sidebar' | 'listPanel' | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -43,17 +59,6 @@ const Workspace: React.FC<WorkspaceProps> = ({
   const MAX_SIDEBAR_WIDTH = 400;
   const MIN_LIST_PANEL_WIDTH = 150;
   const MAX_LIST_PANEL_WIDTH = 500;
-
-  // Load panel widths from localStorage on mount
-  useEffect(() => {
-    const savedSidebarWidth = localStorage.getItem('workspace-sidebar-width');
-    const savedListPanelWidth = localStorage.getItem('workspace-list-panel-width');
-    const savedCollapsedState = localStorage.getItem('workspace-sidebar-collapsed');
-
-    if (savedSidebarWidth) setSidebarWidth(parseInt(savedSidebarWidth, 10));
-    if (savedListPanelWidth) setListPanelWidth(parseInt(savedListPanelWidth, 10));
-    if (savedCollapsedState) setIsSidebarCollapsed(JSON.parse(savedCollapsedState));
-  }, []);
 
   // Save panel widths to localStorage when they change
   useEffect(() => {

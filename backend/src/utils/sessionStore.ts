@@ -38,7 +38,7 @@ export function revokeSession(
     logger.info('Session revoked', { userId, tokenIdentifier });
   } catch (error) {
     logger.error('Failed to revoke session', { error });
-    throw new Error('Session revocation failed');
+    throw new Error('Session revocation failed', { cause: error });
   }
 }
 

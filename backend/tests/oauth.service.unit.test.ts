@@ -155,28 +155,20 @@ describe('OAuth Service - User Profile Extraction', () => {
 });
 
 describe('OAuth Service - Authorization Code Exchange', () => {
-  it('should require non-empty authorization code', () => {
-    expect(async () => {
-      await exchangeAuthorizationCode('');
-    }).rejects.toThrow();
+  it('should require non-empty authorization code', async () => {
+    await expect(exchangeAuthorizationCode('')).rejects.toThrow();
   });
 
-  it('should handle missing authorization code', () => {
-    expect(async () => {
-      await exchangeAuthorizationCode('');
-    }).rejects.toThrow('Authorization code is required');
+  it('should handle missing authorization code', async () => {
+    await expect(exchangeAuthorizationCode('')).rejects.toThrow('Authorization code is required');
   });
 
-  it('should reject null authorization code', () => {
-    expect(async () => {
-      await exchangeAuthorizationCode(null as any);
-    }).rejects.toThrow();
+  it('should reject null authorization code', async () => {
+    await expect(exchangeAuthorizationCode(null as unknown as string)).rejects.toThrow();
   });
 
-  it('should reject undefined authorization code', () => {
-    expect(async () => {
-      await exchangeAuthorizationCode(undefined as any);
-    }).rejects.toThrow();
+  it('should reject undefined authorization code', async () => {
+    await expect(exchangeAuthorizationCode(undefined as unknown as string)).rejects.toThrow();
   });
 
   // Note: Full token exchange tests would require:
@@ -187,28 +179,20 @@ describe('OAuth Service - Authorization Code Exchange', () => {
 });
 
 describe('OAuth Service - ID Token Verification', () => {
-  it('should require non-empty ID token', () => {
-    expect(async () => {
-      await verifyIDTokenSignature('');
-    }).rejects.toThrow();
+  it('should require non-empty ID token', async () => {
+    await expect(verifyIDTokenSignature('')).rejects.toThrow();
   });
 
-  it('should handle missing ID token', () => {
-    expect(async () => {
-      await verifyIDTokenSignature('');
-    }).rejects.toThrow('ID token is required');
+  it('should handle missing ID token', async () => {
+    await expect(verifyIDTokenSignature('')).rejects.toThrow('ID token is required');
   });
 
-  it('should reject null ID token', () => {
-    expect(async () => {
-      await verifyIDTokenSignature(null as any);
-    }).rejects.toThrow();
+  it('should reject null ID token', async () => {
+    await expect(verifyIDTokenSignature(null as unknown as string)).rejects.toThrow();
   });
 
-  it('should reject undefined ID token', () => {
-    expect(async () => {
-      await verifyIDTokenSignature(undefined as any);
-    }).rejects.toThrow();
+  it('should reject undefined ID token', async () => {
+    await expect(verifyIDTokenSignature(undefined as unknown as string)).rejects.toThrow();
   });
 
   // Note: Full ID token verification tests would require:

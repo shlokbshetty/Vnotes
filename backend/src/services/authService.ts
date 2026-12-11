@@ -54,7 +54,7 @@ export function generateSessionToken(
     return token;
   } catch (error) {
     logger.error('Failed to generate session token', { error });
-    throw new Error('Session token generation failed');
+    throw new Error('Session token generation failed', { cause: error });
   }
 }
 

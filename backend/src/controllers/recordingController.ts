@@ -30,6 +30,11 @@ function requireUserId(req: Request, res: Response): string | null {
   return req.userId;
 }
 
+function getParamId(req: Request): string {
+  const raw = req.params.id;
+  return Array.isArray(raw) ? raw[0] : raw;
+}
+
 function findAuthorizedRecording(id: string, userId: string, res: Response): Recording | null {
   const recording = recordingService.getRecordingById(id);
   if (!recording) {
@@ -117,7 +122,7 @@ export const getRecording = (req: Request, res: Response) => {
     const userId = requireUserId(req, res);
     if (!userId) return;
 
-    const { id } = req.params;
+    const id = getParamId(req);
     logger.info('Fetching recording', { id, userId });
 
     const recording = findAuthorizedRecording(id, userId, res);
@@ -126,7 +131,7 @@ export const getRecording = (req: Request, res: Response) => {
     return res.json(createSuccessResponse(recording));
   } catch (error) {
     return handleControllerError(res, 'Failed to query recording', 'Failed to fetch recording', 'FETCH_ERROR', error, {
-      recordingId: req.params.id,
+      recordingId: getParamId(req),
       userId: req.userId,
     });
   }
@@ -137,7 +142,7 @@ export const deleteRecording = (req: Request, res: Response) => {
     const userId = requireUserId(req, res);
     if (!userId) return;
 
-    const { id } = req.params;
+    const id = getParamId(req);
     logger.info('Deleting recording', { id, userId });
 
     const recording = findAuthorizedRecording(id, userId, res);
@@ -153,7 +158,7 @@ export const deleteRecording = (req: Request, res: Response) => {
     return res.json(createSuccessResponse({ message: 'Recording deleted successfully' }));
   } catch (error) {
     return handleControllerError(res, 'Recording deletion error', 'Failed to delete recording', 'DELETE_ERROR', error, {
-      recordingId: req.params.id,
+      recordingId: getParamId(req),
       userId: req.userId,
     });
   }
@@ -164,7 +169,7 @@ export const addKeyMoment = (req: Request, res: Response) => {
     const userId = requireUserId(req, res);
     if (!userId) return;
 
-    const { id } = req.params;
+    const id = getParamId(req);
     const { time, label } = req.body;
 
     if (!time || !label) {
@@ -184,7 +189,7 @@ export const addKeyMoment = (req: Request, res: Response) => {
     return res.json(createSuccessResponse(updated));
   } catch (error) {
     return handleControllerError(res, 'Failed to add key moment', 'Failed to add key moment', 'ERROR', error, {
-      recordingId: req.params.id,
+      recordingId: getParamId(req),
       userId: req.userId,
     });
   }
@@ -195,7 +200,7 @@ export const removeKeyMoment = (req: Request, res: Response) => {
     const userId = requireUserId(req, res);
     if (!userId) return;
 
-    const { id } = req.params;
+    const id = getParamId(req);
     const { time } = req.body;
 
     if (!time) {
@@ -215,7 +220,7 @@ export const removeKeyMoment = (req: Request, res: Response) => {
     return res.json(createSuccessResponse(updated));
   } catch (error) {
     return handleControllerError(res, 'Failed to remove key moment', 'Failed to remove key moment', 'ERROR', error, {
-      recordingId: req.params.id,
+      recordingId: getParamId(req),
       userId: req.userId,
     });
   }
@@ -226,7 +231,7 @@ export const generateSummary = async (req: Request, res: Response) => {
     const userId = requireUserId(req, res);
     if (!userId) return;
 
-    const { id } = req.params;
+    const id = getParamId(req);
     logger.info('Generating summary', { id, userId });
 
     const recording = findAuthorizedRecording(id, userId, res);
@@ -248,7 +253,7 @@ export const generateSummary = async (req: Request, res: Response) => {
     return res.json(createSuccessResponse(updated));
   } catch (error) {
     return handleControllerError(res, 'Failed to generate summary', 'Failed to generate summary', 'ERROR', error, {
-      recordingId: req.params.id,
+      recordingId: getParamId(req),
       userId: req.userId,
     });
   }
@@ -259,7 +264,7 @@ export const transcribeRecording = async (req: Request, res: Response) => {
     const userId = requireUserId(req, res);
     if (!userId) return;
 
-    const { id } = req.params;
+    const id = getParamId(req);
     logger.info('Transcribing recording', { id, userId });
 
     const recording = findAuthorizedRecording(id, userId, res);
@@ -279,7 +284,7 @@ export const transcribeRecording = async (req: Request, res: Response) => {
       'ERROR',
       error,
       {
-        recordingId: req.params.id,
+        recordingId: getParamId(req),
         userId: req.userId,
       }
     );

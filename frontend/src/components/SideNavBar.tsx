@@ -30,7 +30,8 @@ function getInitials(name: string): string {
 export default function SideNavBar() {
   const location = useLocation();
   const { user } = useAuth();
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerPath, setDrawerPath] = useState<string | null>(null);
+  const drawerOpen = drawerPath === location.pathname;
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia(DESKTOP_BREAKPOINT).matches : true
   );
@@ -40,16 +41,12 @@ export default function SideNavBar() {
     const onChange = (event: MediaQueryListEvent) => {
       setIsDesktop(event.matches);
       if (event.matches) {
-        setDrawerOpen(false);
+        setDrawerPath(null);
       }
     };
     media.addEventListener('change', onChange);
     return () => media.removeEventListener('change', onChange);
   }, []);
-
-  useEffect(() => {
-    setDrawerOpen(false);
-  }, [location.pathname]);
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -217,7 +214,7 @@ export default function SideNavBar() {
         className="fixed left-4 top-4 z-40 flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-surface-container-low text-on-surface"
         aria-label={drawerOpen ? 'Close navigation menu' : 'Open navigation menu'}
         aria-expanded={drawerOpen}
-        onClick={() => setDrawerOpen((open) => !open)}
+        onClick={() => setDrawerPath((current) => (current === location.pathname ? null : location.pathname))}
       >
         <span className="material-symbols-outlined">{drawerOpen ? 'close' : 'menu'}</span>
       </button>
@@ -228,7 +225,7 @@ export default function SideNavBar() {
           data-testid="side-nav-backdrop"
           className="fixed inset-0 z-40 bg-black/50"
           aria-label="Close navigation menu"
-          onClick={() => setDrawerOpen(false)}
+          onClick={() => setDrawerPath(null)}
         />
       )}
 

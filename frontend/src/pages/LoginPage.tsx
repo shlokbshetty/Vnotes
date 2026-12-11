@@ -10,12 +10,12 @@ const SESSION_EXPIRED_MESSAGE_KEY = 'vnotes_session_expired_message';
 const LoginPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sessionNotice, setSessionNotice] = useState<string | null>(null);
+  const [sessionNotice] = useState<string | null>(() =>
+    localStorage.getItem(SESSION_EXPIRED_MESSAGE_KEY)
+  );
 
   useEffect(() => {
-    const expiredMessage = localStorage.getItem(SESSION_EXPIRED_MESSAGE_KEY);
-    if (expiredMessage) {
-      setSessionNotice(expiredMessage);
+    if (localStorage.getItem(SESSION_EXPIRED_MESSAGE_KEY)) {
       localStorage.removeItem(SESSION_EXPIRED_MESSAGE_KEY);
     }
   }, []);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo } from 'react';
 import './RecordingDock.css';
 
 interface RecordingDockProps {
@@ -8,6 +8,10 @@ interface RecordingDockProps {
   onRecord?: () => void;
   onStop?: () => void;
 }
+
+const DEFAULT_DOCK_WAVEFORM = [
+  28, 46, 68, 52, 84, 74, 42, 60, 92, 54, 38, 70, 88, 64, 48, 76, 58, 40, 66, 36,
+];
 
 /**
  * Recording Dock Component
@@ -29,23 +33,14 @@ const RecordingDock: React.FC<RecordingDockProps> = ({
   onRecord,
   onStop,
 }) => {
-  const [formattedTime, setFormattedTime] = useState('00:00:00');
-
-  useEffect(() => {
+  const formattedTime = useMemo(() => {
     const hours = Math.floor(recordingTime / 3600);
     const minutes = Math.floor((recordingTime % 3600) / 60);
     const seconds = Math.floor(recordingTime % 60);
-
-    const formatted = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-    setFormattedTime(formatted);
+    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
   }, [recordingTime]);
 
-  // Generate mock waveform if none provided
-  const generateMockWaveform = (): number[] => {
-    return Array.from({ length: 20 }, () => Math.random() * 100);
-  };
-
-  const bars = waveformBars.length > 0 ? waveformBars : generateMockWaveform();
+  const bars = waveformBars.length > 0 ? waveformBars : DEFAULT_DOCK_WAVEFORM;
 
   if (!isRecording) {
     return null; // Don't show dock when not recording

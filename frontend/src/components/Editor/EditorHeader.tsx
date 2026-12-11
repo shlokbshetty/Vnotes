@@ -33,10 +33,6 @@ const EditorHeader: React.FC<EditorHeaderProps> = ({
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    setLocalTitle(title);
-  }, [title]);
-
-  useEffect(() => {
     if (isEditingLocal && titleRef.current) {
       titleRef.current.focus();
       // Move cursor to end of text
@@ -83,13 +79,19 @@ const EditorHeader: React.FC<EditorHeaderProps> = ({
           onBlur={handleTitleBlur}
           onKeyDown={handleTitleKeyDown}
           onInput={handleTitleInput}
-          onClick={() => setIsEditingLocal(true)}
-          onDoubleClick={() => setIsEditingLocal(true)}
+          onClick={() => {
+            setLocalTitle(title);
+            setIsEditingLocal(true);
+          }}
+          onDoubleClick={() => {
+            setLocalTitle(title);
+            setIsEditingLocal(true);
+          }}
           role="textbox"
           aria-label="Note title"
           aria-multiline="false"
         >
-          {localTitle}
+          {isEditingLocal ? localTitle : title}
         </h1>
       </div>
 

@@ -25,8 +25,31 @@ const PricingPage = () => {
   }, []);
 
   useEffect(() => {
-    loadPricing();
-  }, [loadPricing]);
+    let cancelled = false;
+    apiService
+      .getPricing()
+      .then((response) => {
+        if (!cancelled) {
+          setData(response);
+          setError(null);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setError('Could not load pricing data. Please try again.');
+          setData(null);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   if (loading) {
     return (

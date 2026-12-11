@@ -36,11 +36,6 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
   const [editingTitle, setEditingTitle] = useState(false);
   const [localTitle, setLocalTitle] = useState(recording.title);
 
-  // Sync title with prop
-  React.useEffect(() => {
-    setLocalTitle(recording.title);
-  }, [recording.title]);
-
   const waveformHeights = useMemo(() => {
     return generateWaveformHeights(recording.id, 120);
   }, [recording.id]);
@@ -163,7 +158,10 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
                 />
               ) : (
                 <h1 
-                  onClick={() => setEditingTitle(true)}
+                  onClick={() => {
+                    setLocalTitle(recording.title);
+                    setEditingTitle(true);
+                  }}
                   className="text-headline-lg font-headline-lg text-on-surface mb-2 truncate cursor-pointer hover:text-primary transition-colors flex items-center gap-2 group"
                 >
                   {recording.title}

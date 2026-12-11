@@ -31,11 +31,6 @@ const RecordingPage = () => {
   const [selectedRecordingId, setSelectedRecordingId] = useState<string | undefined>();
   const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [recordingTime, setRecordingTime] = useState(time);
-
-  useEffect(() => {
-    setRecordingTime(time);
-  }, [time]);
 
   useEffect(() => {
     fetchRecordings();
@@ -171,7 +166,7 @@ const RecordingPage = () => {
       {isRecording && (
         <RecordingDock
           isRecording={isRecording}
-          recordingTime={recordingTime}
+          recordingTime={time}
           onRecord={handleToggleRecording}
           onStop={handleToggleRecording}
         />

@@ -104,25 +104,25 @@ export async function exchangeAuthorizationCode(
       // Categorize the error for better error responses
       if (errorMessage.includes('invalid_grant')) {
         // Authorization code is invalid, expired, or already used
-        throw new Error('invalid_grant: Authorization code is invalid or expired');
+        throw new Error('invalid_grant: Authorization code is invalid or expired', { cause: error });
       } else if (errorMessage.includes('invalid_client')) {
         // OAuth client credentials are invalid
         logger.error('OAuth client credentials are invalid - check GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET');
-        throw new Error('OAuth configuration error');
+        throw new Error('OAuth configuration error', { cause: error });
       } else if (errorMessage.includes('redirect_uri_mismatch')) {
         // Redirect URI doesn't match configured URI
         logger.error('Redirect URI mismatch - check GOOGLE_OAUTH_CALLBACK_URI configuration');
-        throw new Error('OAuth configuration error');
+        throw new Error('OAuth configuration error', { cause: error });
       } else if (errorMessage.includes('Network')) {
         // Network error communicating with Google
-        throw new Error('network_error: Failed to reach Google OAuth service');
+        throw new Error('network_error: Failed to reach Google OAuth service', { cause: error });
       } else {
         // Generic token exchange error
-        throw new Error(`Token exchange failed: ${errorMessage}`);
+        throw new Error(`Token exchange failed: ${errorMessage}`, { cause: error });
       }
     } else {
       logger.error('Unexpected error during token exchange', { error });
-      throw new Error('Token exchange failed: Unknown error');
+      throw new Error('Token exchange failed: Unknown error', { cause: error });
     }
   }
 }
@@ -213,20 +213,20 @@ export async function verifyIDTokenSignature(idToken: string): Promise<VerifiedI
 
       // Categorize the error for better error responses
       if (errorMessage.includes('invalid signature')) {
-        throw new Error('invalid_signature: Token signature verification failed');
+        throw new Error('invalid_signature: Token signature verification failed', { cause: error });
       } else if (errorMessage.includes('Token expired')) {
-        throw new Error('token_expired: ID token has expired');
+        throw new Error('token_expired: ID token has expired', { cause: error });
       } else if (errorMessage.includes('invalid audience')) {
         logger.error('ID token audience mismatch - check GOOGLE_OAUTH_CLIENT_ID configuration');
-        throw new Error('invalid_audience: Token audience does not match');
+        throw new Error('invalid_audience: Token audience does not match', { cause: error });
       } else if (errorMessage.includes('invalid issuer')) {
-        throw new Error('invalid_issuer: Token issuer is invalid');
+        throw new Error('invalid_issuer: Token issuer is invalid', { cause: error });
       } else {
         throw error;
       }
     } else {
       logger.error('Unexpected error during ID token verification', { error });
-      throw new Error('ID token verification failed: Unknown error');
+      throw new Error('ID token verification failed: Unknown error', { cause: error });
     }
   }
 }

@@ -50,7 +50,7 @@ export function AppRoutes() {
 function App() {
   return (
     <ThemeProvider>
-      <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <Router>
         <AppRoutes />
       </Router>
     </ThemeProvider>
