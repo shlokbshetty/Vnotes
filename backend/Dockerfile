@@ -1,41 +1,37 @@
-# Build stage
-FROM node:18-alpine AS builder
+# Stage 1: Compile TypeScript backend
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 
-# Copy package files
 COPY package*.json ./
-
-# Install dependencies
 RUN npm ci
 
-# Copy source code
-COPY . .
-
-# Build TypeScript
+COPY tsconfig.json ./
+COPY src ./src
 RUN npm run build
 
-# Production stage
-FROM node:18-alpine
+# Stage 2: Minimal hardened production runtime
+FROM node:22-alpine
 
 WORKDIR /app
 
-# Install only production dependencies
-COPY package*.json ./
-RUN npm ci --only=production
+ENV NODE_ENV=production \
+    PORT=3001 \
+    DATABASE_PATH=/app/data/vnotes.sqlite \
+    UPLOADS_DIR=/app/uploads
 
-# Copy built application from builder
+COPY package*.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+
 COPY --from=builder /app/dist ./dist
 
-# Create uploads directory
-RUN mkdir -p uploads
+RUN mkdir -p /app/uploads /app/data && chown -R node:node /app
 
-# Expose port
+USER node
+
 EXPOSE 3001
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node -e "require('http').get('http://localhost:3001/health', (r) => {if (r.statusCode !== 200) throw new Error(r.statusCode)})"
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:3001/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
 
-# Start application
 CMD ["node", "dist/server.js"]
