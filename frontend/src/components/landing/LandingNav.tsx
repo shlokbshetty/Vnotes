@@ -57,6 +57,12 @@ export default function LandingNav() {
           >
             Pricing
           </Link>
+          <Link
+            to="/about"
+            className="text-sm font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)]"
+          >
+            About
+          </Link>
         </nav>
 
         {/* Actions */}
@@ -66,7 +72,7 @@ export default function LandingNav() {
           <div className="hidden items-center gap-3 sm:flex">
             {isAuthenticated ? (
               <Link
-                to="/library"
+                to="/dashboard"
                 className="rounded-lg bg-[var(--accent-surface)] px-4 py-2 text-sm font-semibold text-[var(--accent-on-surface)] transition-opacity hover:opacity-90"
               >
                 Open workspace
@@ -152,10 +158,17 @@ export default function LandingNav() {
             >
               Pricing
             </Link>
+            <Link
+              to="/about"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-1.5 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+            >
+              About
+            </Link>
             <div className="mt-2 flex flex-col gap-2 border-t border-[var(--border-hairline)] pt-3">
               {isAuthenticated ? (
                 <Link
-                  to="/library"
+                  to="/dashboard"
                   onClick={() => setMobileMenuOpen(false)}
                   className="rounded-lg bg-[var(--accent-surface)] px-4 py-2 text-center text-sm font-semibold text-[var(--accent-on-surface)]"
                 >

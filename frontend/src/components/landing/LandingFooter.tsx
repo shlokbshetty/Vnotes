@@ -18,14 +18,20 @@ export default function LandingFooter() {
           className="flex flex-wrap items-center gap-6 text-xs font-medium text-[var(--ink-secondary)]"
           aria-label="Footer"
         >
+          <Link to="/about" className="hover:text-[var(--ink-primary)]">
+            About
+          </Link>
           <Link to="/pricing" className="hover:text-[var(--ink-primary)]">
             Pricing
           </Link>
           <Link to="/login" className="hover:text-[var(--ink-primary)]">
             Sign in
           </Link>
-          <Link to="/library" className="hover:text-[var(--ink-primary)]">
-            Library
+          <Link to="/privacy" className="hover:text-[var(--ink-primary)]">
+            Privacy
+          </Link>
+          <Link to="/terms" className="hover:text-[var(--ink-primary)]">
+            Terms
           </Link>
           <Link to="/help" className="hover:text-[var(--ink-primary)]">
             Help
