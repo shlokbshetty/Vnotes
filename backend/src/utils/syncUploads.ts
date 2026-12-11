@@ -1,17 +1,17 @@
 /**
  * Sync Uploads with Metadata
- * Ensures all files in uploads folder are tracked in recordings.json
+ * Ensures files in the configured uploads folder are tracked in SQLite metadata.
  */
 
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import { config } from '../config/env';
 import { logger } from './logger';
 import { getMimeType, isVideoFile } from './fileUtils';
 import { recordingService, Recording } from '../services/recordingService';
 
-const UPLOADS_DIR = path.join(__dirname, '../../uploads');
-const RECORDINGS_FILE = path.join(__dirname, '../data/recordings.json');
+const UPLOADS_DIR = path.resolve(__dirname, '../../', config.UPLOADS_DIR);
 
 export const syncUploadsWithMetadata = () => {
   try {
@@ -21,15 +21,6 @@ export const syncUploadsWithMetadata = () => {
       fs.mkdirSync(UPLOADS_DIR, { recursive: true });
       logger.info('Created uploads directory');
       return;
-    }
-
-    const recordingsDir = path.dirname(RECORDINGS_FILE);
-    if (!fs.existsSync(recordingsDir)) {
-      fs.mkdirSync(recordingsDir, { recursive: true });
-    }
-    if (!fs.existsSync(RECORDINGS_FILE)) {
-      fs.writeFileSync(RECORDINGS_FILE, JSON.stringify([], null, 2));
-      logger.info('Created recordings.json');
     }
 
     const recordings = recordingService.getAllRecordings();

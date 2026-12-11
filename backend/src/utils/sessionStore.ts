@@ -1,36 +1,34 @@
 /**
  * Session Store Utility
- *
- * In-memory session management for tracking revoked tokens.
- * Allows immediate invalidation of sessions on logout.
- *
- * Note: In production, consider using Redis or a persistent store
- * for scalability across multiple server instances.
+ * Persistent SQLite-backed session revocation tracking.
+ * Allows immediate invalidation of sessions on logout across restarts.
  */
 
+import { getDb } from '../db/database';
 import { RevokedSessionEntry } from '../types/auth';
 import { logger } from './logger';
 
-// In-memory store of revoked sessions
-// Key: token (or token identifier), Value: revocation info
-const revokedSessions: Map<string, RevokedSessionEntry> = new Map();
+interface RevokedSessionRow {
+  token_id: string;
+  user_id: string;
+  expires_at: string;
+  revoked_at: string;
+}
 
 /**
- * Add a token to the revocation list
- *
- * @param tokenIdentifier - Unique identifier for the token (can be jti claim or token hash)
- * @param userId - User ID who owned the token
- * @param expiresAt - When the token expires (used for cleanup)
+ * Add a token to the persistent revocation list.
  */
-export function revokeSession(tokenIdentifier: string, userId: string, expiresAt: string): void {
+export function revokeSession(tokenIdentifier: string, userId: string, expiresAt?: string): void {
   try {
-    const entry: RevokedSessionEntry = {
-      revoked_at: new Date().toISOString(),
-      user_id: userId,
-      expires_at: expiresAt,
-    };
+    const db = getDb();
+    const safeExpiresAt = expiresAt || new Date(Date.now() + 86400 * 1000).toISOString();
+    const revokedAt = new Date().toISOString();
 
-    revokedSessions.set(tokenIdentifier, entry);
+    db.prepare(
+      `INSERT OR REPLACE INTO revoked_sessions (token_id, user_id, expires_at, revoked_at)
+       VALUES (?, ?, ?, ?)`
+    ).run(tokenIdentifier, userId, safeExpiresAt, revokedAt);
+
     logger.info('Session revoked', { userId, tokenIdentifier });
   } catch (error) {
     logger.error('Failed to revoke session', { error });
@@ -39,48 +37,64 @@ export function revokeSession(tokenIdentifier: string, userId: string, expiresAt
 }
 
 /**
- * Check if a token has been revoked
- *
- * @param tokenIdentifier - Token identifier to check
- * @returns True if token is revoked, false otherwise
+ * Check if a token has been revoked.
  */
 export function isSessionRevoked(tokenIdentifier: string): boolean {
-  return revokedSessions.has(tokenIdentifier);
+  const db = getDb();
+  const row = db
+    .prepare('SELECT token_id FROM revoked_sessions WHERE token_id = ?')
+    .get(tokenIdentifier);
+  return row !== undefined;
 }
 
 /**
- * Get revocation details for a token
- *
- * @param tokenIdentifier - Token identifier to look up
- * @returns Revocation details if revoked, undefined otherwise
+ * Get revocation details for a token.
  */
 export function getRevocationDetails(tokenIdentifier: string): RevokedSessionEntry | undefined {
-  return revokedSessions.get(tokenIdentifier);
+  const db = getDb();
+  const row = db
+    .prepare(
+      'SELECT token_id, user_id, expires_at, revoked_at FROM revoked_sessions WHERE token_id = ?'
+    )
+    .get(tokenIdentifier) as RevokedSessionRow | undefined;
+
+  if (!row) {
+    return undefined;
+  }
+
+  return {
+    revoked_at: row.revoked_at,
+    user_id: row.user_id,
+    expires_at: row.expires_at,
+  };
 }
 
 /**
- * Remove a token from the revocation list (cleanup after expiration)
- *
- * @param tokenIdentifier - Token identifier to remove
+ * Remove a token from the revocation list.
  */
 export function removeRevokedSession(tokenIdentifier: string): void {
-  revokedSessions.delete(tokenIdentifier);
+  const db = getDb();
+  db.prepare('DELETE FROM revoked_sessions WHERE token_id = ?').run(tokenIdentifier);
   logger.debug('Revoked session removed from store', { tokenIdentifier });
 }
 
 /**
- * Clean up expired revoked sessions
- * Removes entries where expiration time has passed
- *
- * @returns Number of sessions cleaned up
+ * Clean up expired revoked sessions.
  */
 export function cleanupExpiredRevocations(): number {
+  const db = getDb();
   const now = new Date();
-  let cleanedCount = 0;
+  const rows = db.prepare('SELECT token_id, expires_at FROM revoked_sessions').all() as Array<{
+    token_id: string;
+    expires_at: string;
+  }>;
 
-  for (const [tokenId, entry] of revokedSessions.entries()) {
-    if (new Date(entry.expires_at) < now) {
-      revokedSessions.delete(tokenId);
+  let cleanedCount = 0;
+  const delStmt = db.prepare('DELETE FROM revoked_sessions WHERE token_id = ?');
+
+  for (const row of rows) {
+    if (new Date(row.expires_at) < now) {
+      delStmt.run(row.token_id);
       cleanedCount++;
     }
   }
@@ -93,46 +107,45 @@ export function cleanupExpiredRevocations(): number {
 }
 
 /**
- * Get current size of revoked sessions store
- * Useful for monitoring and debugging
- *
- * @returns Number of revoked sessions in store
+ * Get current count of revoked sessions in store.
  */
 export function getStoreSize(): number {
-  return revokedSessions.size;
+  const db = getDb();
+  const row = db.prepare('SELECT COUNT(*) AS cnt FROM revoked_sessions').get() as { cnt: number };
+  return row?.cnt ?? 0;
 }
 
 /**
- * Clear all revoked sessions (use with caution)
- * Typically only used for testing or manual maintenance
+ * Clear all revoked sessions (for testing or manual maintenance).
  */
 export function clearAllSessions(): void {
-  const count = revokedSessions.size;
-  revokedSessions.clear();
+  const db = getDb();
+  const count = getStoreSize();
+  db.prepare('DELETE FROM revoked_sessions').run();
   logger.warn('All revoked sessions cleared', { count });
 }
 
 /**
- * Get all revoked sessions (for debugging/monitoring)
- *
- * @returns Array of all revoked session entries
+ * Get all revoked sessions.
  */
 export function getAllRevokedSessions(): Array<{ tokenId: string; details: RevokedSessionEntry }> {
-  const sessions: Array<{ tokenId: string; details: RevokedSessionEntry }> = [];
+  const db = getDb();
+  const rows = db
+    .prepare('SELECT token_id, user_id, expires_at, revoked_at FROM revoked_sessions')
+    .all() as unknown as RevokedSessionRow[];
 
-  for (const [tokenId, details] of revokedSessions.entries()) {
-    sessions.push({ tokenId, details });
-  }
-
-  return sessions;
+  return rows.map((row) => ({
+    tokenId: row.token_id,
+    details: {
+      revoked_at: row.revoked_at,
+      user_id: row.user_id,
+      expires_at: row.expires_at,
+    },
+  }));
 }
 
 /**
- * Start periodic cleanup of expired sessions (optional)
- * Runs cleanup every hour by default
- *
- * @param intervalMs - How often to run cleanup in milliseconds (default: 3600000 = 1 hour)
- * @returns Interval ID (can be used with clearInterval to stop cleanup)
+ * Start periodic cleanup of expired sessions.
  */
 export function startPeriodicCleanup(intervalMs: number = 3600000): NodeJS.Timer {
   logger.info('Starting periodic session cleanup', { intervalMs });

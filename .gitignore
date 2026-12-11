@@ -58,6 +58,9 @@ backend/uploads/*
 # Data files (keep .gitkeep)
 backend/src/data/*
 !backend/src/data/.gitkeep
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
 
 # Agents and AI tool configurations
 .agent/

@@ -21,6 +21,7 @@ const rawEnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'staging', 'production', 'test']).default('development'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).optional(),
   ELEVENLABS_API_KEY: z.string().default(''),
+  DATABASE_PATH: z.string().min(1).default('src/data/vnotes.sqlite'),
   UPLOADS_DIR: z.string().min(1).default('uploads'),
   MAX_FILE_SIZE: z.coerce
     .number()
@@ -73,6 +74,7 @@ export interface AppConfig {
   NODE_ENV: 'development' | 'staging' | 'production' | 'test';
   LOG_LEVEL: 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent';
   ELEVENLABS_API_KEY: string;
+  DATABASE_PATH: string;
   UPLOADS_DIR: string;
   MAX_FILE_SIZE: number;
   ALLOWED_AUDIO_TYPES: string[];
@@ -149,6 +151,7 @@ export function loadEnvConfig(rawEnv: Record<string, string | undefined> = proce
     NODE_ENV: parsed.NODE_ENV,
     LOG_LEVEL: parsed.LOG_LEVEL ?? (parsed.NODE_ENV === 'test' ? 'silent' : 'info'),
     ELEVENLABS_API_KEY: parsed.ELEVENLABS_API_KEY,
+    DATABASE_PATH: parsed.DATABASE_PATH,
     UPLOADS_DIR: parsed.UPLOADS_DIR,
     MAX_FILE_SIZE: parsed.MAX_FILE_SIZE,
     ALLOWED_AUDIO_TYPES: [
