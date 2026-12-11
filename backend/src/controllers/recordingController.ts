@@ -1,28 +1,34 @@
 /**
  * Recording Controller
- * Handles HTTP request/response for recording endpoints
- *
- * Error Handling:
- * - 400: Bad request (missing file, invalid input)
- * - 403: Forbidden (ownership verification failed)
- * - 404: Not found (recording doesn't exist)
- * - 500: Server errors (database failures, processing errors) - generic messages without internal details
- *
- * Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6
+ * Handles HTTP request/response for recording, media streaming, quotas, and share endpoints.
  */
 
+import crypto from 'crypto';
 import { Request, Response } from 'express';
 import fs from 'fs';
 import path from 'path';
-import { recordingService, Recording } from '../services/recordingService';
+import { config } from '../config/env';
+import { getDb } from '../db/database';
+import {
+  recordingService,
+  Recording,
+  RecordingPatchInput,
+  RecordingQueryOptions,
+} from '../services/recordingService';
 import { summaryService } from '../services/summaryService';
 import { transcriptionService } from '../services/transcriptionService';
-import { logger } from '../utils/logger';
+import { PLAN_LIMITS, PlanTier, getUserById } from '../services/userService';
 import { createErrorResponse, createSuccessResponse } from '../utils/errorHandler';
 import { getMimeType, hasValidMediaSignature } from '../utils/fileUtils';
-import { config } from '../config/env';
+import { logger } from '../utils/logger';
+import { streamMediaFile } from '../utils/streamMedia';
 
 const UPLOADS_DIR = path.resolve(__dirname, '../../', config.UPLOADS_DIR);
+
+function getParam(req: Request, key: string): string {
+  const raw = req.params[key];
+  return Array.isArray(raw) ? raw[0] : raw;
+}
 
 function requireUserId(req: Request, res: Response): string | null {
   if (!req.userId) {
@@ -33,11 +39,6 @@ function requireUserId(req: Request, res: Response): string | null {
     return null;
   }
   return req.userId;
-}
-
-function getParamId(req: Request): string {
-  const raw = req.params.id;
-  return Array.isArray(raw) ? raw[0] : raw;
 }
 
 function findAuthorizedRecording(id: string, userId: string, res: Response): Recording | null {
@@ -74,6 +75,16 @@ function handleControllerError(
   res.status(500).json(createErrorResponse(userMessage, code));
 }
 
+function safelyUnlink(filePath: string): void {
+  try {
+    if (fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+    }
+  } catch {
+    // Ignore cleanup errors on rejected file
+  }
+}
+
 export const uploadRecording = (req: Request, res: Response) => {
   try {
     if (!req.file) {
@@ -82,7 +93,10 @@ export const uploadRecording = (req: Request, res: Response) => {
     }
 
     const userId = requireUserId(req, res);
-    if (!userId) return;
+    if (!userId) {
+      safelyUnlink(req.file.path);
+      return;
+    }
 
     if (!hasValidMediaSignature(req.file.path)) {
       logger.warn('Rejected upload with invalid media file signature', {
@@ -90,13 +104,7 @@ export const uploadRecording = (req: Request, res: Response) => {
         mimetype: req.file.mimetype,
         userId,
       });
-      try {
-        if (fs.existsSync(req.file.path)) {
-          fs.unlinkSync(req.file.path);
-        }
-      } catch {
-        // Ignore cleanup errors on rejected file
-      }
+      safelyUnlink(req.file.path);
       return res
         .status(400)
         .json(
@@ -105,6 +113,25 @@ export const uploadRecording = (req: Request, res: Response) => {
             'INVALID_MEDIA_SIGNATURE'
           )
         );
+    }
+
+    // Check plan recording count & storage quota limits
+    const plan: PlanTier = getUserById(userId)?.plan ?? 'free';
+    const limits = PLAN_LIMITS[plan];
+    const usage = recordingService.getUserUsageStats(userId);
+
+    if (
+      (limits.maxRecordings !== null && usage.recordingCount >= limits.maxRecordings) ||
+      (limits.maxStorageBytes !== null &&
+        usage.storageBytes + req.file.size > limits.maxStorageBytes)
+    ) {
+      safelyUnlink(req.file.path);
+      return res.status(402).json({
+        success: false,
+        message: 'Plan limit reached. Upgrade your plan or remove older recordings to upload more.',
+        code: 'PLAN_LIMIT_EXCEEDED',
+        data: { plan, limits, usage },
+      });
     }
 
     logger.info('Recording upload started', {
@@ -144,10 +171,30 @@ export const getRecordings = (req: Request, res: Response) => {
     const userId = requireUserId(req, res);
     if (!userId) return;
 
-    const searchQuery = typeof req.query.q === 'string' ? req.query.q : undefined;
-    logger.info('Fetching recordings', { searchQuery, userId });
+    const options: RecordingQueryOptions = {
+      userId,
+      q: typeof req.query.q === 'string' ? req.query.q : undefined,
+      type: req.query.type === 'audio' || req.query.type === 'video' ? req.query.type : undefined,
+      favorite:
+        req.query.favorite === 'true' ? true : req.query.favorite === 'false' ? false : undefined,
+      archived:
+        req.query.archived === 'true' ? true : req.query.archived === 'false' ? false : undefined,
+      folderId: typeof req.query.folderId === 'string' ? req.query.folderId : undefined,
+      tag: typeof req.query.tag === 'string' ? req.query.tag : undefined,
+      status:
+        req.query.status === 'transcribed' || req.query.status === 'pending'
+          ? req.query.status
+          : undefined,
+      sort:
+        req.query.sort === 'newest' ||
+        req.query.sort === 'oldest' ||
+        req.query.sort === 'duration' ||
+        req.query.sort === 'title'
+          ? req.query.sort
+          : 'newest',
+    };
 
-    const recordings = recordingService.getAllRecordings(searchQuery, userId);
+    const recordings = recordingService.queryRecordings(options);
     return res.json(createSuccessResponse(recordings));
   } catch (error) {
     return handleControllerError(
@@ -168,9 +215,7 @@ export const getRecording = (req: Request, res: Response) => {
     const userId = requireUserId(req, res);
     if (!userId) return;
 
-    const id = getParamId(req);
-    logger.info('Fetching recording', { id, userId });
-
+    const id = getParam(req, 'id');
     const recording = findAuthorizedRecording(id, userId, res);
     if (!recording) return;
 
@@ -183,9 +228,38 @@ export const getRecording = (req: Request, res: Response) => {
       'FETCH_ERROR',
       error,
       {
-        recordingId: getParamId(req),
+        recordingId: getParam(req, 'id'),
         userId: req.userId,
       }
+    );
+  }
+};
+
+export const updateRecording = (req: Request, res: Response) => {
+  try {
+    const userId = requireUserId(req, res);
+    if (!userId) return;
+
+    const id = getParam(req, 'id');
+    const existing = findAuthorizedRecording(id, userId, res);
+    if (!existing) return;
+
+    const patch = req.body as RecordingPatchInput;
+    const updated = recordingService.updateRecordingDetails(id, patch);
+
+    if (!updated) {
+      return res.status(404).json(createErrorResponse('Recording not found', 'NOT_FOUND'));
+    }
+
+    return res.json(createSuccessResponse(updated));
+  } catch (error) {
+    return handleControllerError(
+      res,
+      'Failed to update recording',
+      'Failed to update recording',
+      'UPDATE_ERROR',
+      error,
+      { recordingId: getParam(req, 'id'), userId: req.userId }
     );
   }
 };
@@ -195,55 +269,14 @@ export const streamRecordingMedia = (req: Request, res: Response) => {
     const userId = requireUserId(req, res);
     if (!userId) return;
 
-    const id = getParamId(req);
+    const id = getParam(req, 'id');
     const recording = findAuthorizedRecording(id, userId, res);
     if (!recording) return;
 
     const safeFilename = path.basename(recording.filename);
     const filePath = path.join(UPLOADS_DIR, safeFilename);
-    if (!fs.existsSync(filePath)) {
-      logger.warn('Recording media file missing on disk', { id, safeFilename, userId });
-      return res
-        .status(404)
-        .json(createErrorResponse('Recording media not found', 'MEDIA_NOT_FOUND'));
-    }
-
-    const stat = fs.statSync(filePath);
-    const fileSize = stat.size;
     const contentType = recording.type || getMimeType(safeFilename);
-    const range = req.headers.range;
-
-    res.setHeader('Accept-Ranges', 'bytes');
-    res.setHeader('Content-Type', contentType);
-    res.setHeader('Cache-Control', 'private, max-age=3600');
-
-    if (range) {
-      const match = /^bytes=(\d*)-(\d*)$/.exec(range);
-      if (!match) {
-        res.setHeader('Content-Range', `bytes */${fileSize}`);
-        return res.status(416).json(createErrorResponse('Invalid Range header', 'INVALID_RANGE'));
-      }
-
-      const start = match[1] ? parseInt(match[1], 10) : 0;
-      const end = match[2] ? Math.min(parseInt(match[2], 10), fileSize - 1) : fileSize - 1;
-
-      if (Number.isNaN(start) || Number.isNaN(end) || start > end || start >= fileSize) {
-        res.setHeader('Content-Range', `bytes */${fileSize}`);
-        return res
-          .status(416)
-          .json(createErrorResponse('Requested range not satisfiable', 'INVALID_RANGE'));
-      }
-
-      res.status(206);
-      res.setHeader('Content-Range', `bytes ${start}-${end}/${fileSize}`);
-      res.setHeader('Content-Length', String(end - start + 1));
-      fs.createReadStream(filePath, { start, end }).pipe(res);
-      return;
-    }
-
-    res.status(200);
-    res.setHeader('Content-Length', String(fileSize));
-    fs.createReadStream(filePath).pipe(res);
+    streamMediaFile(req, res, filePath, contentType);
   } catch (error) {
     return handleControllerError(
       res,
@@ -252,7 +285,7 @@ export const streamRecordingMedia = (req: Request, res: Response) => {
       'STREAM_ERROR',
       error,
       {
-        recordingId: getParamId(req),
+        recordingId: getParam(req, 'id'),
         userId: req.userId,
       }
     );
@@ -264,21 +297,17 @@ export const deleteRecording = (req: Request, res: Response) => {
     const userId = requireUserId(req, res);
     if (!userId) return;
 
-    const id = getParamId(req);
-    logger.info('Deleting recording', { id, userId });
-
+    const id = getParam(req, 'id');
     const recording = findAuthorizedRecording(id, userId, res);
     if (!recording) return;
 
     const deleted = recordingService.deleteRecording(id, UPLOADS_DIR);
     if (!deleted) {
-      logger.warn('Recording deletion failed', { id, userId });
       return res
         .status(500)
         .json(createErrorResponse('Failed to delete recording', 'DELETE_ERROR'));
     }
 
-    logger.info('Recording deleted successfully', { id, userId });
     return res.json(createSuccessResponse({ message: 'Recording deleted successfully' }));
   } catch (error) {
     return handleControllerError(
@@ -288,7 +317,7 @@ export const deleteRecording = (req: Request, res: Response) => {
       'DELETE_ERROR',
       error,
       {
-        recordingId: getParamId(req),
+        recordingId: getParam(req, 'id'),
         userId: req.userId,
       }
     );
@@ -300,7 +329,7 @@ export const addKeyMoment = (req: Request, res: Response) => {
     const userId = requireUserId(req, res);
     if (!userId) return;
 
-    const id = getParamId(req);
+    const id = getParam(req, 'id');
     const { time, label } = req.body;
 
     if (!time || !label) {
@@ -310,9 +339,7 @@ export const addKeyMoment = (req: Request, res: Response) => {
     const existing = findAuthorizedRecording(id, userId, res);
     if (!existing) return;
 
-    logger.info('Adding key moment', { id, time, userId });
     const updated = recordingService.addKeyMoment(id, time, label);
-
     if (!updated) {
       return res.status(404).json(createErrorResponse('Recording not found', 'NOT_FOUND'));
     }
@@ -326,7 +353,7 @@ export const addKeyMoment = (req: Request, res: Response) => {
       'ERROR',
       error,
       {
-        recordingId: getParamId(req),
+        recordingId: getParam(req, 'id'),
         userId: req.userId,
       }
     );
@@ -338,7 +365,7 @@ export const removeKeyMoment = (req: Request, res: Response) => {
     const userId = requireUserId(req, res);
     if (!userId) return;
 
-    const id = getParamId(req);
+    const id = getParam(req, 'id');
     const { time } = req.body;
 
     if (!time) {
@@ -348,9 +375,7 @@ export const removeKeyMoment = (req: Request, res: Response) => {
     const existing = findAuthorizedRecording(id, userId, res);
     if (!existing) return;
 
-    logger.info('Removing key moment', { id, time, userId });
     const updated = recordingService.removeKeyMoment(id, time);
-
     if (!updated) {
       return res.status(404).json(createErrorResponse('Recording not found', 'NOT_FOUND'));
     }
@@ -364,7 +389,7 @@ export const removeKeyMoment = (req: Request, res: Response) => {
       'ERROR',
       error,
       {
-        recordingId: getParamId(req),
+        recordingId: getParam(req, 'id'),
         userId: req.userId,
       }
     );
@@ -376,9 +401,7 @@ export const generateSummary = async (req: Request, res: Response) => {
     const userId = requireUserId(req, res);
     if (!userId) return;
 
-    const id = getParamId(req);
-    logger.info('Generating summary', { id, userId });
-
+    const id = getParam(req, 'id');
     const recording = findAuthorizedRecording(id, userId, res);
     if (!recording) return;
 
@@ -396,7 +419,6 @@ export const generateSummary = async (req: Request, res: Response) => {
       summaryResult.actionItems
     );
 
-    logger.info('Summary generated successfully', { id, userId });
     return res.json(createSuccessResponse(updated));
   } catch (error) {
     return handleControllerError(
@@ -406,7 +428,7 @@ export const generateSummary = async (req: Request, res: Response) => {
       'ERROR',
       error,
       {
-        recordingId: getParamId(req),
+        recordingId: getParam(req, 'id'),
         userId: req.userId,
       }
     );
@@ -418,17 +440,29 @@ export const transcribeRecording = async (req: Request, res: Response) => {
     const userId = requireUserId(req, res);
     if (!userId) return;
 
-    const id = getParamId(req);
-    logger.info('Transcribing recording', { id, userId });
-
+    const id = getParam(req, 'id');
     const recording = findAuthorizedRecording(id, userId, res);
     if (!recording) return;
+
+    const plan: PlanTier = getUserById(userId)?.plan ?? 'free';
+    const limits = PLAN_LIMITS[plan];
+    const usage = recordingService.getUserUsageStats(userId);
+    if (
+      limits.maxMonthlyMinutes !== null &&
+      usage.monthlyTranscriptionMinutes >= limits.maxMonthlyMinutes
+    ) {
+      return res.status(402).json({
+        success: false,
+        message: 'Monthly transcription limit reached. Upgrade to Pro for unlimited transcription.',
+        code: 'PLAN_LIMIT_EXCEEDED',
+        data: { plan, limits, usage },
+      });
+    }
 
     const filePath = path.join(UPLOADS_DIR, recording.filename);
     const transcriptionResult = await transcriptionService.transcribeAudio(filePath);
     const updated = recordingService.updateRecordingTranscription(id, transcriptionResult.text);
 
-    logger.info('Recording transcribed successfully', { id, userId });
     return res.json(createSuccessResponse(updated));
   } catch (error) {
     return handleControllerError(
@@ -438,7 +472,136 @@ export const transcribeRecording = async (req: Request, res: Response) => {
       'ERROR',
       error,
       {
-        recordingId: getParamId(req),
+        recordingId: getParam(req, 'id'),
+        userId: req.userId,
+      }
+    );
+  }
+};
+
+export const createShareLink = (req: Request, res: Response) => {
+  try {
+    const userId = requireUserId(req, res);
+    if (!userId) return;
+
+    const id = getParam(req, 'id');
+    const recording = findAuthorizedRecording(id, userId, res);
+    if (!recording) return;
+
+    const expiresInHours =
+      typeof req.body?.expiresInHours === 'number' ? req.body.expiresInHours : undefined;
+    const token = crypto.randomBytes(18).toString('base64url');
+    const now = new Date().toISOString();
+    const expiresAt = expiresInHours
+      ? new Date(Date.now() + expiresInHours * 3600 * 1000).toISOString()
+      : null;
+
+    const db = getDb();
+    db.prepare(
+      `INSERT INTO share_links (token, recording_id, user_id, expires_at, created_at)
+       VALUES (?, ?, ?, ?, ?)`
+    ).run(token, id, userId, expiresAt, now);
+
+    return res.status(201).json(
+      createSuccessResponse({
+        token,
+        sharePath: `/share/${token}`,
+        expiresAt,
+        createdAt: now,
+      })
+    );
+  } catch (error) {
+    return handleControllerError(
+      res,
+      'Failed to create share link',
+      'Failed to create share link',
+      'SHARE_ERROR',
+      error,
+      {
+        recordingId: getParam(req, 'id'),
+        userId: req.userId,
+      }
+    );
+  }
+};
+
+export const listShareLinks = (req: Request, res: Response) => {
+  try {
+    const userId = requireUserId(req, res);
+    if (!userId) return;
+
+    const id = getParam(req, 'id');
+    const recording = findAuthorizedRecording(id, userId, res);
+    if (!recording) return;
+
+    const db = getDb();
+    const rows = db
+      .prepare(
+        `SELECT token, recording_id, expires_at, created_at
+         FROM share_links WHERE recording_id = ? AND user_id = ?
+         ORDER BY created_at DESC`
+      )
+      .all(id, userId) as Array<{
+      token: string;
+      recording_id: string;
+      expires_at: string | null;
+      created_at: string;
+    }>;
+
+    return res.json(
+      createSuccessResponse(
+        rows.map((row) => ({
+          token: row.token,
+          sharePath: `/share/${row.token}`,
+          expiresAt: row.expires_at,
+          createdAt: row.created_at,
+        }))
+      )
+    );
+  } catch (error) {
+    return handleControllerError(
+      res,
+      'Failed to list share links',
+      'Failed to fetch share links',
+      'SHARE_ERROR',
+      error,
+      {
+        recordingId: getParam(req, 'id'),
+        userId: req.userId,
+      }
+    );
+  }
+};
+
+export const revokeShareLink = (req: Request, res: Response) => {
+  try {
+    const userId = requireUserId(req, res);
+    if (!userId) return;
+
+    const id = getParam(req, 'id');
+    const token = getParam(req, 'token');
+    const recording = findAuthorizedRecording(id, userId, res);
+    if (!recording) return;
+
+    const db = getDb();
+    const result = db
+      .prepare('DELETE FROM share_links WHERE token = ? AND recording_id = ? AND user_id = ?')
+      .run(token, id, userId);
+
+    if (Number(result.changes) === 0) {
+      return res.status(404).json(createErrorResponse('Share link not found', 'NOT_FOUND'));
+    }
+
+    return res.json(createSuccessResponse({ message: 'Share link revoked' }));
+  } catch (error) {
+    return handleControllerError(
+      res,
+      'Failed to revoke share link',
+      'Failed to revoke share link',
+      'SHARE_ERROR',
+      error,
+      {
+        recordingId: getParam(req, 'id'),
         userId: req.userId,
       }
     );

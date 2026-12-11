@@ -14,6 +14,9 @@ import recordingRoutes from './routes/recordingRoutes';
 import authRoutes from './routes/authRoutes';
 import userRoutes from './routes/userRoutes';
 import pricingRoutes from './routes/pricingRoutes';
+import folderRoutes from './routes/folderRoutes';
+import shareRoutes from './routes/shareRoutes';
+import feedbackRoutes from './routes/feedbackRoutes';
 import { syncUploadsWithMetadata } from './utils/syncUploads';
 import { startPeriodicCleanup } from './utils/sessionStore';
 import { apiLimiter } from './middlewares/rateLimiter';
@@ -97,6 +100,9 @@ app.use('/auth', authRoutes);
 app.use('/api/recordings', recordingRoutes);
 app.use('/api/user', userRoutes);
 app.use('/api/pricing', pricingRoutes);
+app.use('/api/folders', folderRoutes);
+app.use('/api/share', shareRoutes);
+app.use('/api/feedback', feedbackRoutes);
 
 // Root endpoint
 app.get('/', (_req, res) => {

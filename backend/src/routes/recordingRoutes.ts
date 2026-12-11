@@ -1,6 +1,6 @@
 /**
  * Recording Routes
- * Defines all recording-related endpoints with auth, rate limiting, validation, and safe uploads.
+ * Defines all recording, editing, media streaming, AI, and sharing endpoints.
  */
 
 import express from 'express';
@@ -13,12 +13,16 @@ import {
   uploadRecording,
   getRecordings,
   getRecording,
+  updateRecording,
   streamRecordingMedia,
   deleteRecording,
   addKeyMoment,
   removeKeyMoment,
   generateSummary,
   transcribeRecording,
+  createShareLink,
+  listShareLinks,
+  revokeShareLink,
 } from '../controllers/recordingController';
 import { config } from '../config/env';
 import { logger } from '../utils/logger';
@@ -43,9 +47,39 @@ const recordingIdParamsSchema = z.object({
     }),
 });
 
+const shareTokenParamsSchema = recordingIdParamsSchema.extend({
+  token: z.string().trim().min(6).max(128),
+});
+
 const listQuerySchema = z.object({
   q: z.string().max(200, 'Search query too long').optional(),
+  type: z.enum(['audio', 'video']).optional(),
+  favorite: z.enum(['true', 'false']).optional(),
+  archived: z.enum(['true', 'false']).optional(),
+  folderId: z.string().max(128).optional(),
+  tag: z.string().max(64).optional(),
+  status: z.enum(['transcribed', 'pending']).optional(),
+  sort: z.enum(['newest', 'oldest', 'duration', 'title']).optional(),
 });
+
+const patchRecordingBodySchema = z
+  .object({
+    originalName: z.string().trim().min(1).max(200).optional(),
+    notes: z.string().max(50000).optional(),
+    transcription: z.string().max(200000).optional(),
+    tags: z.array(z.string().trim().min(1).max(32)).max(20).optional(),
+    folderId: z.string().trim().min(1).max(128).nullable().optional(),
+    isFavorite: z.boolean().optional(),
+    isArchived: z.boolean().optional(),
+    duration: z.number().min(0).max(86400).optional(),
+  })
+  .strict();
+
+const shareBodySchema = z
+  .object({
+    expiresInHours: z.number().int().min(1).max(720).optional(),
+  })
+  .optional();
 
 const keyMomentBodySchema = z.object({
   time: z.string().trim().min(1, 'Time is required').max(32, 'Time is too long'),
@@ -56,7 +90,6 @@ const removeKeyMomentBodySchema = z.object({
   time: z.string().trim().min(1, 'Time is required').max(32, 'Time is too long'),
 });
 
-// Configure multer with sanitized disk filenames
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
     cb(null, uploadsRoot);
@@ -106,6 +139,12 @@ router.get(
   streamRecordingMedia
 );
 router.get('/:id', authMiddleware, validate({ params: recordingIdParamsSchema }), getRecording);
+router.patch(
+  '/:id',
+  authMiddleware,
+  validate({ params: recordingIdParamsSchema, body: patchRecordingBodySchema }),
+  updateRecording
+);
 router.delete(
   '/:id',
   authMiddleware,
@@ -139,6 +178,26 @@ router.post(
   aiLimiter,
   validate({ params: recordingIdParamsSchema }),
   transcribeRecording
+);
+
+// Shareable Links
+router.post(
+  '/:id/share',
+  authMiddleware,
+  validate({ params: recordingIdParamsSchema, body: shareBodySchema }),
+  createShareLink
+);
+router.get(
+  '/:id/shares',
+  authMiddleware,
+  validate({ params: recordingIdParamsSchema }),
+  listShareLinks
+);
+router.delete(
+  '/:id/share/:token',
+  authMiddleware,
+  validate({ params: shareTokenParamsSchema }),
+  revokeShareLink
 );
 
 export default router;
