@@ -5,9 +5,12 @@
 
 import 'dotenv/config';
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
 import pinoHttp from 'pino-http';
 import type { Server } from 'http';
 import recordingRoutes from './routes/recordingRoutes';
@@ -17,6 +20,7 @@ import pricingRoutes from './routes/pricingRoutes';
 import folderRoutes from './routes/folderRoutes';
 import shareRoutes from './routes/shareRoutes';
 import feedbackRoutes from './routes/feedbackRoutes';
+import { isDatabaseHealthy } from './db/database';
 import { syncUploadsWithMetadata } from './utils/syncUploads';
 import { startPeriodicCleanup } from './utils/sessionStore';
 import { apiLimiter } from './middlewares/rateLimiter';
@@ -24,6 +28,13 @@ import { config } from './config/env';
 import { logger, pinoLogger } from './utils/logger';
 
 const app = express();
+const UPLOADS_DIR = path.isAbsolute(config.UPLOADS_DIR)
+  ? config.UPLOADS_DIR
+  : path.resolve(__dirname, '../', config.UPLOADS_DIR);
+
+if (config.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
 
 // Request logging & correlation IDs
 app.use(
@@ -63,12 +74,30 @@ app.use(
   })
 );
 
-// Security Headers
+// Security Headers (Helmet + explicit XSS/Permissions policy preserving existing test contracts)
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        imgSrc: ["'self'", 'data:', 'https:'],
+        mediaSrc: ["'self'", 'blob:'],
+        connectSrc: ["'self'", ...config.CORS_ORIGINS],
+        frameAncestors: ["'none'"],
+      },
+    },
+    frameguard: { action: 'deny' },
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    xXssProtection: false,
+  })
+);
+
 app.use((_req, res, next) => {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Permissions-Policy', 'camera=(), geolocation=(), microphone=(self)');
   next();
 });
 
@@ -87,9 +116,38 @@ if (config.NODE_ENV !== 'test') {
   }
 }
 
-// Health check endpoint
+// Liveness & readiness probes
 app.get('/health', (_req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+  res.json({
+    status: 'ok',
+    version: '2.0.0',
+    uptimeSeconds: Math.round(process.uptime()),
+    timestamp: new Date().toISOString(),
+  });
+});
+
+app.get('/ready', (_req, res) => {
+  const dbOk = isDatabaseHealthy();
+  let uploadsOk: boolean;
+  try {
+    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+    fs.accessSync(UPLOADS_DIR, fs.constants.R_OK | fs.constants.W_OK);
+    uploadsOk = true;
+  } catch {
+    uploadsOk = false;
+  }
+
+  const ready = dbOk && uploadsOk;
+  return res.status(ready ? 200 : 503).json({
+    status: ready ? 'ready' : 'degraded',
+    version: '2.0.0',
+    uptimeSeconds: Math.round(process.uptime()),
+    timestamp: new Date().toISOString(),
+    checks: {
+      database: dbOk ? 'ok' : 'error',
+      uploads: uploadsOk ? 'ok' : 'error',
+    },
+  });
 });
 
 // Global API rate limiter
