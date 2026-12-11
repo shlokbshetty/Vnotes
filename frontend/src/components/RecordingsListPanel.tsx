@@ -9,6 +9,7 @@ import RecordingListItem, {
   RecordingTag,
 } from './RecordingListItem';
 import { Recording } from '../types';
+import { Button, EmptyState, SkeletonList } from './ui';
 
 const TAG_PALETTE: Array<RecordingTag['color']> = ['blue', 'green', 'amber', 'violet', 'red'];
 
@@ -114,24 +115,21 @@ export default function RecordingsListPanel({
 
   if (loading) {
     return (
-      <div className="flex h-full items-center justify-center p-8 text-neutral-400">
-        <span className="font-mono text-xs tracking-wider">Loading recordings…</span>
+      <div className="flex h-full flex-col bg-[var(--surface-elevated)]">
+        <span className="sr-only">Loading recordings…</span>
+        <SkeletonList count={5} />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
-        <p className="text-sm text-neutral-300">{error}</p>
+      <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center bg-[var(--surface-elevated)]">
+        <p className="text-sm text-[var(--ink-secondary)]">{error}</p>
         {onRetry && (
-          <button
-            type="button"
-            onClick={onRetry}
-            className="rounded bg-primary-accent px-4 py-2 font-mono text-xs font-semibold text-slate-900"
-          >
+          <Button variant="primary" size="sm" onClick={onRetry}>
             Retry
-          </button>
+          </Button>
         )}
       </div>
     );
@@ -139,7 +137,7 @@ export default function RecordingsListPanel({
 
   return (
     <div
-      className={`flex h-full flex-col bg-surface-container-lowest border-r border-[var(--border-hairline)] select-none relative ${
+      className={`flex h-full flex-col bg-[var(--surface-elevated)] text-[var(--ink-primary)] border-r border-[var(--border-hairline)] select-none relative ${
         isDraggingOver ? 'ring-2 ring-inset ring-primary' : ''
       }`}
       onDragOver={(e) => {
@@ -190,7 +188,7 @@ export default function RecordingsListPanel({
         )}
 
         <div className="relative group">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant/50 text-base">
+          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] text-base">
             search
           </span>
           <input
@@ -198,7 +196,7 @@ export default function RecordingsListPanel({
             placeholder="Search notes..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-surface-container-low border border-[var(--border-hairline)] focus:ring-1 focus:ring-primary rounded-lg pl-9 pr-3 text-body-md placeholder:text-on-surface-variant/40 h-9 transition-all text-on-surface outline-none"
+            className="w-full bg-[var(--surface-page)] border border-[var(--border-hairline)] focus:ring-1 focus:ring-primary rounded-lg pl-9 pr-3 text-body-md placeholder:text-[var(--ink-muted)] h-9 transition-all text-[var(--ink-primary)] outline-none"
             aria-label="Search recordings"
           />
         </div>
@@ -206,7 +204,7 @@ export default function RecordingsListPanel({
 
       {/* Header section (Recent / filter list) */}
       <div className="flex items-center justify-between px-5 pt-4 pb-2 shrink-0">
-        <h2 className="text-[10px] font-label-mono text-on-surface-variant uppercase tracking-wider font-bold">
+        <h2 className="text-[10px] font-label-mono text-[var(--ink-muted)] uppercase tracking-wider font-bold">
           {titleLabel} ({filtered.length})
         </h2>
         <button
@@ -216,8 +214,8 @@ export default function RecordingsListPanel({
           aria-label="Filter and sort recordings"
           className={`p-1 rounded transition-colors ${
             showFilters || typeFilter !== 'all' || statusFilter !== 'all' || sortBy !== 'newest'
-              ? 'text-primary bg-primary/10'
-              : 'text-on-surface-variant hover:text-on-surface'
+              ? 'text-[var(--accent-ink)] bg-[var(--status-info-bg)]'
+              : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
           }`}
         >
           <span className="material-symbols-outlined text-base">filter_list</span>
@@ -225,16 +223,16 @@ export default function RecordingsListPanel({
       </div>
 
       {showFilters && (
-        <div className="mx-4 mb-2 rounded-lg border border-[var(--border-hairline)] bg-surface-container-low p-3 space-y-2 text-xs">
+        <div className="mx-4 mb-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-page)] p-3 space-y-2 text-xs">
           <div className="flex items-center justify-between gap-2">
-            <label htmlFor="filter-type" className="text-on-surface-variant">
+            <label htmlFor="filter-type" className="text-[var(--ink-secondary)]">
               Media
             </label>
             <select
               id="filter-type"
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as 'all' | 'audio' | 'video')}
-              className="rounded border border-[var(--border-hairline)] bg-surface px-2 py-1 text-on-surface"
+              className="rounded border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-2 py-1 text-[var(--ink-primary)]"
             >
               <option value="all">All types</option>
               <option value="audio">Audio only</option>
@@ -242,14 +240,14 @@ export default function RecordingsListPanel({
             </select>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <label htmlFor="filter-status" className="text-on-surface-variant">
+            <label htmlFor="filter-status" className="text-[var(--ink-secondary)]">
               Status
             </label>
             <select
               id="filter-status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as 'all' | 'transcribed' | 'pending')}
-              className="rounded border border-[var(--border-hairline)] bg-surface px-2 py-1 text-on-surface"
+              className="rounded border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-2 py-1 text-[var(--ink-primary)]"
             >
               <option value="all">All notes</option>
               <option value="transcribed">Transcribed</option>
@@ -257,7 +255,7 @@ export default function RecordingsListPanel({
             </select>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <label htmlFor="filter-sort" className="text-on-surface-variant">
+            <label htmlFor="filter-sort" className="text-[var(--ink-secondary)]">
               Sort by
             </label>
             <select
@@ -266,7 +264,7 @@ export default function RecordingsListPanel({
               onChange={(e) =>
                 setSortBy(e.target.value as 'newest' | 'oldest' | 'duration' | 'title')
               }
-              className="rounded border border-[var(--border-hairline)] bg-surface px-2 py-1 text-on-surface"
+              className="rounded border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-2 py-1 text-[var(--ink-primary)]"
             >
               <option value="newest">Newest first</option>
               <option value="oldest">Oldest first</option>
@@ -280,9 +278,12 @@ export default function RecordingsListPanel({
       {/* List items block */}
       <div className="flex-1 overflow-y-auto custom-scrollbar p-4 pt-1" role="listbox">
         {filtered.length === 0 ? (
-          <p className="p-6 text-center text-sm text-neutral-500 font-label-mono italic">
-            No recordings found
-          </p>
+          <EmptyState
+            icon="mic_none"
+            title="No recordings found"
+            description="Try adjusting your search or capture a new voice note."
+            className="my-4"
+          />
         ) : (
           filtered.map((rec) => (
             <RecordingListItem

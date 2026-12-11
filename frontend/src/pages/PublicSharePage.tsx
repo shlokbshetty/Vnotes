@@ -8,6 +8,7 @@ import { Link, useParams } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { PublicSharedRecording } from '../types';
 import { formatDate, formatDuration } from '../utils/formatters';
+import { Badge, Card, EmptyState, SkeletonCard } from '../components/ui';
 
 function parseTimestampToSeconds(timeLabel: string): number {
   const parts = timeLabel.split(':').map((n) => Number(n));
@@ -78,31 +79,30 @@ export default function PublicSharePage() {
 
       <main className="mx-auto max-w-4xl px-6 py-10">
         {loading ? (
-          <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-10 text-center">
-            <p className="font-mono text-xs text-[var(--ink-muted)]">Loading shared note...</p>
-          </div>
+          <SkeletonCard lines={4} />
         ) : error || !data ? (
-          <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-10 text-center">
-            <h1 className="font-display text-2xl font-bold">Shared note unavailable</h1>
-            <p className="mt-2 text-sm text-[var(--ink-secondary)]">
-              {error || 'This link may have expired or been revoked by its owner.'}
-            </p>
-            <Link
-              to="/"
-              className="mt-6 inline-block rounded-lg bg-[var(--accent-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-on-surface)]"
-            >
-              Go to VNotes
-            </Link>
-          </div>
+          <EmptyState
+            icon="link_off"
+            title="Shared note unavailable"
+            description={error || 'This link may have expired or been revoked by its owner.'}
+            action={
+              <Link
+                to="/"
+                className="inline-block rounded-lg bg-[var(--accent-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-on-surface)]"
+              >
+                Go to VNotes
+              </Link>
+            }
+          />
         ) : (
           <article className="space-y-6">
-            <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6">
+            <Card variant="elevated" padding="md">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent-ink)]">
+                  <Badge variant="primary" size="sm">
                     Shared Voice Note
-                  </span>
-                  <h1 className="mt-1 font-display text-2xl font-bold text-[var(--ink-primary)]">
+                  </Badge>
+                  <h1 className="mt-2 font-display text-2xl font-bold text-[var(--ink-primary)]">
                     {data.originalName}
                   </h1>
                   <p className="mt-1 font-mono text-xs text-[var(--ink-muted)]">
@@ -112,12 +112,9 @@ export default function PublicSharePage() {
                 {data.tags.length > 0 && (
                   <div className="flex flex-wrap gap-1.5">
                     {data.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full border border-[var(--border-hairline)] px-2.5 py-0.5 text-xs text-[var(--ink-secondary)]"
-                      >
+                      <Badge key={tag} variant="neutral" size="sm">
                         #{tag}
-                      </span>
+                      </Badge>
                     ))}
                   </div>
                 )}
@@ -144,7 +141,7 @@ export default function PublicSharePage() {
                   />
                 )}
               </div>
-            </div>
+            </Card>
 
             {data.summary && (
               <section className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6">

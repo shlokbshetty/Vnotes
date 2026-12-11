@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import RichEditor from './RichEditor';
 import ShareExportModal from '../ShareExportModal';
+import { Badge, Button, EmptyState } from '../ui';
 import { Folder, KeyMoment, Recording as ApiRecording, RecordingPatch } from '../../types';
 import { apiService } from '../../services/api';
 import { formatDuration, generateWaveformHeights } from '../../utils/formatters';
@@ -261,19 +262,19 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
   const displayTranscript = transcriptText || recording.content;
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-background text-on-surface overflow-hidden">
+    <div className="flex-1 flex flex-col h-full bg-[var(--surface-page)] text-[var(--ink-primary)] overflow-hidden">
       {/* Top Header App Bar */}
-      <header className="flex justify-between items-center w-full px-6 md:px-8 h-16 bg-surface border-b border-[var(--border-hairline)] shrink-0 select-none gap-3">
+      <header className="flex justify-between items-center w-full px-6 md:px-8 h-16 bg-[var(--surface-elevated)] border-b border-[var(--border-hairline)] shrink-0 select-none gap-3">
         <div className="flex items-center gap-4 md:gap-6 flex-1 min-w-0">
           {/* Smart Search Bar */}
           <div className="relative w-48 lg:w-60 group hidden sm:block">
-            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-base">
+            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] text-base">
               search
             </span>
             <input
               value={noteSearch}
               onChange={(e) => setNoteSearch(e.target.value)}
-              className="w-full bg-surface-container-low border border-[var(--border-hairline)] focus:ring-1 focus:ring-primary rounded-lg pl-9 pr-3 text-body-md placeholder:text-on-surface-variant/40 h-9 transition-all text-on-surface outline-none"
+              className="w-full bg-[var(--surface-page)] border border-[var(--border-hairline)] focus:ring-1 focus:ring-primary rounded-lg pl-9 pr-3 text-body-md placeholder:text-[var(--ink-muted)] h-9 transition-all text-[var(--ink-primary)] outline-none"
               placeholder="Search in note..."
               type="search"
               aria-label="Search in note"
@@ -287,8 +288,8 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
               onClick={() => setActiveTab('editor')}
               className={`pb-4 pt-4 border-b-2 font-body-md transition-all ${
                 activeTab === 'editor'
-                  ? 'text-primary border-primary font-bold'
-                  : 'text-on-surface-variant border-transparent hover:text-on-surface'
+                  ? 'text-[var(--accent-ink)] border-[var(--accent-surface)] font-bold'
+                  : 'text-[var(--ink-muted)] border-transparent hover:text-[var(--ink-primary)]'
               }`}
             >
               Editor
@@ -298,8 +299,8 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
               onClick={() => setActiveTab('transcript')}
               className={`pb-4 pt-4 border-b-2 font-body-md transition-all ${
                 activeTab === 'transcript'
-                  ? 'text-primary border-primary font-bold'
-                  : 'text-on-surface-variant border-transparent hover:text-on-surface'
+                  ? 'text-[var(--accent-ink)] border-[var(--accent-surface)] font-bold'
+                  : 'text-[var(--ink-muted)] border-transparent hover:text-[var(--ink-primary)]'
               }`}
             >
               Transcript
@@ -309,8 +310,8 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
               onClick={() => setActiveTab('insights')}
               className={`pb-4 pt-4 border-b-2 font-body-md transition-all ${
                 activeTab === 'insights'
-                  ? 'text-primary border-primary font-bold'
-                  : 'text-on-surface-variant border-transparent hover:text-on-surface'
+                  ? 'text-[var(--accent-ink)] border-[var(--accent-surface)] font-bold'
+                  : 'text-[var(--ink-muted)] border-transparent hover:text-[var(--ink-primary)]'
               }`}
             >
               Insights
@@ -321,22 +322,19 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
         {/* Action buttons */}
         <div className="flex items-center gap-2 md:gap-3 shrink-0">
           {saveStatus !== 'idle' && (
-            <span
+            <Badge
               role="status"
-              className={`hidden md:inline-flex items-center gap-1 font-mono text-[11px] px-2 py-1 rounded ${
-                saveStatus === 'error'
-                  ? 'text-error'
-                  : saveStatus === 'saving'
-                    ? 'text-on-surface-variant'
-                    : 'text-success'
-              }`}
+              variant={
+                saveStatus === 'error' ? 'error' : saveStatus === 'saving' ? 'neutral' : 'success'
+              }
+              className="hidden md:inline-flex"
             >
               {saveStatus === 'saving'
                 ? 'Saving...'
                 : saveStatus === 'error'
                   ? 'Save failed'
                   : 'Saved'}
-            </span>
+            </Badge>
           )}
 
           {recording.id && (
@@ -432,7 +430,7 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
       {/* Main Workspace Frame */}
       <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col min-w-0">
         {/* Waveform Header Section */}
-        <div className="sticky top-0 z-20 bg-background/95 backdrop-blur-xl border-b border-[var(--border-hairline)] p-6 md:p-8 pb-5 select-none">
+        <div className="sticky top-0 z-20 bg-[var(--surface-page)]/95 backdrop-blur-xl border-b border-[var(--border-hairline)] p-6 md:p-8 pb-5 select-none">
           <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between mb-5 gap-4">
             <div className="flex-1 min-w-0">
               {editingTitle ? (
@@ -448,7 +446,7 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
                       setEditingTitle(false);
                     }
                   }}
-                  className="bg-surface-container-low border-b border-primary text-headline-lg font-headline-lg text-on-surface outline-none w-full py-1 rounded"
+                  className="bg-[var(--surface-subtle)] border-b border-[var(--accent-surface)] text-headline-lg font-headline-lg text-[var(--ink-primary)] outline-none w-full py-1 rounded"
                   autoFocus
                 />
               ) : (
@@ -457,16 +455,16 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
                     setLocalTitle(recording.title);
                     setEditingTitle(true);
                   }}
-                  className="text-headline-lg font-headline-lg text-on-surface mb-2 truncate cursor-pointer hover:text-primary transition-colors flex items-center gap-2 group"
+                  className="text-headline-lg font-headline-lg text-[var(--ink-primary)] mb-2 truncate cursor-pointer hover:text-[var(--accent-ink)] transition-colors flex items-center gap-2 group"
                 >
                   {recording.title}
-                  <span className="material-symbols-outlined text-sm text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span className="material-symbols-outlined text-sm text-[var(--ink-muted)] opacity-0 group-hover:opacity-100 transition-opacity">
                     edit
                   </span>
                 </h1>
               )}
 
-              <div className="flex flex-wrap items-center gap-4 text-on-surface-variant">
+              <div className="flex flex-wrap items-center gap-4 text-[var(--ink-secondary)]">
                 <span className="flex items-center gap-1.5 text-label-mono">
                   <span className="material-symbols-outlined text-sm">calendar_today</span>{' '}
                   {recording.date || 'Today'}
@@ -475,18 +473,9 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
                   <span className="material-symbols-outlined text-sm">schedule</span>{' '}
                   {formatDuration(recording.currentTime)} / {formatDuration(recording.duration)}
                 </span>
-                <div className="flex items-center gap-1.5">
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${transcriptText ? 'bg-tertiary' : 'bg-amber-400'}`}
-                  />
-                  <span
-                    className={`text-[10px] font-label-mono uppercase tracking-widest ${
-                      transcriptText ? 'text-tertiary' : 'text-amber-400'
-                    }`}
-                  >
-                    {transcriptText ? 'Transcript Ready' : 'Not Transcribed'}
-                  </span>
-                </div>
+                <Badge variant={transcriptText ? 'success' : 'warning'} size="sm">
+                  {transcriptText ? 'Transcript Ready' : 'Not Transcribed'}
+                </Badge>
               </div>
             </div>
 
@@ -756,24 +745,29 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
               </div>
 
               {displayTranscript ? (
-                <div className="rounded-xl border border-[var(--border-hairline)] bg-surface-container-low p-6">
-                  <p className="whitespace-pre-wrap text-body-lg text-on-surface leading-relaxed">
+                <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6">
+                  <p className="whitespace-pre-wrap text-body-lg text-[var(--ink-primary)] leading-relaxed">
                     {renderHighlightedText(displayTranscript, noteSearch)}
                   </p>
                 </div>
               ) : (
-                <div className="rounded-xl border border-dashed border-[var(--border-hairline)] p-8 text-center">
-                  <span className="material-symbols-outlined mb-2 text-3xl text-on-surface-variant opacity-60">
-                    graphic_eq
-                  </span>
-                  <p className="text-sm font-medium text-on-surface">
-                    No transcript generated yet.
-                  </p>
-                  <p className="mt-1 text-xs text-on-surface-variant">
-                    Click &ldquo;Transcribe Audio&rdquo; to convert this recording into searchable
-                    text.
-                  </p>
-                </div>
+                <EmptyState
+                  icon="graphic_eq"
+                  title="No transcript generated yet."
+                  description='Click "Transcribe Audio" to convert this recording into searchable text.'
+                  action={
+                    onTranscribe && recording.id ? (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        loading={isTranscribing}
+                        onClick={onTranscribe}
+                      >
+                        Transcribe Audio
+                      </Button>
+                    ) : undefined
+                  }
+                />
               )}
             </div>
           )}
@@ -783,36 +777,35 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <span
-                    className="material-symbols-outlined text-primary text-2xl"
+                    className="material-symbols-outlined text-[var(--accent-ink)] text-2xl"
                     style={{ fontVariationSettings: "'FILL' 1" }}
                   >
                     auto_awesome
                   </span>
-                  <h2 className="text-headline-md font-headline-md font-bold text-on-surface">
+                  <h2 className="text-headline-md font-headline-md font-bold text-[var(--ink-primary)]">
                     AI Executive Summary
                   </h2>
                 </div>
                 {onGenerateSummary && recording.id && (
-                  <button
-                    type="button"
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    loading={isSummarizing}
                     onClick={onGenerateSummary}
-                    disabled={isSummarizing}
-                    className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:opacity-90 disabled:opacity-60"
                   >
-                    <span className="material-symbols-outlined text-sm">auto_awesome</span>
                     {isSummarizing
                       ? 'Generating...'
                       : summaryText
                         ? 'Regenerate Summary'
                         : 'Generate AI Summary'}
-                  </button>
+                  </Button>
                 )}
               </div>
 
               {summaryText ? (
                 <div className="space-y-5">
-                  <div className="rounded-xl border border-[var(--border-hairline)] bg-surface-container-low p-6">
-                    <p className="text-body-lg text-on-surface leading-relaxed whitespace-pre-wrap">
+                  <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6">
+                    <p className="text-body-lg text-[var(--ink-primary)] leading-relaxed whitespace-pre-wrap">
                       {renderHighlightedText(summaryText, noteSearch)}
                     </p>
                   </div>
@@ -820,14 +813,14 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
                   {(keyPoints.length > 0 || actionItems.length > 0) && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       {keyPoints.length > 0 && (
-                        <div className="rounded-xl border border-[var(--border-hairline)] bg-surface-container-low p-6">
-                          <h3 className="text-sm font-bold uppercase tracking-wider text-primary mb-3 font-label-mono">
+                        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6">
+                          <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--accent-ink)] mb-3 font-label-mono">
                             Key Points
                           </h3>
-                          <ul className="space-y-2 text-sm text-on-surface">
+                          <ul className="space-y-2 text-sm text-[var(--ink-primary)]">
                             {keyPoints.map((point, index) => (
                               <li key={index} className="flex items-start gap-2">
-                                <span className="text-primary font-mono">&bull;</span>
+                                <span className="text-[var(--accent-ink)] font-mono">&bull;</span>
                                 <span>{point}</span>
                               </li>
                             ))}
@@ -836,14 +829,14 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
                       )}
 
                       {actionItems.length > 0 && (
-                        <div className="rounded-xl border border-[var(--border-hairline)] bg-surface-container-low p-6">
-                          <h3 className="text-sm font-bold uppercase tracking-wider text-tertiary mb-3 font-label-mono">
+                        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6">
+                          <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--status-success-fg)] mb-3 font-label-mono">
                             Action Items
                           </h3>
-                          <ul className="space-y-2 text-sm text-on-surface">
+                          <ul className="space-y-2 text-sm text-[var(--ink-primary)]">
                             {actionItems.map((item, index) => (
                               <li key={index} className="flex items-start gap-2">
-                                <span className="material-symbols-outlined text-base text-tertiary">
+                                <span className="material-symbols-outlined text-base text-[var(--status-success-fg)]">
                                   check_circle
                                 </span>
                                 <span>{item}</span>
@@ -856,20 +849,17 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
                   )}
                 </div>
               ) : (
-                <div className="rounded-xl border border-dashed border-[var(--border-hairline)] p-8 text-center">
-                  <p className="text-sm font-medium text-on-surface">
-                    No AI summary generated for this recording yet.
-                  </p>
-                  <p className="mt-1 text-xs text-on-surface-variant">
-                    Transcribe the audio first, then generate a structured summary and action items.
-                  </p>
-                </div>
+                <EmptyState
+                  icon="auto_awesome"
+                  title="No AI summary generated for this recording yet."
+                  description="Transcribe the audio first, then generate a structured summary and action items."
+                />
               )}
 
               {/* Interactive Key Moments */}
-              <div className="rounded-xl border border-[var(--border-hairline)] bg-surface-container-low p-6">
+              <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                  <h3 className="text-headline-sm font-headline-sm font-bold text-on-surface">
+                  <h3 className="text-headline-sm font-headline-sm font-bold text-[var(--ink-primary)]">
                     Key Moments
                   </h3>
                   {onAddKeyMoment && recording.id && (
@@ -880,15 +870,16 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
                         onChange={(e) => setMomentLabelInput(e.target.value)}
                         placeholder={`Pin moment at ${formatDuration(recording.currentTime)}`}
                         aria-label="Key moment label"
-                        className="rounded-lg border border-[var(--border-hairline)] bg-surface px-3 py-1.5 text-xs text-on-surface outline-none focus:border-primary"
+                        className="rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-page)] px-3 py-1.5 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--accent-surface)]"
                       />
-                      <button
+                      <Button
                         type="submit"
+                        size="sm"
+                        variant="primary"
                         disabled={!momentLabelInput.trim()}
-                        className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-on-primary disabled:opacity-50"
                       >
                         Add Moment
-                      </button>
+                      </Button>
                     </form>
                   )}
                 </div>
@@ -898,15 +889,17 @@ const EditorPanel: React.FC<EditorPanelProps> = ({
                     {keyMoments.map((moment) => (
                       <li
                         key={`${moment.time}-${moment.label}`}
-                        className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border-hairline)] bg-surface px-3 py-2 text-sm"
+                        className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-page)] px-3 py-2 text-sm"
                       >
                         <button
                           type="button"
                           onClick={() => onSeek(parseTimestampToSeconds(moment.time))}
-                          className="flex items-center gap-3 text-left hover:text-primary transition-colors"
+                          className="flex items-center gap-3 text-left hover:text-[var(--accent-ink)] transition-colors"
                         >
-                          <span className="font-mono text-xs text-primary">{moment.time}</span>
-                          <span className="text-on-surface">{moment.label}</span>
+                          <span className="font-mono text-xs text-[var(--accent-ink)]">
+                            {moment.time}
+                          </span>
+                          <span className="text-[var(--ink-primary)]">{moment.label}</span>
                         </button>
                         {onRemoveKeyMoment && (
                           <button

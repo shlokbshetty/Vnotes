@@ -26,6 +26,7 @@ const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const PublicSharePage = lazy(() => import('./pages/PublicSharePage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const GoogleAuthCallback = lazy(() => import('./components/GoogleAuthCallback'));
 
 function HomeRoute() {
@@ -43,7 +44,7 @@ function RouteAnalyticsTracker() {
 
 export function AppRoutes() {
   return (
-    <div className="flex h-screen overflow-hidden bg-surface font-sans text-neutral-100">
+    <div className="flex h-screen overflow-hidden bg-[var(--surface-page)] font-sans text-[var(--ink-primary)]">
       <RouteAnalyticsTracker />
       <Suspense fallback={<RouteFallback />}>
         <Routes>
@@ -69,6 +70,9 @@ export function AppRoutes() {
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/help" element={<HelpPage />} />
           </Route>
+
+          {/* 404 fallback */}
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
     </div>

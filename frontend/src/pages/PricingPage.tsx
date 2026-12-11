@@ -2,6 +2,16 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PricingCard from '../components/PricingCard';
 import AppPageShell from '../components/AppPageShell';
+import {
+  Button,
+  SkeletonCard,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from '../components/ui';
 import { apiService } from '../services/api';
 import type { PricingResponse } from '../types';
 
@@ -54,8 +64,13 @@ const PricingPage = () => {
   if (loading) {
     return (
       <AppPageShell>
-        <div className="flex-1 flex h-screen items-center justify-center bg-background">
-          <p className="font-mono text-xs tracking-wider text-neutral-400">Loading pricing...</p>
+        <div className="flex-1 flex flex-col justify-center bg-[var(--surface-page)] px-6 py-14">
+          <p className="sr-only">Loading pricing...</p>
+          <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-6 md:grid-cols-3">
+            <SkeletonCard lines={4} />
+            <SkeletonCard lines={4} />
+            <SkeletonCard lines={4} />
+          </div>
         </div>
       </AppPageShell>
     );
@@ -64,17 +79,13 @@ const PricingPage = () => {
   if (error || !data) {
     return (
       <AppPageShell>
-        <div className="flex-1 flex h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center">
-          <p className="text-neutral-300">
+        <div className="flex-1 flex h-screen flex-col items-center justify-center gap-4 bg-[var(--surface-page)] px-6 text-center">
+          <p className="text-[var(--ink-secondary)]">
             {error ?? 'Could not load pricing data. Please try again.'}
           </p>
-          <button
-            type="button"
-            onClick={loadPricing}
-            className="rounded bg-primary-container text-on-primary-container px-4 py-2 font-mono text-xs font-semibold"
-          >
+          <Button variant="primary" size="sm" onClick={loadPricing}>
             Retry
-          </button>
+          </Button>
         </div>
       </AppPageShell>
     );
@@ -171,42 +182,30 @@ const PricingPage = () => {
                   Feature Comparison
                 </h2>
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="bg-[var(--surface-subtle)]">
-                      <th className="p-5 font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)] border-b border-[var(--border-hairline)]">
-                        Feature
-                      </th>
-                      <th className="p-5 font-mono text-xs uppercase tracking-wider text-[var(--ink-primary)] border-b border-[var(--border-hairline)]">
-                        Free
-                      </th>
-                      <th className="p-5 font-mono text-xs uppercase tracking-wider text-[var(--accent-ink)] border-b border-[var(--border-hairline)]">
-                        Pro
-                      </th>
-                      <th className="p-5 font-mono text-xs uppercase tracking-wider text-[var(--ink-primary)] border-b border-[var(--border-hairline)]">
-                        Enterprise
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border-hairline)]">
-                    {data.comparison.features.map((feature, index) => (
-                      <tr key={feature}>
-                        <td className="p-5 text-sm text-[var(--ink-secondary)]">{feature}</td>
-                        <td className="p-5 text-sm text-[var(--ink-secondary)]">
-                          {data.comparison.tiers.free?.[index] ?? '—'}
-                        </td>
-                        <td className="p-5 text-sm font-semibold text-[var(--ink-primary)]">
-                          {data.comparison.tiers.pro?.[index] ?? '—'}
-                        </td>
-                        <td className="p-5 text-sm text-[var(--ink-secondary)]">
-                          {data.comparison.tiers.enterprise?.[index] ?? 'Custom'}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableHeaderCell>Feature</TableHeaderCell>
+                    <TableHeaderCell className="text-[var(--ink-primary)]">Free</TableHeaderCell>
+                    <TableHeaderCell className="text-[var(--accent-ink)]">Pro</TableHeaderCell>
+                    <TableHeaderCell className="text-[var(--ink-primary)]">
+                      Enterprise
+                    </TableHeaderCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {data.comparison.features.map((feature, index) => (
+                    <TableRow key={feature}>
+                      <TableCell>{feature}</TableCell>
+                      <TableCell>{data.comparison.tiers.free?.[index] ?? '—'}</TableCell>
+                      <TableCell className="font-semibold text-[var(--ink-primary)]">
+                        {data.comparison.tiers.pro?.[index] ?? '—'}
+                      </TableCell>
+                      <TableCell>{data.comparison.tiers.enterprise?.[index] ?? 'Custom'}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </div>
 
             {/* Restrained Team Inquiry Callout */}

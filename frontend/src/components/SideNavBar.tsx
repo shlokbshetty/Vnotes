@@ -131,7 +131,7 @@ export default function SideNavBar({ onOpenFeedback }: SideNavBarProps) {
       data-testid="side-nav-bar"
       className={`
         flex flex-col h-screen shrink-0 w-64 overflow-y-auto
-        bg-surface-container-low text-on-surface
+        bg-[var(--surface-elevated)] text-[var(--ink-primary)]
         border-r border-[var(--border-hairline)]
         px-4 py-6
         ${isDesktop ? 'relative' : 'fixed left-0 top-0 z-50 shadow-xl'}
@@ -180,7 +180,7 @@ export default function SideNavBar({ onOpenFeedback }: SideNavBarProps) {
             ${
               isRouteActive('/dashboard')
                 ? 'bg-primary-container text-on-primary-container font-bold bg-primary-accent'
-                : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-variant'
+                : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]'
             }
           `}
         >
@@ -196,7 +196,7 @@ export default function SideNavBar({ onOpenFeedback }: SideNavBarProps) {
             ${
               isRouteActive('/library')
                 ? 'bg-primary-container text-on-primary-container font-bold bg-primary-accent'
-                : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-variant'
+                : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]'
             }
           `}
         >
@@ -212,7 +212,7 @@ export default function SideNavBar({ onOpenFeedback }: SideNavBarProps) {
             ${
               isRouteActive('/') || isRouteActive('/record')
                 ? 'bg-primary-container text-on-primary-container font-bold bg-primary-accent'
-                : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-variant'
+                : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]'
             }
           `}
         >
@@ -227,7 +227,7 @@ export default function SideNavBar({ onOpenFeedback }: SideNavBarProps) {
             ${
               location.pathname === '/library' && activeView === 'favorites'
                 ? 'bg-primary-container text-on-primary-container font-bold bg-primary-accent'
-                : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-variant'
+                : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]'
             }
           `}
         >
@@ -242,7 +242,7 @@ export default function SideNavBar({ onOpenFeedback }: SideNavBarProps) {
             ${
               location.pathname === '/library' && activeView === 'archive'
                 ? 'bg-primary-container text-on-primary-container font-bold bg-primary-accent'
-                : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-variant'
+                : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]'
             }
           `}
         >
@@ -337,7 +337,7 @@ export default function SideNavBar({ onOpenFeedback }: SideNavBarProps) {
           data-testid="nav-link-pricing"
           className={`
             flex items-center gap-3 rounded-lg px-3 py-2 transition-colors duration-200 group
-            ${isRouteActive('/pricing') ? 'bg-primary-container text-on-primary-container font-bold bg-primary-accent' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-variant'}
+            ${isRouteActive('/pricing') ? 'bg-primary-container text-on-primary-container font-bold bg-primary-accent' : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]'}
           `}
         >
           <span className="material-symbols-outlined group-hover:text-on-surface">payments</span>
@@ -349,7 +349,7 @@ export default function SideNavBar({ onOpenFeedback }: SideNavBarProps) {
           data-testid="nav-link-settings"
           className={`
             flex items-center gap-3 rounded-lg px-3 py-2 transition-colors duration-200 group
-            ${isRouteActive('/settings') ? 'bg-primary-container text-on-primary-container font-bold bg-primary-accent' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-variant'}
+            ${isRouteActive('/settings') ? 'bg-primary-container text-on-primary-container font-bold bg-primary-accent' : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]'}
           `}
         >
           <span className="material-symbols-outlined group-hover:text-on-surface">settings</span>
@@ -361,7 +361,7 @@ export default function SideNavBar({ onOpenFeedback }: SideNavBarProps) {
           data-testid="nav-link-help"
           className={`
             flex items-center gap-3 rounded-lg px-3 py-2 transition-colors duration-200 group
-            ${isRouteActive('/help') ? 'bg-primary-container text-on-primary-container font-bold bg-primary-accent' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-variant'}
+            ${isRouteActive('/help') ? 'bg-primary-container text-on-primary-container font-bold bg-primary-accent' : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]'}
           `}
         >
           <span className="material-symbols-outlined group-hover:text-on-surface">help</span>
@@ -392,10 +392,10 @@ export default function SideNavBar({ onOpenFeedback }: SideNavBarProps) {
         {/* User Card */}
         {user && (
           <div
-            className="mt-3 px-3 py-3 flex items-center gap-3 rounded-lg bg-surface-container border border-black/15 dark:border-white/10"
+            className="mt-3 px-3 py-3 flex items-center gap-3 rounded-lg bg-[var(--surface-subtle)] border border-black/15 dark:border-white/10"
             data-testid="user-profile-section"
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-primary-container text-xs font-semibold text-on-primary-container">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--border-hairline)] bg-primary-container text-xs font-semibold text-on-primary-container">
               {user.profile_picture_url ? (
                 <img
                   src={user.profile_picture_url}
@@ -409,13 +409,13 @@ export default function SideNavBar({ onOpenFeedback }: SideNavBarProps) {
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-body-md font-bold text-on-surface leading-normal">
+              <p className="truncate text-body-md font-bold text-[var(--ink-primary)] leading-normal">
                 {user.name}
               </p>
-              <p className="truncate text-[10px] text-on-surface-variant font-label-mono leading-none mb-1">
+              <p className="truncate text-[10px] text-[var(--ink-muted)] font-label-mono leading-none mb-1">
                 {user.email}
               </p>
-              <p className="truncate text-[10px] text-primary/80 font-label-mono uppercase tracking-tighter">
+              <p className="truncate text-[10px] text-[var(--accent-ink)] font-label-mono uppercase tracking-tighter">
                 {planLabelText}
               </p>
             </div>
@@ -424,7 +424,7 @@ export default function SideNavBar({ onOpenFeedback }: SideNavBarProps) {
               onClick={logout}
               aria-label="Sign out"
               title="Sign out"
-              className="rounded p-1 text-on-surface-variant hover:bg-error/10 hover:text-error transition-colors"
+              className="rounded p-1 text-[var(--ink-muted)] hover:bg-[var(--status-error-bg)] hover:text-[var(--status-error-fg)] transition-colors"
             >
               <span className="material-symbols-outlined text-lg">logout</span>
             </button>
@@ -443,7 +443,7 @@ export default function SideNavBar({ onOpenFeedback }: SideNavBarProps) {
       <button
         type="button"
         data-testid="side-nav-menu-button"
-        className="fixed left-4 top-4 z-40 flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-surface-container-low text-on-surface"
+        className="fixed left-4 top-4 z-40 flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-[var(--ink-primary)] shadow-sm"
         aria-label={drawerOpen ? 'Close navigation menu' : 'Open navigation menu'}
         aria-expanded={drawerOpen}
         onClick={() =>

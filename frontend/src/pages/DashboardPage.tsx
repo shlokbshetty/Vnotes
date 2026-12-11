@@ -11,6 +11,7 @@ import { useAuth } from '../contexts/authContextStore';
 import { apiService } from '../services/api';
 import { Folder, Recording, UsageStats } from '../types';
 import { formatCompactSize, formatDate, formatDuration } from '../utils/formatters';
+import { Badge, Card, EmptyState, SkeletonCard } from '../components/ui';
 
 function formatLimitNumber(value: number | null, suffix = ''): string {
   if (value === null) return 'Unlimited';
@@ -100,18 +101,15 @@ export default function DashboardPage() {
           <OnboardingChecklist recordings={recordings} foldersCount={folders.length} />
 
           {/* Plan & Usage Section */}
-          <section
-            aria-label="Plan and usage"
-            className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6"
-          >
+          <Card variant="elevated" padding="md" role="region" aria-label="Plan and usage">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="font-display text-lg font-bold">Plan &amp; Monthly Usage</h2>
                 <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
                   Current tier:{' '}
-                  <span className="font-mono font-semibold uppercase text-[var(--accent-ink)]">
+                  <Badge variant="primary" size="sm">
                     {plan}
-                  </span>
+                  </Badge>
                 </p>
               </div>
               {plan === 'free' && (
@@ -189,13 +187,10 @@ export default function DashboardPage() {
                 </div>
               </div>
             </div>
-          </section>
+          </Card>
 
           {/* Recent Recordings */}
-          <section
-            aria-label="Recent recordings"
-            className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6"
-          >
+          <Card variant="elevated" padding="md" role="region" aria-label="Recent recordings">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-lg font-bold">Recent Recordings</h2>
               <Link
@@ -207,22 +202,24 @@ export default function DashboardPage() {
             </div>
 
             {!loaded ? (
-              <p className="mt-4 font-mono text-xs text-[var(--ink-muted)]">
-                Loading recent activity...
-              </p>
-            ) : recordings.length === 0 ? (
-              <div className="mt-4 rounded-lg border border-dashed border-[var(--border-hairline)] p-6 text-center">
-                <p className="text-sm font-medium text-[var(--ink-primary)]">No recordings yet</p>
-                <p className="mt-1 text-xs text-[var(--ink-secondary)]">
-                  Capture your first note to see transcripts, key moments, and AI summaries here.
-                </p>
-                <Link
-                  to="/record"
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-surface)] px-4 py-2 text-xs font-semibold text-[var(--accent-on-surface)]"
-                >
-                  Start recording
-                </Link>
+              <div className="mt-4">
+                <SkeletonCard lines={3} />
               </div>
+            ) : recordings.length === 0 ? (
+              <EmptyState
+                icon="mic"
+                title="No recordings yet"
+                description="Capture your first note to see transcripts, key moments, and AI summaries here."
+                className="mt-4"
+                action={
+                  <Link
+                    to="/record"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-surface)] px-4 py-2 text-xs font-semibold text-[var(--accent-on-surface)]"
+                  >
+                    Start recording
+                  </Link>
+                }
+              />
             ) : (
               <div className="mt-4 divide-y divide-[var(--border-hairline)]">
                 {recordings.slice(0, 5).map((rec) => (
@@ -256,7 +253,7 @@ export default function DashboardPage() {
                 ))}
               </div>
             )}
-          </section>
+          </Card>
         </div>
       </main>
     </AppPageShell>
