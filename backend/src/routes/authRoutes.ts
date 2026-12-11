@@ -1,11 +1,11 @@
 /**
  * Authentication Routes
- * Handles Google OAuth authentication endpoints
- *
- * Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6
+ * Handles Google OAuth, email/password auth, password reset, and cookie/JWT session management.
  */
 
 import express, { Request, Response } from 'express';
+import { z } from 'zod';
+import { config, isProduction } from '../config/env';
 import { completeOAuthFlow } from '../services/oauthService';
 import {
   generateSessionToken,
@@ -13,33 +13,250 @@ import {
   createErrorResponse,
   validateSessionToken,
 } from '../services/authService';
+import {
+  AuthConflictError,
+  InvalidCredentialsError,
+  authenticateEmailUser,
+  changePassword,
+  consumePasswordResetToken,
+  createEmailUser,
+  createPasswordResetToken,
+  upsertGoogleUser,
+} from '../services/userService';
+import { sendPasswordResetEmail, sendWelcomeEmail } from '../services/emailService';
 import { authMiddleware } from '../middlewares/authMiddleware';
-import { oauthLimiter, logoutLimiter } from '../middlewares/rateLimiter';
+import { oauthLimiter, logoutLimiter, passwordAuthLimiter } from '../middlewares/rateLimiter';
+import { validate } from '../middlewares/validate';
 import { revokeSession } from '../utils/sessionStore';
 import { logger } from '../utils/logger';
 import { categorizeOAuthError } from '../utils/errorHandler';
 
 const router = express.Router();
 
+const SESSION_COOKIE_NAME = 'vnotes_session';
+
+const registerBodySchema = z.object({
+  email: z.string().trim().email('Please provide a valid email address').max(255),
+  password: z.string().min(8, 'Password must be at least 8 characters long').max(128),
+  name: z.string().trim().min(1, 'Name is required').max(80),
+});
+
+const loginBodySchema = z.object({
+  email: z.string().trim().email('Please provide a valid email address').max(255),
+  password: z.string().min(1, 'Password is required').max(128),
+});
+
+const forgotPasswordBodySchema = z.object({
+  email: z.string().trim().email('Please provide a valid email address').max(255),
+});
+
+const resetPasswordBodySchema = z.object({
+  token: z.string().trim().min(1, 'Reset token is required').max(256),
+  password: z.string().min(8, 'New password must be at least 8 characters long').max(128),
+});
+
+const changePasswordBodySchema = z.object({
+  currentPassword: z.string().max(128).default(''),
+  newPassword: z.string().min(8, 'New password must be at least 8 characters long').max(128),
+});
+
+function setSessionCookie(res: Response, token: string): void {
+  res.cookie(SESSION_COOKIE_NAME, token, {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: 'lax',
+    maxAge: config.JWT_EXPIRATION * 1000,
+    path: '/',
+  });
+}
+
+function clearSessionCookie(res: Response): void {
+  res.clearCookie(SESSION_COOKIE_NAME, {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: 'lax',
+    path: '/',
+  });
+}
+
+/**
+ * POST /auth/register
+ * Create a new account using email and password.
+ */
+router.post(
+  '/register',
+  passwordAuthLimiter,
+  validate({ body: registerBodySchema }),
+  async (req: Request, res: Response) => {
+    try {
+      const { email, password, name } = req.body as z.infer<typeof registerBodySchema>;
+      const user = createEmailUser({ email, password, name });
+      const sessionToken = generateSessionToken(user.user_id, user.user_id, user.email);
+
+      setSessionCookie(res, sessionToken);
+      await sendWelcomeEmail(user.email, user.name);
+
+      return res.status(201).json(createSessionResponse(sessionToken, user));
+    } catch (error) {
+      if (error instanceof AuthConflictError) {
+        return res.status(409).json(createErrorResponse(error.message, 'EMAIL_ALREADY_EXISTS'));
+      }
+      logger.error('Registration error', {
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return res
+        .status(500)
+        .json(createErrorResponse('Failed to register account', 'REGISTER_ERROR'));
+    }
+  }
+);
+
+/**
+ * POST /auth/login
+ * Sign in with email and password.
+ */
+router.post(
+  '/login',
+  passwordAuthLimiter,
+  validate({ body: loginBodySchema }),
+  async (req: Request, res: Response) => {
+    try {
+      const { email, password } = req.body as z.infer<typeof loginBodySchema>;
+      const user = authenticateEmailUser(email, password);
+      const sessionToken = generateSessionToken(
+        user.google_id || user.user_id,
+        user.user_id,
+        user.email
+      );
+
+      setSessionCookie(res, sessionToken);
+      return res.status(200).json(createSessionResponse(sessionToken, user));
+    } catch (error) {
+      if (error instanceof InvalidCredentialsError) {
+        return res.status(401).json(createErrorResponse(error.message, 'INVALID_CREDENTIALS'));
+      }
+      logger.error('Login error', {
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return res.status(500).json(createErrorResponse('Failed to sign in', 'LOGIN_ERROR'));
+    }
+  }
+);
+
+/**
+ * POST /auth/forgot-password
+ * Generate a 1-hour password reset token and dispatch reset email notification.
+ */
+router.post(
+  '/forgot-password',
+  passwordAuthLimiter,
+  validate({ body: forgotPasswordBodySchema }),
+  async (req: Request, res: Response) => {
+    try {
+      const { email } = req.body as z.infer<typeof forgotPasswordBodySchema>;
+      const created = createPasswordResetToken(email);
+
+      if (created) {
+        const resetUrl = `${config.CORS_ORIGIN}/reset-password?token=${encodeURIComponent(created.token)}`;
+        await sendPasswordResetEmail(created.user.email, resetUrl);
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: 'If an account exists for that email, reset instructions have been sent.',
+        ...(created && !isProduction ? { devResetToken: created.token } : {}),
+      });
+    } catch (error) {
+      logger.error('Forgot password error', {
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return res
+        .status(500)
+        .json(
+          createErrorResponse('Failed to process password reset request', 'RESET_REQUEST_ERROR')
+        );
+    }
+  }
+);
+
+/**
+ * POST /auth/reset-password
+ * Verify and consume a password reset token to set a new password.
+ */
+router.post(
+  '/reset-password',
+  passwordAuthLimiter,
+  validate({ body: resetPasswordBodySchema }),
+  async (req: Request, res: Response) => {
+    try {
+      const { token, password } = req.body as z.infer<typeof resetPasswordBodySchema>;
+      const updated = consumePasswordResetToken(token, password);
+
+      if (!updated) {
+        return res
+          .status(400)
+          .json(createErrorResponse('Reset link is invalid or has expired', 'INVALID_RESET_TOKEN'));
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: 'Your password has been updated. You can now sign in.',
+      });
+    } catch (error) {
+      logger.error('Reset password error', {
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return res
+        .status(500)
+        .json(createErrorResponse('Failed to reset password', 'RESET_PASSWORD_ERROR'));
+    }
+  }
+);
+
+/**
+ * POST /auth/change-password
+ * Update password for the currently signed-in user.
+ */
+router.post(
+  '/change-password',
+  authMiddleware,
+  validate({ body: changePasswordBodySchema }),
+  (req: Request, res: Response) => {
+    try {
+      if (!req.userId) {
+        return res
+          .status(401)
+          .json(createErrorResponse('Authentication required', 'MISSING_AUTH_CONTEXT'));
+      }
+      const { currentPassword, newPassword } = req.body as z.infer<typeof changePasswordBodySchema>;
+      changePassword(req.userId, currentPassword, newPassword);
+
+      return res.status(200).json({
+        success: true,
+        message: 'Password updated successfully',
+      });
+    } catch (error) {
+      if (error instanceof InvalidCredentialsError) {
+        return res.status(400).json(createErrorResponse(error.message, 'INVALID_CURRENT_PASSWORD'));
+      }
+      logger.error('Change password error', {
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return res
+        .status(500)
+        .json(createErrorResponse('Failed to update password', 'CHANGE_PASSWORD_ERROR'));
+    }
+  }
+);
+
 /**
  * POST /auth/oauth
- * Complete OAuth flow by exchanging authorization code for session token
- *
- * Rate Limiting: 5 attempts per IP per 5 minutes
- *
- * Error Handling:
- * - 400: Invalid/missing authorization code, missing required fields
- * - 401: ID token verification failures (invalid signature, expired, wrong issuer)
- * - 429: Rate limit exceeded
- * - 500: OAuth service failures, token generation failures, database errors
- *
- * Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 3.0, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 10.10
+ * Complete Google OAuth flow by exchanging authorization code for session token.
  */
 router.post('/oauth', oauthLimiter, async (req: Request, res: Response) => {
   try {
     const { code } = req.body;
 
-    // Validate request body
     if (!code || typeof code !== 'string' || !code.trim()) {
       logger.warn('OAuth endpoint called without authorization code');
       return res
@@ -56,7 +273,6 @@ router.post('/oauth', oauthLimiter, async (req: Request, res: Response) => {
 
     logger.info('Processing OAuth authorization code');
 
-    // Step 1: Exchange authorization code for tokens and verify ID token
     let oauthResult;
     try {
       oauthResult = await completeOAuthFlow(code);
@@ -64,16 +280,13 @@ router.post('/oauth', oauthLimiter, async (req: Request, res: Response) => {
       const errorMessage = error instanceof Error ? error.message : String(error);
       const errorName = error instanceof Error ? error.name : 'UnknownError';
 
-      // Log sanitized error metadata without dumping full request/secret objects
       logger.error('OAuth flow failed', {
         errorName,
         errorMessage,
       });
 
-      // Categorize error and get appropriate HTTP status
       const errorInfo = categorizeOAuthError(error);
 
-      // Log the error with context (including internal details) but don't expose them to client
       logger.warn('OAuth flow failed', {
         statusCode: errorInfo.statusCode,
         errorCode: errorInfo.code,
@@ -87,68 +300,37 @@ router.post('/oauth', oauthLimiter, async (req: Request, res: Response) => {
     }
 
     const { userProfile } = oauthResult;
+    const persistedUser = upsertGoogleUser(userProfile);
 
-    logger.info('OAuth flow successful, creating/updating user profile', {
-      email: userProfile.email,
-      google_id: userProfile.google_id,
-    });
-
-    // Step 2: Create or update user profile in Supabase
-    // TODO (Supabase team): Create or update user profile in Supabase
-    // Expected function signature: await createOrUpdateUserProfile(google_id, email, name, picture)
-    // Should return: { user_id: string, email: string, name: string, profile_picture_url?: string }
-    // On new user: Create profile with account_created_timestamp and last_login_timestamp = now
-    // On existing user: Update last_login_timestamp = now
-    // Handle duplicate email errors appropriately
-
-    // Mock user_id generation for now (Supabase will generate real UUID)
-    const mockUserId = `user_${userProfile.google_id}`;
-    const now = new Date().toISOString();
-
-    const userProfileComplete = {
-      user_id: mockUserId,
-      google_id: userProfile.google_id,
-      email: userProfile.email,
-      name: userProfile.name,
-      profile_picture_url: userProfile.profile_picture_url,
-      account_created_timestamp: now,
-      last_login_timestamp: now,
-    };
-
-    logger.info('User profile created/updated (mocked)', { user_id: mockUserId });
-
-    // Step 3: Generate session token
-    let sessionToken;
+    let sessionToken: string;
     try {
       sessionToken = generateSessionToken(
         userProfile.google_id,
-        userProfileComplete.user_id,
-        userProfile.email
+        persistedUser.user_id,
+        persistedUser.email
       );
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);
       logger.error('Session token generation failed', {
         internalMessage: errorMessage,
-        user_id: mockUserId,
-        email: userProfile.email,
+        user_id: persistedUser.user_id,
+        email: persistedUser.email,
       });
       return res
         .status(500)
         .json(createErrorResponse('Failed to complete authentication', 'TOKEN_GENERATION_ERROR'));
     }
 
-    // Step 4: Return session token and user data
-    const response = createSessionResponse(sessionToken, userProfileComplete);
+    setSessionCookie(res, sessionToken);
+    const response = createSessionResponse(sessionToken, persistedUser);
 
     logger.info('OAuth authentication successful', {
-      user_id: userProfileComplete.user_id,
-      email: userProfile.email,
+      user_id: persistedUser.user_id,
+      email: persistedUser.email,
     });
 
     return res.status(200).json(response);
   } catch (error) {
-    // Catch-all for unexpected errors
-    // Never expose internal details to client
     const errorMessage = error instanceof Error ? error.message : String(error);
 
     logger.error('Unexpected error in OAuth endpoint', {
@@ -164,57 +346,36 @@ router.post('/oauth', oauthLimiter, async (req: Request, res: Response) => {
 
 /**
  * POST /auth/logout
- * Logout user by revoking their session token
- *
- * Rate Limiting: 10 attempts per IP per hour
- *
- * Error Handling:
- * - 400: Malformed Authorization header
- * - 401: Missing or invalid Authorization header (middleware handles)
- * - 429: Rate limit exceeded
- * - 500: Session revocation failures
- *
- * Requirements: 4.1, 4.2, 4.3, 4.8, 4.7, 9.7, 10.10
+ * Logout user by revoking session token and clearing the session cookie.
  */
 router.post('/logout', logoutLimiter, authMiddleware, async (req: Request, res: Response) => {
   try {
-    // Extract token from Authorization header
-    // authMiddleware already validated the token and attached userId to req
     const authHeader = req.headers.authorization;
-
-    if (!authHeader) {
-      // This shouldn't happen since authMiddleware passed, but handle gracefully
-      logger.warn('Logout called without Authorization header despite middleware check');
-      return res
-        .status(401)
-        .json(createErrorResponse('Missing Authorization header', 'MISSING_AUTH_HEADER'));
-    }
-
-    // Extract Bearer token
-    const token = authHeader.split(' ')[1];
+    const token =
+      req.sessionToken ||
+      (authHeader ? authHeader.split(' ')[1] : undefined) ||
+      (typeof req.cookies?.[SESSION_COOKIE_NAME] === 'string'
+        ? req.cookies[SESSION_COOKIE_NAME]
+        : undefined);
 
     if (!token) {
-      logger.warn('Logout called with malformed Authorization header');
+      logger.warn('Logout called without valid session token');
       return res
-        .status(400)
-        .json(createErrorResponse('Malformed Authorization header', 'MALFORMED_AUTH_HEADER'));
+        .status(401)
+        .json(createErrorResponse('Missing session token', 'MISSING_AUTH_HEADER'));
     }
 
-    // Get userId from request (attached by authMiddleware)
     const userId = req.userId;
-
     if (!userId) {
       logger.error('UserId not found in request context after authMiddleware');
       return res.status(500).json(createErrorResponse('Internal server error', 'INTERNAL_ERROR'));
     }
 
-    // Decode token to get expiration time (no need to validate again - middleware already did)
     let expiresAt: string;
     try {
       const payload = validateSessionToken(token);
       expiresAt = new Date(payload.exp * 1000).toISOString();
     } catch (error) {
-      // This shouldn't happen since middleware validated, but handle gracefully
       const errorMessage = error instanceof Error ? error.message : String(error);
       logger.error('Failed to extract expiration from validated token', {
         internalMessage: errorMessage,
@@ -225,29 +386,24 @@ router.post('/logout', logoutLimiter, authMiddleware, async (req: Request, res: 
         .json(createErrorResponse('Failed to complete logout', 'INTERNAL_ERROR'));
     }
 
-    // Revoke the session
     try {
       revokeSession(token, userId, expiresAt);
       logger.info('User logged out successfully', { userId });
     } catch (error) {
-      // Handle session store failures gracefully
-      // This is a storage error, not a critical failure - still allow logout
       const errorMessage = error instanceof Error ? error.message : String(error);
       logger.error('Failed to revoke session in store', {
         userId,
         internalMessage: errorMessage,
       });
-      // Still return success to client - token is no longer valid even if store failed
-      // The in-memory store may recover or the token will be rejected on next request
     }
 
-    // Return success response
+    clearSessionCookie(res);
+
     return res.status(200).json({
       success: true,
       message: 'Logged out successfully',
     });
   } catch (error) {
-    // Catch-all for unexpected errors
     const errorMessage = error instanceof Error ? error.message : String(error);
 
     logger.error('Unexpected error in logout endpoint', {

@@ -41,6 +41,7 @@ vi.mock('../src/middlewares/rateLimiter', () => ({
   apiLimiter: (_req: unknown, _res: unknown, next: () => void) => next(),
   uploadLimiter: (_req: unknown, _res: unknown, next: () => void) => next(),
   aiLimiter: (_req: unknown, _res: unknown, next: () => void) => next(),
+  passwordAuthLimiter: (_req: unknown, _res: unknown, next: () => void) => next(),
 }));
 vi.mock('../src/utils/logger', () => ({
   logger: {

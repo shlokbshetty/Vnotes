@@ -5,6 +5,7 @@
 
 import 'dotenv/config';
 import crypto from 'crypto';
+import cookieParser from 'cookie-parser';
 import express from 'express';
 import cors from 'cors';
 import pinoHttp from 'pino-http';
@@ -69,6 +70,7 @@ app.use((_req, res, next) => {
 });
 
 app.use(express.json({ limit: '1mb' }));
+app.use(cookieParser());
 
 // Sync uploads folder with metadata on startup
 logger.info('Syncing uploads with metadata...');

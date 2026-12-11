@@ -13,58 +13,22 @@
  * - Deletion by non-owner SHALL be blocked
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import * as fc from 'fast-check';
+import { RecordingService, Recording } from '../src/services/recordingService';
 
-// ─── Inline the Recording interface so we don't import from src (avoids fs at module load) ───
-interface Recording {
-  id: string;
-  filename: string;
-  originalName: string;
-  duration: number;
-  size: number;
-  type: string;
-  isVideo: boolean;
-  user_id?: string;
-  transcription?: string;
-  summary?: string;
-  keyPoints?: string[];
-  actionItems?: string[];
-  createdAt: string;
-}
-
-// ─── In-memory store that replaces the JSON file ─────────────────────────────
-let inMemoryRecordings: Recording[] = [];
-
-// Mock `fs` BEFORE importing recordingService so the module picks up the mock.
-vi.mock('fs', () => ({
-  default: {
-    existsSync: vi.fn((_path: string) => true),
-    readFileSync: vi.fn((_path: string, _encoding: string) => JSON.stringify(inMemoryRecordings)),
-    writeFileSync: vi.fn((_path: string, data: string) => {
-      inMemoryRecordings = JSON.parse(data);
-    }),
-    unlinkSync: vi.fn(),
-  },
-  existsSync: vi.fn((_path: string) => true),
-  readFileSync: vi.fn((_path: string, _encoding: string) => JSON.stringify(inMemoryRecordings)),
-  writeFileSync: vi.fn((_path: string, data: string) => {
-    inMemoryRecordings = JSON.parse(data);
-  }),
-  unlinkSync: vi.fn(),
-}));
-
-// Import AFTER the mock is registered
-import { recordingService } from '../src/services/recordingService';
+let tempDir: string;
+let storeFile: string;
+let recordingService: RecordingService;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-/**
- * Reset the in-memory store and rebuild the recordingService's read/write fns
- * to point at the cleared store.
- */
 function resetStore(recordings: Recording[] = []) {
-  inMemoryRecordings = recordings;
+  fs.writeFileSync(storeFile, JSON.stringify(recordings, null, 2));
+  recordingService.invalidateCache();
 }
 
 /** Build a minimal Recording object owned by the given userId. */
@@ -104,6 +68,18 @@ const multiUserRecordingsArb = fc.array(fc.tuple(userIdArb, recordingDataArb), {
 // ─── Tests ───────────────────────────────────────────────────────────────────
 
 describe('Property 4: Recording Ownership Enforcement', () => {
+  beforeAll(() => {
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vnotes-pbt-own-'));
+    storeFile = path.join(tempDir, 'recordings.json');
+    recordingService = new RecordingService(storeFile);
+  });
+
+  afterAll(() => {
+    if (tempDir && fs.existsSync(tempDir)) {
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
   beforeEach(() => {
     resetStore([]);
   });

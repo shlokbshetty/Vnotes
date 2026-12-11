@@ -93,5 +93,25 @@
     "isVideo": false,
     "createdAt": "2026-05-22T11:49:33.065Z",
     "transcription": "[Transcription pending for C:\\GitHub\\Vnotes\\backend\\uploads\\1779450573047-rdl5qpbej-1779450544944-xr7fs6e15-harvard.wav (3.10MB)]\n\nReason: API key not configured\n\nTo enable automatic transcription:\n1. Get an ElevenLabs API key from https://elevenlabs.io\n2. Ensure the key has speech-to-text permissions\n3. Add to .env file: ELEVENLABS_API_KEY=your_api_key_here\n4. Restart the backend server\n5. Re-upload the audio file to generate a full transcription"
+  },
+  {
+    "id": "7c8c47a5-c2bf-403b-ab22-e72aadfd4b4a",
+    "filename": "1796979540104-20ca1d32cdac.wav",
+    "originalName": "1796979540104-20ca1d32cdac.wav",
+    "duration": 0,
+    "size": 20,
+    "type": "audio/wav",
+    "isVideo": false,
+    "createdAt": "2026-12-11T08:59:00.117Z"
+  },
+  {
+    "id": "a9ff9d1a-b491-49fd-99ea-860cf8f3ab12",
+    "filename": "1796979887041-49a2954b8eea.wav",
+    "originalName": "1796979887041-49a2954b8eea.wav",
+    "duration": 0,
+    "size": 26,
+    "type": "audio/wav",
+    "isVideo": false,
+    "createdAt": "2026-12-11T09:04:47.046Z"
   }
 ]

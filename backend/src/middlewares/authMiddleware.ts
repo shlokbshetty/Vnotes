@@ -26,6 +26,7 @@ declare global {
       userId?: string;
       email?: string;
       googleId?: string;
+      sessionToken?: string;
     }
   }
 }
@@ -60,30 +61,51 @@ function extractBearerToken(authHeader: string | undefined): string | null {
 export function authMiddleware(req: Request, res: Response, next: NextFunction): void {
   try {
     const authHeader = req.headers.authorization;
+    const cookieToken =
+      typeof req.cookies?.vnotes_session === 'string' && req.cookies.vnotes_session.trim()
+        ? req.cookies.vnotes_session.trim()
+        : null;
 
-    if (!authHeader || (typeof authHeader === 'string' && !authHeader.trim())) {
+    let token: string | null = null;
+
+    if (authHeader !== undefined) {
+      if (typeof authHeader === 'string' && !authHeader.trim()) {
+        logger.warn('Missing Authorization header', {
+          path: req.path,
+          method: req.method,
+        });
+        sendAuthError(
+          res,
+          401,
+          'Unauthorized: Missing Authorization header',
+          'MISSING_AUTH_HEADER'
+        );
+        return;
+      }
+
+      token = extractBearerToken(authHeader);
+      if (!token) {
+        logger.warn('Malformed Authorization header', {
+          path: req.path,
+          method: req.method,
+          header: authHeader.substring(0, 10) + '...',
+        });
+        sendAuthError(
+          res,
+          400,
+          'Malformed Authorization header. Expected: Bearer <token>',
+          'MALFORMED_AUTH_HEADER'
+        );
+        return;
+      }
+    } else if (cookieToken) {
+      token = cookieToken;
+    } else {
       logger.warn('Missing Authorization header', {
         path: req.path,
         method: req.method,
       });
       sendAuthError(res, 401, 'Unauthorized: Missing Authorization header', 'MISSING_AUTH_HEADER');
-      return;
-    }
-
-    const token = extractBearerToken(authHeader);
-
-    if (!token) {
-      logger.warn('Malformed Authorization header', {
-        path: req.path,
-        method: req.method,
-        header: authHeader.substring(0, 10) + '...',
-      });
-      sendAuthError(
-        res,
-        400,
-        'Malformed Authorization header. Expected: Bearer <token>',
-        'MALFORMED_AUTH_HEADER'
-      );
       return;
     }
 
@@ -105,6 +127,7 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction):
     req.userId = userId;
     req.email = email;
     req.googleId = googleId;
+    req.sessionToken = token;
 
     logger.debug('Token validated successfully', {
       userId,
@@ -148,11 +171,12 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction):
 export function optionalAuthMiddleware(req: Request, _res: Response, next: NextFunction): void {
   try {
     const authHeader = req.headers.authorization;
-    if (!authHeader) {
-      return next();
-    }
+    const cookieToken =
+      typeof req.cookies?.vnotes_session === 'string' && req.cookies.vnotes_session.trim()
+        ? req.cookies.vnotes_session.trim()
+        : null;
 
-    const token = extractBearerToken(authHeader);
+    const token = authHeader ? extractBearerToken(authHeader) : cookieToken;
     if (!token || isSessionRevoked(token)) {
       return next();
     }
@@ -161,6 +185,7 @@ export function optionalAuthMiddleware(req: Request, _res: Response, next: NextF
     req.userId = extractUserId(payload);
     req.email = extractEmail(payload);
     req.googleId = extractGoogleId(payload);
+    req.sessionToken = token;
 
     logger.debug('Optional auth token validated', { userId: req.userId });
   } catch (error) {

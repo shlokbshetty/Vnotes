@@ -25,10 +25,12 @@ export interface JWTPayload {
  */
 export interface UserProfile {
   user_id: string;
-  google_id: string;
+  google_id?: string | null;
   email: string;
   name: string;
-  profile_picture_url?: string;
+  profile_picture_url?: string | null;
+  plan?: string;
+  onboarding_completed?: boolean;
   account_created_timestamp: string;
   last_login_timestamp: string;
 }

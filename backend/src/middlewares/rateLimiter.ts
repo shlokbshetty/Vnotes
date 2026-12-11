@@ -116,3 +116,19 @@ export const aiLimiter: RateLimitRequestHandler = rateLimit({
     'AI endpoint rate limit exceeded'
   ),
 });
+
+/**
+ * Rate limiter for email/password authentication endpoints (15 attempts per 15 minutes).
+ */
+export const passwordAuthLimiter: RateLimitRequestHandler = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: () => config.NODE_ENV === 'test',
+  handler: createRateLimitHandler(
+    'Too many authentication attempts, please try again in 15 minutes',
+    900,
+    'Password auth rate limit exceeded'
+  ),
+});
