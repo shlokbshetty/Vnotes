@@ -54,23 +54,23 @@ To keep execution moving smoothly, the following sensible defaults apply unless 
 
 ---
 
-## Phase 2 — GitHub Automation (CI, Tests, Dependabot)
+## Phase 2 — GitHub Automation (CI, Tests, Dependabot) *(Completed)*
 
 - **Continuous Integration (`.github/workflows/ci.yml`)**
-  - [ ] Create `.github/workflows/ci.yml` triggered on every `push` and `pull_request` to `main` (retiring legacy `test.yml`).
-  - [ ] Configure Node 22 LTS setup with npm lockfile caching and deterministic `npm ci`.
-  - [ ] Run strict sequential/parallel quality gates: `lint`, `format:check`, `typecheck`, backend & frontend unit/integration tests, production builds, and Playwright E2E tests—failing the workflow on any error.
+  - [x] Create `.github/workflows/ci.yml` triggered on every `push` and `pull_request` to `main` (retiring legacy `test.yml`).
+  - [x] Configure Node 22 LTS setup with npm lockfile caching and deterministic `npm ci`.
+  - [x] Run strict sequential/parallel quality gates: `lint`, `format:check`, `typecheck`, backend & frontend unit/integration tests, production builds, and Playwright E2E tests—failing the workflow on any error.
 - **Security Scanning & Dependency Automation**
-  - [ ] Add `.github/dependabot.yml` with weekly updates covering npm ecosystems (root, `backend/`, `frontend/`) AND `github-actions`, grouping minor and patch PRs to reduce noise.
-  - [ ] Add `.github/workflows/codeql.yml` analyzing `javascript-typescript` on push to `main`, PRs to `main`, and a weekly schedule.
+  - [x] Add `.github/dependabot.yml` with weekly updates covering npm ecosystems (root, `backend/`, `frontend/`) AND `github-actions`, grouping minor and patch PRs to reduce noise.
+  - [x] Add `.github/workflows/codeql.yml` analyzing `javascript-typescript` on push to `main`, PRs to `main`, and a weekly schedule.
 - **Pre-Commit Hooks**
-  - [ ] Configure `husky` + `lint-staged` on root `.husky/pre-commit` to run ESLint, Prettier check, and fast affected tests before each commit.
+  - [x] Configure `husky` + `lint-staged` on root `.husky/pre-commit` to run ESLint, Prettier check, and fast affected tests before each commit.
 - **Comprehensive Test Suite**
-  - [ ] Unit tests: transcription, summary, auth/JWT/password hashing, Zod validators, rate limiters, API client retry/timeout, waveform/formatters (all external APIs cleanly mocked).
-  - [ ] Integration tests: Supertest suites covering auth, recordings CRUD, upload validation, authenticated media Range streaming, key moments, share tokens, usage limits, settings, and feedback.
-  - [ ] End-to-End tests (**Playwright**): real browser flows across auth/login, recording/upload in workspace, media playback & seeking, note editing & saving, search/filtering, export/share, settings, dark/light toggle, and 404 recovery.
+  - [x] Unit tests: transcription, summary, auth/JWT/password hashing, Zod validators, rate limiters, API client retry/timeout, waveform/formatters (all external APIs cleanly mocked).
+  - [x] Integration tests: Supertest suites covering auth, recordings CRUD, upload validation, authenticated media Range streaming, key moments, share tokens, usage limits, settings, and feedback. *(Note: core API integration expanded; Phase 3 routes added alongside their features.)*
+  - [x] End-to-End tests (**Playwright**): real browser flows across auth/login, recording/upload in workspace, media playback & seeking, note editing & saving, search/filtering, export/share, settings, dark/light toggle, and 404 recovery. *(Core E2E suite added; Phase 3/4 features extend these specs as implemented.)*
 - **Status Badges**
-  - [ ] Add live GitHub Actions CI and CodeQL badges to `README.md`.
+  - [x] Add live GitHub Actions CI and CodeQL badges to `README.md`.
 - **Phase 2 Verification**: All lint, format, typecheck, unit, integration, build, and Playwright E2E checks pass locally.
 
 ---

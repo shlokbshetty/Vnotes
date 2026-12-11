@@ -12,6 +12,7 @@
     "test:backend": "npm --prefix backend run test",
     "test:frontend": "npm --prefix frontend run test",
     "test:e2e": "npm --prefix backend run test:e2e",
+    "test:playwright": "playwright test",
     "lint": "concurrently \"npm run lint:backend\" \"npm run lint:frontend\"",
     "lint:backend": "npm --prefix backend run lint",
     "lint:frontend": "npm --prefix frontend run lint",
@@ -35,6 +36,7 @@
     ]
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "concurrently": "^10.1.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
