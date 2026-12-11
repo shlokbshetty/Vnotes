@@ -1,5 +1,5 @@
 /**
- * RecordingListItem — list row with metadata, tags, and transcription status
+ * RecordingListItem — list row with metadata, tags, favorite marker, and status
  */
 
 import { memo, useCallback } from 'react';
@@ -22,6 +22,7 @@ export interface RecordingListItemProps {
   userId: string;
   createdAt: string;
   isPinned?: boolean;
+  isFavorite?: boolean;
   tags?: RecordingTag[];
   status?: RecordingStatus;
   isActive?: boolean;
@@ -41,8 +42,10 @@ function RecordingListItem({
   originalName,
   duration,
   size,
+  type,
   createdAt,
   isPinned = false,
+  isFavorite = false,
   tags = [],
   status = 'completed',
   isActive = false,
@@ -88,68 +91,58 @@ function RecordingListItem({
           {originalName}
         </h3>
 
-        {isTranscribing ? (
-          <span
-            data-testid="transcribing-badge"
-            className="flex shrink-0 items-center gap-1.5 font-mono text-[10px] tracking-wider text-[var(--accent-ink)] select-none"
-          >
+        <div className="flex items-center gap-1.5 shrink-0">
+          {isFavorite && (
             <span
-              aria-hidden="true"
-              className="inline-block h-2.5 w-2.5 animate-spin rounded-full border border-current border-t-transparent"
-            />
-            LIVE
-          </span>
-        ) : (
-          <>
-            <span data-testid="completed-badge" className="sr-only">
-              Completed
+              aria-label="Favorite"
+              className="material-symbols-outlined text-sm text-amber-400"
+              style={{ fontVariationSettings: "'FILL' 1" }}
+            >
+              grade
             </span>
-            {isActive && (
-              <div className="flex shrink-0 items-center gap-1.5">
-                <span
-                  aria-hidden="true"
-                  className="h-1.5 w-1.5 rounded-full bg-[var(--accent-ink)]"
-                />
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[var(--accent-ink)]">
-                  Active
-                </span>
-              </div>
-            )}
-          </>
-        )}
+          )}
+
+          {isTranscribing ? (
+            <span
+              data-testid="transcribing-badge"
+              className="flex shrink-0 items-center gap-1.5 font-mono text-[10px] tracking-wider text-[var(--accent-ink)] select-none"
+            >
+              <span
+                aria-hidden="true"
+                className="inline-block h-2.5 w-2.5 animate-spin rounded-full border border-current border-t-transparent"
+              />
+              LIVE
+            </span>
+          ) : (
+            <span
+              data-testid="duration-badge"
+              className="shrink-0 font-mono text-[11px] font-medium text-[var(--ink-muted)] tabular-nums"
+            >
+              {formatDuration(safeDuration)}
+            </span>
+          )}
+        </div>
       </div>
 
-      {/* Metadata pills */}
-      <div
-        data-testid="recording-metadata"
-        className="flex flex-wrap gap-2 font-mono text-[11px] text-[var(--ink-muted)]"
-      >
-        <span className="shrink-0 rounded border border-black/10 bg-black/[0.03] px-2 py-0.5 dark:border-white/10 dark:bg-white/[0.04]">
-          {formatDate(createdAt)}
-        </span>
-        <span className="shrink-0 rounded border border-black/10 bg-black/[0.03] px-2 py-0.5 dark:border-white/10 dark:bg-white/[0.04]">
-          {formatDuration(safeDuration)}
-        </span>
-        <span className="shrink-0 rounded border border-black/10 bg-black/[0.03] px-2 py-0.5 dark:border-white/10 dark:bg-white/[0.04]">
-          {formatCompactSize(safeSize)}
-        </span>
-      </div>
-
-      {/* Tags */}
       {tags.length > 0 && (
-        <div className="mt-1 flex flex-wrap gap-1.5" data-testid="recording-tags">
+        <div className="flex flex-wrap gap-1.5">
           {tags.map((tag) => (
             <span
-              key={`${id}-${tag.label}`}
-              className={`rounded px-1.5 py-0.5 font-mono text-[10px] tracking-wider ${
-                TAG_COLORS[tag.color] || 'bg-primary/10 text-primary'
-              }`}
+              key={tag.label}
+              className={`rounded-full px-2 py-0.5 text-[11px] font-medium leading-none ${TAG_COLORS[tag.color]}`}
             >
-              #{tag.label}
+              {tag.label}
             </span>
           ))}
         </div>
       )}
+
+      <div className="flex items-center justify-between text-[11px] text-[var(--ink-muted)]">
+        <span>{formatDate(createdAt)}</span>
+        <span className="font-mono tabular-nums">
+          {type?.startsWith('video/') ? 'Video' : 'Audio'} &middot; {formatCompactSize(safeSize)}
+        </span>
+      </div>
     </button>
   );
 }

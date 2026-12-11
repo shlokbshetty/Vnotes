@@ -80,8 +80,8 @@ describe('useRecording', () => {
     expect(result.current.time).toBe(3);
 
     let blob: Blob | null = null;
-    act(() => {
-      blob = result.current.stopRecording();
+    await act(async () => {
+      blob = await result.current.stopRecording();
     });
 
     expect(result.current.isRecording).toBe(false);

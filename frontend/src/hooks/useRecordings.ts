@@ -4,7 +4,7 @@
  */
 
 import { useState, useCallback } from 'react';
-import { Recording } from '../types';
+import { Recording, RecordingPatch, RecordingQueryParams } from '../types';
 import { apiService } from '../services/api';
 import { logError } from '../utils/errorHandler';
 
@@ -14,13 +14,13 @@ export const useRecordings = () => {
   const [error, setError] = useState<string | null>(null);
 
   const fetchRecordings = useCallback(
-    async (searchQuery?: string, options?: { silent?: boolean }) => {
+    async (params?: string | RecordingQueryParams, options?: { silent?: boolean }) => {
       try {
         if (!options?.silent) {
           setLoading(true);
         }
         setError(null);
-        const data = await apiService.getRecordings(searchQuery);
+        const data = await apiService.getRecordings(params);
         setRecordings(data);
       } catch (err) {
         const message = 'Failed to load recordings';
@@ -34,6 +34,17 @@ export const useRecordings = () => {
     },
     []
   );
+
+  const updateRecording = useCallback(async (id: string, patch: RecordingPatch) => {
+    try {
+      const updated = await apiService.updateRecording(id, patch);
+      setRecordings((prev) => prev.map((r) => (r.id === id ? updated : r)));
+      return updated;
+    } catch (err) {
+      logError('useRecordings.updateRecording', err);
+      throw err;
+    }
+  }, []);
 
   const deleteRecording = useCallback(async (id: string) => {
     try {
@@ -84,16 +95,29 @@ export const useRecordings = () => {
     }
   }, []);
 
+  const transcribeRecording = useCallback(async (id: string) => {
+    try {
+      const updated = await apiService.transcribeRecording(id);
+      setRecordings((prev) => prev.map((r) => (r.id === id ? updated : r)));
+      return updated;
+    } catch (err) {
+      logError('useRecordings.transcribeRecording', err);
+      throw err;
+    }
+  }, []);
+
   return {
     recordings,
     loading,
     error,
     fetchRecordings,
+    updateRecording,
     deleteRecording,
     addRecording,
     addKeyMoment,
     removeKeyMoment,
     generateSummary,
+    transcribeRecording,
     setError,
   };
 };
