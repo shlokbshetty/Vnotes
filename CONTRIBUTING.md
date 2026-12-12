@@ -1,11 +1,22 @@
+<a id="contributing-top"></a>
+
 # Contributing to VNotes
 
-Thank you for contributing to VNotes! Please follow the guidelines below so changes stay clean, tested, and ready for CI.
+Thank you for helping improve VNotes! Whether you are fixing a bug, adding a test, refining UI accessibility, or polishing documentation, this guide keeps every contribution consistent and CI-ready.
 
-## Development Setup
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/divider-dark.svg">
+    <img alt="" src="docs/assets/divider-light.svg" width="100%">
+  </picture>
+</p>
 
-1. Ensure **Node.js >= 22.5.0** is installed (`node -v`).
-2. Install dependencies across root, backend, and frontend:
+## Local Development Setup
+
+> [!NOTE]
+> VNotes uses Node.js built-in SQLite (`node:sqlite`), so **Node.js `>= 22.5.0`** is required. Check your version with `node -v`.
+
+1. **Install dependencies** across the root workspace, backend, and frontend:
 
    ```bash
    npm install
@@ -13,22 +24,60 @@ Thank you for contributing to VNotes! Please follow the guidelines below so chan
    npm --prefix frontend install
    ```
 
-3. Copy `.env.example` files in `backend/` and `frontend/` to `.env`.
-4. Start both dev servers:
+2. **Copy environment templates**:
+
+   ```bash
+   cp .env.example .env
+   cp backend/.env.example backend/.env
+   cp frontend/.env.example frontend/.env
+   ```
+
+3. **Start the full local stack** (Express API on `:3001`, Vite app on `:3000`):
 
    ```bash
    npm run dev
    ```
 
-## Coding Standards
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/divider-dark.svg">
+    <img alt="" src="docs/assets/divider-light.svg" width="100%">
+  </picture>
+</p>
 
-- **Commits**: Follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:`, `test:`, `docs:`, `ci:`, `refactor:`).
-- **Pre-commit hooks**: Husky + `lint-staged` automatically run Prettier check, ESLint (`--max-warnings 0`), and fast backend unit tests on staged files.
-- **Formatting**: Run `npm run format` before committing.
-- **Secrets**: Never commit `.env` files, API keys, or `.sqlite*` database files.
+## Standards & Workflows
 
-## Verification Checklist Before Opening a PR
+| Area | Convention / Tool | Notes |
+| --- | --- | --- |
+| **Commits** | [Conventional Commits](https://www.conventionalcommits.org/) | Use `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `ci:`, `chore:` |
+| **Code Style** | Prettier + Flat ESLint (`--max-warnings 0`) | Run `npm run format` before staging changes |
+| **Pre-Commit** | Husky + `lint-staged` | Runs Prettier check, ESLint, and fast backend unit tests automatically |
+| **Docs & Diagrams** | `npm run docs:diagrams` + `npm run docs:check` | Regenerate diagram SVGs when `.mmd` sources or docs change |
+| **Secrets** | `.gitignore` + Zod env validation | Never commit `.env*`, API keys, or `.sqlite*` database files |
 
-1. `npm run ci` passes with zero errors or warnings (lint, format check, typecheck, backend tests, frontend tests, backend E2E, production builds).
-2. `npm run test:playwright` passes cleanly if you changed UI flows, routes, auth, or API contracts.
-3. New features include corresponding unit, integration, or Playwright tests.
+> [!TIP]
+> See [Development Setup](docs/DEVELOPMENT.md) for Windows PowerShell tips, and [Architecture](docs/ARCHITECTURE.md) before modifying backend repositories or routes.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/divider-dark.svg">
+    <img alt="" src="docs/assets/divider-light.svg" width="100%">
+  </picture>
+</p>
+
+## Pull Request Verification Checklist
+
+Before opening a pull request against `main`, confirm all local checks pass:
+
+```bash
+npm run ci
+npm run test:playwright
+npm run docs:check
+```
+
+1. `npm run ci` exits `0` (ESLint, Prettier, TypeScript checks, backend unit/integration tests, frontend unit/component tests, backend HTTP E2E, and production builds).
+2. `npm run test:playwright` passes cleanly when changing routes, UI flows, auth, playback, or API contracts.
+3. `npm run docs:check` passes when editing Markdown files, diagrams, or links.
+4. Every new feature or bug fix includes regression tests and updated documentation where applicable.
+
+<p align="right"><a href="#contributing-top">↑ Back to top</a></p>

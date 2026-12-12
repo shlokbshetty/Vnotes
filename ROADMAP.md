@@ -1,10 +1,31 @@
+<a id="roadmap-top"></a>
+
 # VNotes Market-Readiness Roadmap
 
-This roadmap takes **VNotes** from its current prototype state (documented in [AUDIT.md](./AUDIT.md)) to a reliable, secure, market-ready SaaS product across five sequential, gated phases.
+This roadmap tracks **VNotes** from its Phase 0 prototype baseline ([AUDIT.md](AUDIT.md)) to a reliable, secure, market-ready **v2.0.0** product across five completed phases.
 
-**Product Summary**: VNotes helps knowledge workers, engineering teams, researchers, students, and creators record or upload audio/video sessions, automatically transcribe and summarize them, bookmark timestamped key moments, and export or share structured notes.
+> [!NOTE]
+> **Implementation note**: In Phase 3, SQLite moved from `better-sqlite3` to Node.js built-in `node:sqlite`, and password hashing uses standard-library `crypto.scrypt` to eliminate native C++ build dependencies.
 
----
+<details open>
+<summary><b>📑 Table of Contents</b></summary>
+
+- [Architectural Defaults & Key Decisions](#architectural-defaults--key-decisions)
+- [Phase 0 — Audit & Plan (Completed)](#phase-0--audit--plan-completed)
+- [Phase 1 — Update & Stabilize (Completed)](#phase-1--update--stabilize-completed)
+- [Phase 2 — GitHub Automation (CI, Tests, Dependabot) (Completed)](#phase-2--github-automation-ci-tests-dependabot-completed)
+- [Phase 3 — Market-Ready Product Features [Completed]](#phase-3--market-ready-product-features-completed)
+- [Phase 4 — UI Overhaul [Completed]](#phase-4--ui-overhaul-completed)
+- [Phase 5 — Production Readiness [Completed]](#phase-5--production-readiness-completed)
+
+</details>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/divider-dark.svg">
+    <img alt="" src="docs/assets/divider-light.svg" width="100%">
+  </picture>
+</p>
 
 ## Architectural Defaults & Key Decisions
 
@@ -21,6 +42,8 @@ To keep execution moving smoothly, the following sensible defaults apply unless 
 
 ---
 
+<p align="right"><a href="#roadmap-top">↑ Back to top</a></p>
+
 ## Phase 0 — Audit & Plan *(Completed)*
 
 - [x] Read full repository structure, backend/frontend source, configs, CI, Docker, and dependency manifests.
@@ -29,6 +52,8 @@ To keep execution moving smoothly, the following sensible defaults apply unless 
 - [x] **Gate**: Approved to proceed into Phase 1.
 
 ---
+
+<p align="right"><a href="#roadmap-top">↑ Back to top</a></p>
 
 ## Phase 1 — Update & Stabilize *(Completed)*
 
@@ -54,6 +79,8 @@ To keep execution moving smoothly, the following sensible defaults apply unless 
 
 ---
 
+<p align="right"><a href="#roadmap-top">↑ Back to top</a></p>
+
 ## Phase 2 — GitHub Automation (CI, Tests, Dependabot) *(Completed)*
 
 - **Continuous Integration (`.github/workflows/ci.yml`)**
@@ -74,6 +101,8 @@ To keep execution moving smoothly, the following sensible defaults apply unless 
 - **Phase 2 Verification**: All lint, format, typecheck, unit, integration, build, and Playwright E2E checks pass locally.
 
 ---
+
+<p align="right"><a href="#roadmap-top">↑ Back to top</a></p>
 
 ## Phase 3 — Market-Ready Product Features [Completed]
 
@@ -101,6 +130,8 @@ To keep execution moving smoothly, the following sensible defaults apply unless 
 
 ---
 
+<p align="right"><a href="#roadmap-top">↑ Back to top</a></p>
+
 ## Phase 4 — UI Overhaul [Completed]
 
 - [x] **Unified Design System**: Coherent CSS-variable + Tailwind token architecture (`theme.css`, `index.css`) covering surfaces, inks, hairline/strong borders, radii, elevation shadows, and semantic status tokens.
@@ -113,6 +144,8 @@ To keep execution moving smoothly, the following sensible defaults apply unless 
 - [x] **Phase 4 Verification**: Full UI primitive unit tests, 404 tests, Playwright 404 + mobile viewport checks, and clean `npm run ci` + `npm run test:playwright`.
 
 ---
+
+<p align="right"><a href="#roadmap-top">↑ Back to top</a></p>
 
 ## Phase 5 — Production Readiness [Completed]
 
@@ -132,3 +165,5 @@ To keep execution moving smoothly, the following sensible defaults apply unless 
   - [x] Rewrite root `README.md` with clear feature overview, Mermaid architecture diagram, setup, accurate environment variable reference, testing commands, and deployment guide.
   - [x] Promote and update `CONTRIBUTING.md`, `LICENSE` (MIT), and `CHANGELOG.md` at the repository root.
 - [x] **Phase 5 Verification**: Verify `docker compose config`, full `lint`, `format:check`, `typecheck`, unit, integration, Playwright E2E, and production build pass on a clean tree.
+
+<p align="right"><a href="#roadmap-top">↑ Back to top</a></p>

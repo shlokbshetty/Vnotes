@@ -1,42 +1,32 @@
 ---
-name: Bug Report
-about: Report a reproducible bug in the VNotes frontend, backend API, or AI transcription pipeline
-title: "[BUG] "
+name: Bug report
+about: Report broken functionality, crashes, or UI regressions in VNotes
+title: "fix: "
 labels: bug
 assignees: ''
 ---
 
-## Bug Description
+## Summary
 
-A clear and concise description of what the bug is.
+<!-- Clear and concise description of what is broken. -->
 
 ## Steps to Reproduce
 
-1. Start the application with `npm run dev`
-2. Navigate to `'...'` or call endpoint `'...'`
-3. Perform action `'...'`
-4. Observe error
+1. Start from route or command `...`
+2. Perform action `...`
+3. Observe error `...`
 
 ## Expected Behavior
 
-A clear description of what you expected to happen.
+<!-- What should happen instead. -->
 
-## Actual Behavior
+## Environment
 
-What actually happened, including HTTP status codes or error codes (e.g., `401 TOKEN_REVOKED`, `500 TRANSCRIPTION_ERROR`).
+- **OS**: <!-- e.g., Windows 11, macOS 15, Ubuntu 24.04, Docker -->
+- **Node.js version** (`node -v`, requires `>= 22.5.0`):
+- **Browser** *(if UI bug)*:
+- **Commit / Release**: <!-- e.g., v2.0.0 -->
 
 ## Logs / Screenshots
 
-Paste relevant console output, network tab responses, or backend stack traces here:
-
-```text
-Paste logs here
-
-```
-
-## Environment Information
-
-- **OS**: [e.g., Windows 11, macOS 14, Ubuntu 22.04]
-- **Node.js Version**: [e.g., `v20.11.0`]
-- **Browser**: [e.g., Chrome 130, Firefox 132]
-- **VNotes Version / Commit**: [e.g., `v1.1.0`]
+<!-- Paste relevant terminal output, HTTP status codes, or redacted screenshots. Never include real secrets or JWT tokens. -->

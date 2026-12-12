@@ -1,8 +1,33 @@
-# VNotes Repository Audit (Phase 0)
+<a id="audit-top"></a>
 
-> Audit conducted across the entire VNotes repository prior to Phase 1 stabilization. All findings below were verified directly against source files, configuration, and dependency manifests.
+# VNotes Repository Audit (Phase 0 Baseline)
 
----
+> [!NOTE]
+> **Historical Phase 0 Baseline**: This audit was captured prior to Phase 1–5 stabilization and feature work. All findings below have since been resolved in **v2.0.0** — see [ROADMAP.md](ROADMAP.md) and [CHANGELOG.md](CHANGELOG.md).
+
+<details open>
+<summary><b>📑 Table of Contents</b></summary>
+
+- [1. Product, Target Users & Stack](#1-product-target-users--stack)
+  - [What the Product Does](#what-the-product-does)
+  - [Target Users](#target-users)
+  - [Current Tech Stack](#current-tech-stack)
+- [2. Architecture Assessment](#2-architecture-assessment)
+- [3. Broken, Stubbed, or Dead Code](#3-broken-stubbed-or-dead-code)
+- [4. Security Issues (By Severity)](#4-security-issues-by-severity)
+- [5. Missing Error Handling, Timeouts & Resilience](#5-missing-error-handling-timeouts--resilience)
+- [6. Outdated Dependencies](#6-outdated-dependencies)
+- [7. Testing & CI/CD Gaps](#7-testing--cicd-gaps)
+- [8. UX & Design System Problems](#8-ux--design-system-problems)
+
+</details>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/divider-dark.svg">
+    <img alt="" src="docs/assets/divider-light.svg" width="100%">
+  </picture>
+</p>
 
 ## 1. Product, Target Users & Stack
 
@@ -30,6 +55,8 @@
 
 ---
 
+<p align="right"><a href="#audit-top">↑ Back to top</a></p>
+
 ## 2. Architecture Assessment
 
 ### Request & Data Flow
@@ -48,6 +75,8 @@
 - **Cluttered Workspace Layout & Duplicated Shells**: `RecordingPage.tsx` and `LibraryPage.tsx` invoke `<Workspace hideSidebar ... />` wrapped inside `AppPageShell` (`SideNavBar`), leaving legacy `Sidebar.tsx` and `ListPanel.tsx` unused.
 
 ---
+
+<p align="right"><a href="#audit-top">↑ Back to top</a></p>
 
 ## 3. Broken, Stubbed, or Dead Code
 
@@ -79,6 +108,8 @@ Repository clutter:
 
 ---
 
+<p align="right"><a href="#audit-top">↑ Back to top</a></p>
+
 ## 4. Security Issues (By Severity)
 
 | Severity | Finding | Location | Impact & Remediation |
@@ -94,6 +125,8 @@ Repository clutter:
 
 ---
 
+<p align="right"><a href="#audit-top">↑ Back to top</a></p>
+
 ## 5. Missing Error Handling, Timeouts & Resilience
 
 - **Frontend HTTP client (`frontend/src/services/api.ts`)**: `fetch` requests have **no timeout (`AbortController`)** and **no retry/backoff** on transient network or 5xx errors. Upload failures throw a generic `'Upload failed'` discarding server error codes/messages.
@@ -105,32 +138,41 @@ Repository clutter:
 
 ---
 
+<p align="right"><a href="#audit-top">↑ Back to top</a></p>
+
 ## 6. Outdated Dependencies
 
-Measured via `npm outdated --json` across root, `backend/`, and `frontend/`:
+Measured via `npm outdated --json` across root, `backend/`, and `frontend/` at Phase 0:
 
-| Scope | Package | Current | Latest | Notes |
-| :--- | :--- | :--- | :--- | :--- |
-| **Root** | `concurrently` | `8.2.2` | `10.1.0` | Major upgrade |
-| **Backend** | `express` | `4.22.2` | `5.3.0` | Major upgrade (v5 async error handling & path syntax changes) |
-| **Backend** | `multer` | `1.4.5-lts.2` | `2.5.0` | Major upgrade (1.x has historical security/maintenance deprecations) |
-| **Backend** | `google-auth-library` | `9.3.0` | `11.4.0` | Major upgrade |
-| **Backend** | `express-rate-limit` | `7.0.0` | `8.7.6` | Major upgrade |
-| **Backend** | `dotenv` | `16.6.1` | `18.0.10` | Major upgrade |
-| **Backend** | `axios` / `form-data` / `jsonwebtoken` / `supertest` | `1.16.1` / `4.0.5` / `9.0.2` / `7.2.2` | `1.22.0` / `4.0.7` / `9.0.3` / `7.3.2` | Minor/patch updates |
-| **Backend** | `eslint` / `@typescript-eslint/*` | `8.57.1` / `6.21.0` | `10.16.0` / `8.75.0` | ESLint v8 is EOL; migrate to flat config |
-| **Backend** | `typescript` / `vitest` / `fast-check` | `5.9.3` / `4.1.8` / `4.8.0` | `7.0.2` / `5.1.2` / `4.11.0` | Check TypeScript / Vitest ecosystem compatibility |
-| **Backend** | `@types/node` / `@types/express` / `@types/multer` | `20.19.41` / `4.17.25` / `1.4.13` | `26.6.12` / `5.0.6` / `2.3.0` | Align `@types/node` to target LTS & Express/Multer v5/v2 |
-| **Frontend** | `react` / `react-dom` | `18.3.1` | `19.3.1` | Major upgrade + `@types/react*` `19.x` |
-| **Frontend** | `react-router-dom` | `6.30.3` | `7.18.7` | Major upgrade |
-| **Frontend** | `vite` / `@vitejs/plugin-react` | `5.4.21` / `4.7.0` | `8.4.2` / `6.3.1` | Major upgrade |
-| **Frontend** | `tailwindcss` / `postcss` / `autoprefixer` | `3.4.19` / `8.5.15` / `10.5.0` | `4.3.5` / `8.5.34` / `10.7.1` | Tailwind v4 CSS-first config migration |
-| **Frontend** | `eslint` / `eslint-plugin-react-hooks` / `eslint-plugin-react-refresh` | `8.57.1` / `4.6.2` / `0.4.26` | `10.16.0` / `7.1.1` / `0.5.8` | ESLint flat config migration |
-| **Frontend** | `vitest` / `jsdom` / `@testing-library/jest-dom` | `4.1.8` / `29.1.1` / `6.9.1` | `5.1.2` / `31.2.0` / `8.0.0` | Align Testing Library + Vitest versions |
+<details>
+<summary><b>Outdated dependency inventory captured during Phase 0</b></summary>
+
+| Scope | Package | Audit → Latest | Notes |
+| :--- | :--- | :--- | :--- |
+| **Root** | `concurrently` | `8.2.2` → `10.1.0` | Major upgrade |
+| **Backend** | `express` | `4.22.2` → `5.3.0` | Major upgrade (v5 async error handling & path syntax changes) |
+| **Backend** | `multer` | `1.4.5-lts.2` → `2.5.0` | Major upgrade (1.x has historical security/maintenance deprecations) |
+| **Backend** | `google-auth-library` | `9.3.0` → `11.4.0` | Major upgrade |
+| **Backend** | `express-rate-limit` | `7.0.0` → `8.7.6` | Major upgrade |
+| **Backend** | `dotenv` | `16.6.1` → `18.0.10` | Major upgrade |
+| **Backend** | `axios` / `form-data` / `jsonwebtoken` / `supertest` | `1.16.1`/`4.0.5`/`9.0.2`/`7.2.2` → `1.22.0`/`4.0.7`/`9.0.3`/`7.3.2` | Minor/patch updates |
+| **Backend** | `eslint` / `@typescript-eslint/*` | `8.57.1` / `6.21.0` → `10.16.0` / `8.75.0` | ESLint v8 is EOL; migrate to flat config |
+| **Backend** | `typescript` / `vitest` / `fast-check` | `5.9.3` / `4.1.8` / `4.8.0` → `7.0.2` / `5.1.2` / `4.11.0` | Check TypeScript / Vitest ecosystem compatibility |
+| **Backend** | `@types/node` / `@types/express` / `@types/multer` | `20.19.41`/`4.17.25`/`1.4.13` → `26.6.12`/`5.0.6`/`2.3.0` | Align `@types/node` to target LTS & Express/Multer v5/v2 |
+| **Frontend** | `react` / `react-dom` | `18.3.1` → `19.3.1` | Major upgrade + `@types/react*` `19.x` |
+| **Frontend** | `react-router-dom` | `6.30.3` → `7.18.7` | Major upgrade |
+| **Frontend** | `vite` / `@vitejs/plugin-react` | `5.4.21` / `4.7.0` → `8.4.2` / `6.3.1` | Major upgrade |
+| **Frontend** | `tailwindcss` / `postcss` / `autoprefixer` | `3.4.19`/`8.5.15`/`10.5.0` → `4.3.5`/`8.5.34`/`10.7.1` | Tailwind v4 CSS-first config migration |
+| **Frontend** | `eslint` / `eslint-plugin-react-hooks` / `eslint-plugin-react-refresh` | `8.57.1`/`4.6.2`/`0.4.26` → `10.16.0`/`7.1.1`/`0.5.8` | ESLint flat config migration |
+| **Frontend** | `vitest` / `jsdom` / `@testing-library/jest-dom` | `4.1.8` / `29.1.1` / `6.9.1` → `5.1.2` / `31.2.0` / `8.0.0` | Align Testing Library + Vitest versions |
+
+</details>
 
 Missing foundational tooling: `prettier`, `husky`, `lint-staged`, `zod`, `helmet`, `pino`, Playwright (`@playwright/test`), and a real database driver.
 
 ---
+
+<p align="right"><a href="#audit-top">↑ Back to top</a></p>
 
 ## 7. Testing & CI/CD Gaps
 
@@ -148,6 +190,8 @@ Missing foundational tooling: `prettier`, `husky`, `lint-staged`, `zod`, `helmet
 
 ---
 
+<p align="right"><a href="#audit-top">↑ Back to top</a></p>
+
 ## 8. UX & Design System Problems
 
 - **Conflicting Theme Token Systems Break Light Mode**: Three incompatible styling systems coexist:
@@ -159,3 +203,5 @@ Missing foundational tooling: `prettier`, `husky`, `lint-staged`, `zod`, `helmet
   - Plain text loading labels instead of skeleton loaders; no toast notifications for saves, copies, uploads, or errors.
   - No search filtering/sorting beyond basic text query (`?q=`), no folders/favorites/tags views, and no email/password onboarding or self-service account/data management.
   - No About, Privacy Policy, or Terms of Service pages, no feedback/bug-report flow, and no usage limits/plan messaging.
+
+<p align="right"><a href="#audit-top">↑ Back to top</a></p>
