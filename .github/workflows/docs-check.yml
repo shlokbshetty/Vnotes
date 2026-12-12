@@ -1,0 +1,46 @@
+name: Docs Check
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '**/*.md'
+      - 'docs/**'
+      - 'scripts/render-diagrams.*'
+      - 'scripts/check-docs.mjs'
+      - '.github/workflows/docs-check.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '**/*.md'
+      - 'docs/**'
+      - 'scripts/render-diagrams.*'
+      - 'scripts/check-docs.mjs'
+      - '.github/workflows/docs-check.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-docs:
+    name: Validate Markdown Links, Anchors, SVGs & MathJax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check rendered diagrams are up to date
+        run: |
+          node scripts/render-diagrams.mjs
+          git diff --exit-code docs/diagrams
+
+      - name: Run documentation integrity validator
+        run: npm run docs:check
