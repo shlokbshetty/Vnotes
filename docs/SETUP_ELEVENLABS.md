@@ -1,120 +1,53 @@
-# ElevenLabs Transcription Setup
+<a id="elevenlabs-setup-top"></a>
 
-Guide for setting up ElevenLabs speech-to-text transcription in VNotes.
+# ElevenLabs Speech-to-Text Setup
 
-## Overview
+Configure **ElevenLabs Scribe v2** automatic speech-to-text transcription for VNotes recordings.
 
-VNotes includes automatic speech-to-text transcription powered by ElevenLabs. Audio files are automatically transcribed when uploaded and displayed in the Transcript panel.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
+    <img alt="" src="assets/divider-light.svg" width="100%">
+  </picture>
+</p>
 
-## Prerequisites
+## Configuration Steps
 
-- ElevenLabs account (free or paid)
-- API key with speech-to-text permissions
+1. Create an API key in your [ElevenLabs](https://elevenlabs.io) dashboard with **Speech-to-Text** permissions (`speech_to_text`).
+2. Add the key to `backend/.env`:
 
-## Setup
+   ```env
+   ELEVENLABS_API_KEY=your_elevenlabs_api_key_here
+   ```
 
-### Step 1: Get ElevenLabs API Key
+3. Restart the backend (`npm run dev`). Upload a recording in the Workspace and click **Transcribe** (`POST /api/recordings/:id/transcribe`).
 
-1. Go to https://elevenlabs.io
-2. Sign up or log in
-3. Navigate to API Keys in account settings
-4. Create a new API key
-5. Ensure it has permissions: speech_to_text, speech_to_text_read
+> [!NOTE]
+> When `ELEVENLABS_API_KEY` is blank or left at the placeholder string, `transcriptionService.ts` falls back to a deterministic sample transcript so local UI testing remains unblocked without consuming API quota.
 
-### Step 2: Configure Backend
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="diagrams/media-ai-pipeline-dark.svg">
+    <img alt="VNotes Media Ingestion and AI Processing Pipeline" src="diagrams/media-ai-pipeline-light.svg" width="100%">
+  </picture>
+</p>
 
-Edit `backend/.env`:
+## Supported Media & Limits
 
-```env
-ELEVENLABS_API_KEY=your_api_key_here
-
-```
-
-### Step 3: Configure Frontend
-
-Edit `frontend/.env`:
-
-```env
-VITE_ENABLE_TRANSCRIPTION=true
-VITE_API_URL=http://localhost:3001/api
-
-```
-
-### Step 4: Install and Run
-
-```bash
-npm install
-npm run dev
-
-```
-
-### Step 5: Test Transcription
-
-1. Go to Recording page
-2. Record audio or upload a file
-3. Wait for transcription (visible as "Transcribing...")
-4. Transcription appears in Transcript panel
-
-## Supported Formats
-
-Audio: WAV, MP3, M4A, AAC, FLAC, OGG
-Video: MP4, MKV, WebM, AVI, MOV
-
-## API Endpoint
-
-POST /api/recordings/:id/transcribe
-
-Transcribes an uploaded audio file.
-
-Response:
-
-```json
-{
-  "data": {
-    "id": "recording_id",
-    "transcription": "Full transcription text...",
-    "originalName": "audio.wav"
-  }
-}
-
-```
+| Property | Setting |
+| --- | --- |
+| **Audio Formats** | `.wav`, `.mp3`, `.m4a`, `.aac`, `.ogg`, `.flac`, `.webm` *(magic-byte verified)* |
+| **Video Formats** | `.mp4`, `.mkv`, `.webm`, `.avi`, `.mov` *(magic-byte verified)* |
+| **Max Upload Size** | `500 MB` default (`MAX_FILE_SIZE=524288000` bytes) |
+| **Network Resilience** | `120s` timeout + bounded retries on transient HTTP `429`/`5xx` |
+| **AI Rate Limit** | `15` requests per `15` minutes per IP (`RATE_LIMIT_AI_*`) |
 
 ## Troubleshooting
 
-API key missing permissions:
-- Verify API key has speech_to_text permission
-- Create new API key with correct permissions
-- Update .env and restart backend
+| Symptom | Likely Cause | Resolution |
+| --- | --- | --- |
+| Placeholder transcript returned | `ELEVENLABS_API_KEY` missing or default placeholder | Set valid key in `backend/.env` and restart server |
+| `429 Too Many Requests` | Triggered `aiLimiter` (`15 req / 15m`) or ElevenLabs quota limit | Wait for window reset (`retryAfter` header/JSON) or check ElevenLabs billing |
+| `415 Unsupported Media Type` | File extension spoofed or magic bytes unrecognized | Re-encode source media to standard MP3, WAV, M4A, WebM, or MP4 |
 
-Transcription pending:
-- Check API key is configured in .env
-- Verify API key has correct permissions
-- Check internet connection
-- Ensure file is under 500MB
-
-Backend won't start:
-- Check port 3001 is available
-- Verify .env file exists
-- Check Node.js is installed
-
-## Pricing
-
-Free tier: Limited transcription minutes per month
-Paid plans: Unlimited transcription
-
-Check https://elevenlabs.io/pricing for current rates
-
-## Security
-
-Important:
-- Never commit .env files to version control
-- Keep API key secret
-- Use environment variables in production
-- Rotate API keys periodically
-
-## Support
-
-For issues:
-- Check error logs: npm run dev output
-- Review browser console for frontend errors
-- Visit ElevenLabs documentation: https://elevenlabs.io/docs
+<p align="right"><a href="#elevenlabs-setup-top">↑ Back to top</a></p>

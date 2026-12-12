@@ -1,25 +1,32 @@
-# VNotes Architectural Vision
+<a id="vision-top"></a>
 
-## 1. Mission Statement
+# VNotes Product & Architectural Vision
 
-**VNotes** exists to eliminate the friction between spoken conversations and institutional memory. Every day, critical product decisions, action items, and architectural insights are buried inside hour-long audio and video recordings. VNotes transforms raw voice and video streams into structured, searchable, and privacy-respecting knowledge artifacts within seconds.
+**VNotes** removes the friction between spoken audio/video sessions and durable institutional memory. Teams, researchers, students, and creators record or import media once and leave with searchable transcripts, timestamped key moments, structured notes, and portable exports.
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
+    <img alt="" src="assets/divider-light.svg" width="100%">
+  </picture>
+</p>
 
-## 2. Core Architectural Pillars
+## Core Architectural Pillars
 
-### Pillar 1: Cryptographic Identity & Zero-Trust Tenant Isolation
+### 1. Zero-Trust Tenant Isolation & Flexible Identity
 
-Authentication and data ownership are foundational, not afterthoughts. By verifying OIDC tokens directly against Google's JWKS keys, issuing short-lived HS256 JWTs with revocable `jti` identifiers, and enforcing strict per-user ownership checks on every recording mutation, VNotes ensures each user's voice notes remain strictly private.
+Authentication combines first-class Email/Password accounts (`crypto.scrypt` hashing + password reset) with Google OAuth 2.0/OIDC. Sessions issue HS256 JWTs (`iss: 'vnotes-backend'`, revocable `jti` stored in SQLite `revoked_sessions`) delivered via `HttpOnly; SameSite=Lax` cookies, while uploads bypass static hosting in favor of ownership-checked `200`/`206` HTTP Range media streaming.
 
-### Pillar 2: Formal Correctness via Property-Based Testing
+### 2. Zero-Dependency Local Persistence (`node:sqlite`)
 
-Voice and authentication pipelines must handle arbitrary edge cases gracefully. VNotes pioneers the use of **`fast-check` Property-Based Testing** across both its Express backend and React frontend—proving invariants over thousands of randomized JWT payloads, malformed headers, session lifecycles, and UI states rather than relying solely on static example tests.
+Using Node 22's built-in `node:sqlite` (`WAL` mode + strict foreign keys) lets any contributor clone VNotes, run `npm run dev` or `docker compose up`, and immediately have ACID relational storage for users, folders, recordings, share links, and feedback without compiling native C++ addons.
 
-### Pillar 3: Resilient, Offline-Capable Developer Ergonomics
+### 3. Property-Based & Real-Browser Verification
 
-A developer should be able to clone VNotes, run a single preflight-checked command (`npm run dev`), and exercise the entire recording, upload reconciliation (`syncUploadsWithMetadata`), transcription, and summarization lifecycle locally—even when offline or without paid external AI credentials.
+Authentication boundaries, Zod configuration parsing, JWT claims, recording ownership, and UI state invariants are tested with `fast-check` Property-Based Testing alongside Vitest unit/Supertest suites and real-browser Playwright end-to-end specs.
 
-### Pillar 4: Modular AI Pipeline Evolution
+### 4. Decoupled AI Synthesis Pipeline
 
-By cleanly decoupling media ingestion (`recordingController.ts` / `multer`), speech-to-text transcription (`transcriptionService.ts`), and post-processing synthesis (`summaryService.ts`), VNotes can seamlessly adopt next-generation speech models, real-time WebSocket streaming, and semantic vector indexing without disrupting client contracts.
+Media ingestion (`multer` + magic-byte verification), speech-to-text transcription (`ElevenLabs Scribe v2` with offline development fallback), and summary synthesis (`summaryService.ts`) remain isolated behind clean service boundaries so new transcription engines or summarization models can drop in without breaking REST contracts or frontend state.
+
+<p align="right"><a href="#vision-top">↑ Back to top</a></p>

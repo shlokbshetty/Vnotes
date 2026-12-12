@@ -1,54 +1,56 @@
+<a id="support-top"></a>
+
 # Support & Troubleshooting Guide
 
-Need help running, configuring, or debugging **VNotes**? This document lists our support channels, issue tracker taxonomy, and solutions to frequently encountered setup issues.
+Need help running, configuring, or debugging **VNotes**? Use the support channels, issue labels, and troubleshooting FAQ below.
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg">
+    <img alt="" src="assets/divider-light.svg" width="100%">
+  </picture>
+</p>
 
-## 1. Channels for Help
+## Support Channels
 
 | Channel | Best For | Link / Contact |
-| :--- | :--- | :--- |
-| **Documentation Suite** | Architecture, REST API payloads, and local development setup | [README.md](../README.md), [ARCHITECTURE.md](ARCHITECTURE.md), [API.md](API.md), [DEVELOPMENT.md](DEVELOPMENT.md) |
-| **GitHub Issues** | Reproducible bug reports and feature proposals | `.github/ISSUE_TEMPLATE/` |
-| **Security Reports** | Private disclosure of security vulnerabilities | See [SECURITY.md](SECURITY.md) (`security@vnotes.dev`) |
+| --- | --- | --- |
+| **Documentation Index** | Architecture diagrams, REST API specs, and local setup | [Docs Hub](README.md), [API Reference](API.md), [Development Guide](DEVELOPMENT.md) |
+| **GitHub Issues** | Reproducible bugs and enhancement proposals | [Bug Report](../.github/ISSUE_TEMPLATE/bug_report.md), [Feature Request](../.github/ISSUE_TEMPLATE/feature_request.md) |
+| **Security Reports** | Private vulnerability disclosure | [Security Policy](../SECURITY.md) (`security@vnotes.dev`) |
 
----
+## Issue Tracker Labels
 
-## 2. Issue Tracker Labels
+| Label | Scope |
+| --- | --- |
+| `bug` | Confirmed defect in the React SPA, Express API, SQLite store, or media pipeline |
+| `enhancement` | New capability or UX refinement |
+| `auth / oauth` | Email/password auth, Google OAuth 2.0, `HttpOnly` cookies, or JWT revocation |
+| `transcription / ai` | ElevenLabs Scribe v2 integration or summary/key-point synthesis |
+| `storage / uploads` | Multer uploads, magic-byte inspection, SQLite schema, or range streaming |
+| `documentation` | Markdown docs, diagrams, or docs validation CI |
 
-| Label | Description |
-| :--- | :--- |
-| `bug` | Confirmed defect in the React SPA, Express API, or media pipeline |
-| `enhancement` | New feature request or UX improvement |
-| `auth / oauth` | Issues related to Google OAuth 2.0, OIDC verification, or JWT sessions |
-| `transcription / ai` | ElevenLabs Scribe v2 integration or NLP summary extraction |
-| `storage / uploads` | Multer file uploads, `recordings.json`, or `syncUploads.ts` |
-| `documentation` | Improvements to Markdown docs or SVG diagrams |
-| `good first issue` | Well-scoped tasks suitable for new contributors |
+## Frequently Asked Questions
 
----
+### `npm run dev` fails during `predev` or startup with a Google OAuth or `JWT_SECRET` error?
 
-## 3. Frequently Asked Questions (FAQ)
+- **OAuth mismatch**: Copy the exact same Google client ID into `GOOGLE_OAUTH_CLIENT_ID` (`backend/.env`) and `VITE_GOOGLE_OAUTH_CLIENT_ID` (`frontend/.env`).
+- **Missing/weak JWT secret**: In production mode, `backend/src/config/env.ts` requires `JWT_SECRET` to be at least 32 non-placeholder characters:
 
-### Q1: `npm run dev` fails during `predev` with a `GOOGLE_CLIENT_ID` mismatch error. How do I fix it?
+  ```bash
+  node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+  ```
 
-`scripts/preflightCheck.js` verifies that `GOOGLE_CLIENT_ID` in `backend/.env` matches `VITE_GOOGLE_CLIENT_ID` in `frontend/.env`. If they differ, Google ID token audience (`aud`) verification in `oauthService.ts` will fail with `401 Unauthorized`. Copy the exact same Google OAuth 2.0 Client ID into both `backend/.env` and `frontend/.env`.
+### Can I run VNotes without an ElevenLabs API key?
 
-### Q2: Why does the backend refuse to start with `JWT_SECRET must be at least 32 characters long`?
+Yes. When `ELEVENLABS_API_KEY` is blank or set to a placeholder, `transcriptionService.ts` returns a deterministic placeholder transcript so recording, playback, waveform scrubbing, key moments, summaries, folders, and exports work offline.
 
-`backend/src/config/env.ts` enforces a minimum length of 32 characters for `JWT_SECRET` to prevent weak HS256 signing keys. Generate a secure key using:
+### How do I verify SQLite and uploads health?
 
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+Call `GET /ready` on the backend (`http://localhost:3001/ready`). It verifies SQLite read/write connectivity and `UPLOADS_DIR` writability before returning `200 OK`.
 
-```
+### Why am I receiving `429 Too Many Requests` during local auth testing?
 
-and paste the 64-character hex output into `backend/.env`.
+Authentication routes enforce `passwordAuthLimiter` (`15 req / 15m`) and `oauthLimiter` (`5 req / 5m`) in `backend/src/middlewares/rateLimiter.ts`. Wait until the `retryAfter` window clears or adjust `RATE_LIMIT_*` variables in `backend/.env` for local testing.
 
-### Q3: Can I test transcription locally without an ElevenLabs API key — Yes. If `ELEVENLABS_API_KEY` is omitted or left as `your_elevenlabs_api_key_here` in `backend/.env`, `transcriptionService.ts` automatically logs a warning and returns a realistic placeholder transcript so you can test transcription display, key-moment tagging, and AI summary generation offline.
-
-### Q4: I placed `.mp3` or `.mp4` files directly into `backend/uploads/`, how do I make them appear in the UI — Restart the backend server (`npm --prefix backend run dev`). On startup, `syncUploadsWithMetadata()` in `backend/src/utils/syncUploads.ts` scans `backend/uploads/` and automatically registers any untracked audio/video files in `backend/src/data/recordings.json`. Note that synced orphan files have no `user_id` until claimed or associated with a user account.
-
-### Q5: Why am I getting `429 Too Many Requests` (`RATE_LIMIT_EXCEEDED`) when testing login?
-
-`POST /auth/oauth` is protected by `oauthLimiter` (`backend/src/middlewares/rateLimiter.ts`), which allows a maximum of **5 authentication requests per 5 minutes per IP**. Wait 5 minutes or restart the development backend process to reset the in-memory rate-limit counters.
+<p align="right"><a href="#support-top">↑ Back to top</a></p>

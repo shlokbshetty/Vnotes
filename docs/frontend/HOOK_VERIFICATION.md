@@ -1,64 +1,46 @@
-# useTheme Hook Verification
+<a id="theme-hook-top"></a>
 
-## Overview
+# Theme Context & `useTheme` Hook Reference
 
-The `useTheme` hook has been successfully created as a separate export file that re-exports the hook from `ThemeContext.tsx`.
+Technical reference for VNotes' light/dark theme management across `ThemeProvider`, `themeContextStore.ts`, and `useTheme.ts`.
 
-## File Location
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/divider-dark.svg">
+    <img alt="" src="../assets/divider-light.svg" width="100%">
+  </picture>
+</p>
 
-- **Hook File**: `frontend/src/hooks/useTheme.ts`
-- **Source File**: `frontend/src/contexts/ThemeContext.tsx`
+## Architecture & Files
 
-## Import Patterns
+| Module | Path | Responsibility |
+| --- | --- | --- |
+| **Provider** | `frontend/src/contexts/ThemeContext.tsx` | Synchronizes `light`/`dark` classes & `data-theme` attribute on `<html>`, persists `vnotes-theme` in `localStorage` |
+| **Context Store** | `frontend/src/contexts/themeContextStore.ts` | Defines `ThemeContext` and `ThemeContextType` |
+| **Consumer Hook** | `frontend/src/hooks/useTheme.ts` | Exports `useTheme()` and `ThemeContextType` for components |
+| **UI Control** | `frontend/src/components/ThemeToggle.tsx` | Accessible toggle button with Sun/Moon icons |
 
-### Pattern 1: Direct Import from hooks
+## Usage
 
-```typescript
+```tsx
 import { useTheme } from '../hooks/useTheme';
 
-// Usage in component
-const { theme, toggleTheme } = useTheme();
+export function ThemeSwitcher() {
+  const { theme, toggleTheme } = useTheme();
 
+  return (
+    <button type="button" onClick={toggleTheme} aria-label="Toggle color theme">
+      Current theme: {theme}
+    </button>
+  );
+}
 ```
 
-### Pattern 2: Type Import
+> [!NOTE]
+> Calling `useTheme()` outside `<ThemeProvider>` throws `useTheme must be used within a ThemeProvider` to surface wiring mistakes immediately.
 
-```typescript
-import { useTheme, ThemeContextType } from '../hooks/useTheme';
+## Verification
 
-```
+Theme toggle state synchronization and persistence are verified by frontend Vitest specs (`frontend/src/hooks/useTheme.test.ts` and component suites). See [Design System](../design/DESIGN.md) for light and dark CSS tokens.
 
-## Verification Results
-
-✅ **Hook exports properly from separate file**: The hook is re-exported via `frontend/src/hooks/useTheme.ts`
-
-✅ **Can be imported as**: `import { useTheme } from '../hooks/useTheme'` (relative import pattern used throughout project)
-
-✅ **Returns { theme, toggleTheme } correctly**: Hook interface preserved from original implementation:
-- `theme: 'light' | 'dark'` - The current theme mode
-- `toggleTheme: () => void` - Function to toggle between themes
-
-✅ **No TypeScript errors**:
-- Build completes successfully with `npm run build`
-- No TypeScript compilation warnings
-- All type definitions are properly exported
-
-✅ **Throws error if used outside ThemeProvider**:
-- Original implementation in ThemeContext.tsx includes error handling
-- Will throw: `Error: useTheme must be used within a ThemeProvider`
-- This is inherited by the hook export
-
-## Test Component
-
-A `ThemeToggle.tsx` component has been created that demonstrates proper usage of the hook:
-- Imports `useTheme` from `../hooks/useTheme`
-- Uses the hook within a component
-- Toggles theme on button click
-- Displays Sun/Moon icons based on theme state
-- Includes proper accessibility attributes
-
-## Build Status
-
-✅ Frontend builds successfully
-✅ No errors or warnings
-✅ Hook is properly bundled in production build
+<p align="right"><a href="#theme-hook-top">↑ Back to top</a></p>
