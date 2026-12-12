@@ -1,0 +1,18 @@
+sequenceDiagram
+  actor User
+  participant Web as React SPA
+  participant API as Express Auth Routes
+  participant Svc as userService / authService
+  participant Store as SQLite (users & revoked_sessions)
+
+  User->>Web: Sign in (Email/Password or Google OAuth)
+  Web->>API: POST /auth/login or POST /auth/oauth
+  API->>Svc: Verify scrypt hash or Google ID Token (JWKS)
+  Svc->>Store: Upsert user & issue HS256 JWT (unique jti)
+  API-->>Web: 200 OK + Set-Cookie (HttpOnly vnotes_session) + JWT
+  Web->>API: Protected API Request (Cookie or Bearer)
+  API->>Store: Check revoked_sessions & ownership
+  User->>Web: Sign out
+  Web->>API: POST /auth/logout
+  API->>Store: Insert token/jti into revoked_sessions
+  API-->>Web: Clear session cookie

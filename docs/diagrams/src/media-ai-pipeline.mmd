@@ -1,0 +1,8 @@
+flowchart TD
+  Capture["Browser Mic Capture or File Drop"] --> Validate["Multer & Magic-Byte Signature Check"]
+  Validate --> Quota["Check Plan Quotas (recordings, storage)"]
+  Quota -->|Within limit| Save["Persist Blob on Disk + Row in SQLite"]
+  Save --> Stream["Authenticated 206 Byte-Range Media Stream"]
+  Save --> Transcribe["POST /transcribe (ElevenLabs Scribe v2 or Fallback)"]
+  Transcribe --> Summarize["POST /summary (Executive Summary, Key Points, Action Items)"]
+  Save --> Share["Export (.md/.txt/.json/.csv/PDF) or /share/:token Link"]

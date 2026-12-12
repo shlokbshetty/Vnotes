@@ -1,0 +1,34 @@
+flowchart LR
+  subgraph Client["Client (React 19 + Vite 8)"]
+    SPA["Workspace & Editor UI"]
+    Recorder["MediaRecorder & Player"]
+  end
+
+  subgraph Gateway["API & Security (Express 5)"]
+    Helmet["Helmet, CORS & Rate Limiters"]
+    AuthMW["Cookie / JWT Auth Middleware"]
+  end
+
+  subgraph Services["Domain Services"]
+    AuthSvc["Email/scrypt & Google OAuth"]
+    RecSvc["Recordings, Folders & Share"]
+    AISvc["Transcription & Summary AI"]
+  end
+
+  subgraph Data["Persistence & External"]
+    SQLite[("SQLite (node:sqlite)")]
+    Uploads[("Protected Uploads Volume")]
+    Cloud["Google JWKS & ElevenLabs API"]
+  end
+
+  SPA --> Recorder
+  Recorder -->|HTTPS + Cookies/Bearer| Helmet
+  Helmet --> AuthMW
+  AuthMW --> AuthSvc
+  AuthMW --> RecSvc
+  AuthMW --> AISvc
+  AuthSvc --> SQLite
+  RecSvc --> SQLite
+  RecSvc --> Uploads
+  AuthSvc -.-> Cloud
+  AISvc -.-> Cloud

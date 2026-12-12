@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 430" width="1040" height="430" role="img" aria-label="VNotes Authentication and Session Revocation Flow">
+  <defs>
+    <marker id="arr-primary" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b7c4ff" />
+    </marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#8b949e" />
+    </marker>
+    <style>
+      .grp-title { font: 700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8b949e; letter-spacing: 0.08em; }
+      .node-title { font: 600 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #e5e2e1; }
+      .node-sub { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #b5b7c8; }
+      .edge-label { font: 500 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #b5b7c8; }
+      .seq-actor { font: 700 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #e5e2e1; }
+    </style>
+  </defs>
+  <rect width="1040" height="430" rx="14" fill="#0d1117" stroke="#30363d" stroke-width="1.5" />
+  
+    
+  <g>
+    <rect x="15" y="24" width="190" height="56" rx="10" fill="#1b243b" stroke="#b7c4ff" stroke-width="1.8" />
+    <text class="node-title" x="110" y="48" text-anchor="middle">Browser SPA</text>
+    <text class="node-sub" x="110" y="68" text-anchor="middle">Login / OAuth</text>
+  </g>
+    <line x1="110" y1="80" x2="110" y2="395" stroke="#30363d" stroke-width="1.5" stroke-dasharray="5 5" />
+    
+  <g>
+    <rect x="275" y="24" width="190" height="56" rx="10" fill="#1b243b" stroke="#b7c4ff" stroke-width="1.8" />
+    <text class="node-title" x="370" y="48" text-anchor="middle">Express /auth</text>
+    <text class="node-sub" x="370" y="68" text-anchor="middle">Rate Limited</text>
+  </g>
+    <line x1="370" y1="80" x2="370" y2="395" stroke="#30363d" stroke-width="1.5" stroke-dasharray="5 5" />
+    
+  <g>
+    <rect x="545" y="24" width="190" height="56" rx="10" fill="#1b243b" stroke="#b7c4ff" stroke-width="1.8" />
+    <text class="node-title" x="640" y="48" text-anchor="middle">Auth &amp; User Service</text>
+    <text class="node-sub" x="640" y="68" text-anchor="middle">scrypt / JWKS / HS256</text>
+  </g>
+    <line x1="640" y1="80" x2="640" y2="395" stroke="#30363d" stroke-width="1.5" stroke-dasharray="5 5" />
+    
+  <g>
+    <rect x="815" y="24" width="190" height="56" rx="10" fill="#1b243b" stroke="#b7c4ff" stroke-width="1.8" />
+    <text class="node-title" x="910" y="48" text-anchor="middle">SQLite Store</text>
+    <text class="node-sub" x="910" y="68" text-anchor="middle">users + revoked_sessions</text>
+  </g>
+    <line x1="910" y1="80" x2="910" y2="395" stroke="#30363d" stroke-width="1.5" stroke-dasharray="5 5" />
+  
+  <path d="M 110 120 L 364 120" fill="none" stroke="#b7c4ff" stroke-width="1.8" marker-end="url(#arr-primary)" />
+  <rect x="138.39999999999998" y="94" width="203.20000000000002" height="20" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1" />
+         <text class="edge-label" x="240" y="108" text-anchor="middle">POST /auth/login or /oauth</text>
+  
+  <path d="M 370 164 L 634 164" fill="none" stroke="#b7c4ff" stroke-width="1.8" marker-end="url(#arr-primary)" />
+  <rect x="396.2" y="138" width="217.6" height="20" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1" />
+         <text class="edge-label" x="505" y="152" text-anchor="middle">Verify scrypt or Google JWKS</text>
+  
+  <path d="M 640 208 L 904 208" fill="none" stroke="#b7c4ff" stroke-width="1.8" marker-end="url(#arr-primary)" />
+  <rect x="680.6" y="182" width="188.8" height="20" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1" />
+         <text class="edge-label" x="775" y="196" text-anchor="middle">Upsert user &amp; fetch tier</text>
+  
+  <path d="M 370 250 L 116 250" fill="none" stroke="#8b949e" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arr-muted)" />
+  <rect x="98.79999999999998" y="224" width="282.40000000000003" height="20" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1" />
+         <text class="edge-label" x="240" y="238" text-anchor="middle">Set-Cookie HttpOnly + HS256 JWT (jti)</text>
+  
+  <path d="M 110 302 L 364 302" fill="none" stroke="#b7c4ff" stroke-width="1.8" marker-end="url(#arr-primary)" />
+  <rect x="127.6" y="276" width="224.8" height="20" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1" />
+         <text class="edge-label" x="240" y="290" text-anchor="middle">API request (Cookie / Bearer)</text>
+  
+  <path d="M 640 302 L 904 302" fill="none" stroke="#b7c4ff" stroke-width="1.8" marker-end="url(#arr-primary)" />
+  <rect x="659" y="276" width="232" height="20" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1" />
+         <text class="edge-label" x="775" y="290" text-anchor="middle">Verify not in revoked_sessions</text>
+  
+  <path d="M 110 360 L 364 360" fill="none" stroke="#b7c4ff" stroke-width="1.8" marker-end="url(#arr-primary)" />
+  <rect x="120.39999999999999" y="334" width="239.20000000000002" height="20" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1" />
+         <text class="edge-label" x="240" y="348" text-anchor="middle">POST /auth/logout -&gt; revoke jti</text>
+  
+  <path d="M 640 360 L 904 360" fill="none" stroke="#8b949e" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arr-muted)" />
+  <rect x="651.8" y="334" width="246.4" height="20" rx="6" fill="#0d1117" stroke="#30363d" stroke-width="1" />
+         <text class="edge-label" x="775" y="348" text-anchor="middle">Insert token hash + clear cookie</text>
+</svg>
